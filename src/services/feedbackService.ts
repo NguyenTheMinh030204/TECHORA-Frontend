@@ -1,0 +1,750 @@
+import { apiClient, getStoredUser } from './apiClient';
+import { storageService } from './storageService';
+import { ProductReview } from '../types/review';
+import { PortalSupportTicket, PortalFaqItem } from '../types/portal';
+
+// ================= TYPES: REVIEWS =================
+export interface ReviewPageInfo {
+  page: number;
+  size: number;
+  totalPages: number;
+  totalElements: number;
+  hasNext: boolean;
+}
+
+export interface ProductReviewsResponse {
+  items: ProductReview[];
+  totalReviews: number;
+  averageRating: number;
+  pageInfo: ReviewPageInfo;
+}
+
+export interface CreateReviewPayload {
+  orderItemId: number;
+  rating: number;
+  comment: string;
+  /** uploadId của ảnh đánh giá đã tải lên MinIO và đã confirm (tối đa 5). */
+  uploadIds?: string[];
+}
+
+/** Backend trả link ảnh đánh giá trong trường `imageUrls` (giữ `images` cho dữ liệu cũ). */
+const pickReviewImages = (it: any): string[] => {
+  const list = it?.imageUrls ?? it?.images ?? [];
+  return Array.isArray(list) ? list.filter((u: unknown): u is string => typeof u === 'string' && !!u) : [];
+};
+
+const mapApiReview = (it: any, fallback?: Partial<ProductReview>): ProductReview => ({
+  reviewId: it.reviewId,
+  orderItemId: it.orderItemId,
+  productId: it.productId,
+  productName: it.productName,
+  variantName: it.variantName,
+  userName: it.customerName || it.userName || fallback?.userName || 'Khách hàng',
+  customerName: it.customerName,
+  userPhoneMasked: it.customerPhone || fallback?.userPhoneMasked || '',
+  rating: it.rating,
+  comment: it.comment,
+  storeReply: it.reply || it.storeReply,
+  reply: it.reply,
+  repliedAt: it.repliedAt,
+  images: pickReviewImages(it),
+  createdAt: it.createdAt,
+  updatedAt: it.updatedAt,
+  isBuyerVerified: it.isVerifiedPurchase ?? true,
+  isVerifiedPurchase: it.isVerifiedPurchase ?? true,
+  status: it.status === 'HIDDEN' ? 'HIDDEN' : 'PUBLISHED',
+});
+
+export interface AdminReviewsQuery {
+  page?: number;
+  size?: number;
+  status?: 'VISIBLE' | 'HIDDEN' | string;
+  rating?: number;
+  search?: string;
+}
+
+export interface AdminReviewsResponse {
+  items: ProductReview[];
+  pageInfo: ReviewPageInfo;
+}
+
+// ================= TYPES: SUPPORT TICKETS =================
+export interface CreateTicketPayload {
+  subject: string;
+  description: string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+}
+
+export interface AdminTicketsQuery {
+  page?: number;
+  size?: number;
+  status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' | 'REJECTED' | string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' | string;
+  search?: string;
+}
+
+export interface AdminTicketsResponse {
+  items: PortalSupportTicket[];
+  pageInfo: ReviewPageInfo;
+  statusCounts: {
+    OPEN: number;
+    IN_PROGRESS: number;
+    RESOLVED: number;
+    CLOSED: number;
+    REJECTED: number;
+  };
+}
+
+export interface UpdateAdminTicketPayload {
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' | 'REJECTED' | string;
+  resolutionNote?: string;
+}
+
+// ================= TYPES: FAQS =================
+export interface FaqGroupItem {
+  category: string;
+  items: PortalFaqItem[];
+}
+
+export interface CreateFaqPayload {
+  question: string;
+  answer: string;
+  category: string;
+  displayOrder?: number;
+  isActive?: boolean;
+}
+
+// ================= REVIEW SERVICE =================
+export const reviewService = {
+  /**
+   * API 12.1: GET /api/v1/reviews/product/{prodId}
+   * Xem danh sách đánh giá của sản phẩm (Public)
+   */
+  async getProductReviews(
+    prodId: number,
+    page: number = 1,
+    size: number = 10
+  ): Promise<ProductReviewsResponse> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: {
+          items: any[];
+          totalReviews: number;
+          averageRating: number;
+          pageInfo: ReviewPageInfo;
+        };
+      }>(`/reviews/product/${prodId}`, {
+        params: { page, size },
+      });
+
+      if (res.data?.data) {
+        const d = res.data.data;
+        const rawItems: any[] = d.items || [];
+        const mappedItems: ProductReview[] = rawItems
+          .filter((it) => it.status !== 'HIDDEN')
+          .map((it) => mapApiReview(it));
+
+        const removedCount = rawItems.length - mappedItems.length;
+        const totalReviews = Math.max(0, (d.totalReviews ?? rawItems.length) - removedCount);
+        const avg = removedCount > 0 && mappedItems.length > 0
+          ? Number((mappedItems.reduce((sum, r) => sum + r.rating, 0) / mappedItems.length).toFixed(1))
+          : (d.averageRating || 0);
+
+        return {
+          items: mappedItems,
+          totalReviews,
+          averageRating: avg,
+          pageInfo: d.pageInfo ? {
+            ...d.pageInfo,
+            totalElements: totalReviews,
+            totalPages: Math.ceil((totalReviews || 1) / size),
+          } : {
+            page,
+            size,
+            totalPages: Math.ceil((totalReviews || 1) / size),
+            totalElements: totalReviews,
+            hasNext: false,
+          },
+        };
+      }
+    } catch (err) {
+      console.warn('[reviewService.getProductReviews] Failed to load product reviews', err);
+    }
+
+    return {
+      items: [],
+      totalReviews: 0,
+      averageRating: 0,
+      pageInfo: {
+        page,
+        size,
+        totalPages: 1,
+        totalElements: 0,
+        hasNext: false,
+      },
+    };
+  },
+
+  /**
+   * Tải ảnh đánh giá lên MinIO trước khi gọi API 12.2:
+   * 1) POST /storage/presigned-urls (storageType = REVIEWS)
+   * 2) PUT từng ảnh lên uploadUrl
+   * 3) POST /storage/confirm cho từng ảnh
+   * Trả về danh sách uploadId để gửi kèm khi tạo đánh giá.
+   */
+  async uploadReviewImages(files: File[]): Promise<string[]> {
+    if (files.length === 0) return [];
+
+    const uploadIds: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const uploaded = await storageService.uploadImageFile({
+        storageType: 'REVIEWS',
+        file,
+        fileName: file.name || `review-${Date.now()}-${i}.jpg`,
+        errorContext: 'reviewService.uploadReviewImages',
+      });
+      uploadIds.push(uploaded.uploadId);
+    }
+    return uploadIds;
+  },
+
+  /**
+   * API 12.2: POST /api/v1/reviews
+   * Gửi đánh giá cho sản phẩm đã mua (Client - Auth)
+   */
+  async createReview(payload: CreateReviewPayload): Promise<{
+    success: boolean;
+    message: string;
+    review?: ProductReview;
+  }> {
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>('/reviews', payload);
+
+      if (res.data?.data) {
+        return {
+          success: true,
+          message: res.data.message || 'Gửi đánh giá thành công',
+          review: mapApiReview(res.data.data),
+        };
+      }
+      return {
+        success: false,
+        message: res.data?.message || 'Không nhận được dữ liệu đánh giá từ máy chủ.',
+      };
+    } catch (err: any) {
+      console.warn('[reviewService.createReview] Failed to submit review', err);
+      return {
+        success: false,
+        message:
+          err?.response?.data?.message ||
+          err?.message ||
+          'Không kết nối được máy chủ để gửi đánh giá. Vui lòng thử lại.',
+      };
+    }
+  },
+
+  /**
+   * API: GET /api/v1/reviews/my-reviewed-items
+   * Lấy danh sách ID các dòng đơn (orderItemId) mà user hiện tại đã đánh giá
+   */
+  async getMyReviewedItemIds(): Promise<number[]> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: number[];
+      }>('/reviews/my-reviewed-items');
+      if (Array.isArray(res.data?.data)) {
+        return res.data.data.map(Number);
+      }
+      return [];
+    } catch (err) {
+      console.warn('[reviewService.getMyReviewedItemIds] failed', err);
+      return [];
+    }
+  },
+
+  /**
+   * API 12.3: GET /api/v1/admin/reviews
+   * Quản lý đánh giá toàn hệ thống (Portal - STAFF / ADMIN)
+   */
+  async getAdminReviews(query: AdminReviewsQuery = {}): Promise<AdminReviewsResponse> {
+    const normalizedStatus =
+      query.status && query.status.trim()
+        ? query.status.trim().toUpperCase() === 'PUBLISHED'
+          ? 'VISIBLE'
+          : query.status.trim().toUpperCase()
+        : undefined;
+    const requestParams: AdminReviewsQuery = {
+      ...query,
+      status: normalizedStatus,
+    };
+
+    const res = await apiClient.get<{
+      success: boolean;
+      data: {
+        items: any[];
+        pageInfo: ReviewPageInfo;
+      };
+    }>('/admin/reviews', { params: requestParams });
+
+    if (res.data?.data) {
+      const d = res.data.data;
+      const mappedItems = (d.items || []).map((it) => mapApiReview(it));
+      return {
+        items: mappedItems,
+        pageInfo: d.pageInfo || {
+          page: query.page || 1,
+          size: query.size || 10,
+          totalPages: 1,
+          totalElements: mappedItems.length,
+          hasNext: false,
+        },
+      };
+    }
+
+    throw new Error('Dữ liệu đánh giá sản phẩm từ máy chủ không hợp lệ.');
+  },
+
+  /**
+   * API 12.3 Phụ: PUT /api/v1/admin/reviews/{id}/reply
+   * Cửa hàng phản hồi đánh giá (Portal - STAFF / ADMIN)
+   */
+  async replyAdminReview(id: number, replyText: string): Promise<ProductReview | null> {
+    const res = await apiClient.put<{
+      success: boolean;
+      message: string;
+      data: any;
+    }>(`/admin/reviews/${id}/reply`, { reply: replyText });
+
+    return res.data?.data ? mapApiReview(res.data.data) : null;
+  },
+
+  /**
+   * API 12.3 Phụ: PATCH /api/v1/admin/reviews/{id}/status
+   * Ẩn / Hiện đánh giá trên trang sản phẩm (Portal - STAFF / ADMIN)
+   */
+  async updateAdminReviewStatus(
+    id: number,
+    status: 'PUBLISHED' | 'HIDDEN',
+    reviewSnapshot?: ProductReview
+  ): Promise<ProductReview | null> {
+    const apiStatus = status === 'HIDDEN' ? 'HIDDEN' : 'VISIBLE';
+    const res = await apiClient.patch<{
+      success: boolean;
+      message: string;
+      data: any;
+    }>(`/admin/reviews/${id}/status`, { status: apiStatus });
+
+    if (res.data?.data) {
+      return mapApiReview(res.data.data, reviewSnapshot);
+    }
+    return reviewSnapshot ? { ...reviewSnapshot, status } : null;
+  },
+};
+
+// ================= SUPPORT TICKET SERVICE =================
+export const ticketService = {
+  /**
+   * API 12.4: POST /api/v1/support-tickets
+   * Gửi phiếu hỗ trợ khiếu nại / kỹ thuật (Client - Auth)
+   */
+  async createTicket(payload: CreateTicketPayload): Promise<{
+    success: boolean;
+    message: string;
+    ticket?: PortalSupportTicket;
+  }> {
+    const user = getStoredUser();
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>('/support-tickets', payload);
+
+      if (res.data?.data) {
+        const d = res.data.data;
+        const mappedTicket: PortalSupportTicket = {
+          ticketId: d.ticketId,
+          userId: d.userId || user.userId,
+          customerName: d.customerName || user.fullName || 'Khách hàng',
+          customerEmail: d.customerEmail || user.email,
+          customerPhone: d.customerPhone || user.phone,
+          phone: d.customerPhone || user.phone || '0912345678',
+          category: d.subject || payload.subject,
+          content: d.description || payload.description,
+          subject: d.subject || payload.subject,
+          description: d.description || payload.description,
+          priority: d.priority || payload.priority || 'MEDIUM',
+          status: d.status || 'OPEN',
+          handledById: d.handledById,
+          handledByName: d.handledByName,
+          resolutionNote: d.resolutionNote,
+          resolvedAt: d.resolvedAt,
+          createdAt: d.createdAt || new Date().toISOString(),
+          updatedAt: d.updatedAt,
+        };
+        return {
+          success: true,
+          message: res.data.message || 'Gửi phiếu hỗ trợ thành công',
+          ticket: mappedTicket,
+        };
+      }
+      return {
+        success: false,
+        message: res.data?.message || 'Không thể gửi phiếu hỗ trợ lúc này.',
+      };
+    } catch (err: any) {
+      console.warn('[ticketService.createTicket] Failed', err);
+      return {
+        success: false,
+        message:
+          err?.response?.data?.message ||
+          'Vui lòng đăng nhập hoặc kiểm tra kết nối máy chủ trước khi gửi phiếu hỗ trợ.',
+      };
+    }
+  },
+
+  /**
+   * Lấy danh sách phiếu hỗ trợ theo ID khách hàng (userId) từ Database Backend
+   */
+  async getUserTickets(userIdOrUser?: any): Promise<{ success: boolean; tickets: PortalSupportTicket[] }> {
+    let customerId: number | undefined;
+    if (typeof userIdOrUser === 'number') {
+      customerId = userIdOrUser;
+    } else if (userIdOrUser && typeof userIdOrUser.userId === 'number') {
+      customerId = userIdOrUser.userId;
+    } else {
+      const stored = getStoredUser();
+      customerId = stored?.userId;
+    }
+
+    if (!customerId) {
+      return { success: true, tickets: [] };
+    }
+
+    // 1. Gọi trực tiếp API Backend GET /api/v1/support-tickets để lấy dữ liệu từ DB
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        message: string;
+        data: any[];
+      }>('/support-tickets', {
+        params: { userId: customerId }
+      });
+
+      if (res.data && Array.isArray(res.data.data)) {
+        const remoteTickets: PortalSupportTicket[] = res.data.data.map((d: any) => ({
+          ticketId: d.ticketId,
+          userId: d.userId || customerId,
+          customerName: d.customerName || 'Khách hàng',
+          customerEmail: d.customerEmail,
+          customerPhone: d.customerPhone,
+          phone: d.customerPhone || '0912345678',
+          category: d.subject || 'Hỗ trợ kỹ thuật',
+          content: d.description || '',
+          subject: d.subject || '',
+          description: d.description || '',
+          priority: d.priority || 'MEDIUM',
+          status: d.status || 'OPEN',
+          handledById: d.handledById,
+          handledByName: d.handledByName,
+          handledBy: d.handledByName,
+          resolutionNote: d.resolutionNote,
+          reply: d.resolutionNote,
+          resolvedAt: d.resolvedAt,
+          createdAt: d.createdAt || new Date().toISOString(),
+          updatedAt: d.updatedAt,
+        }));
+
+        // Lọc chính xác theo ID khách hàng
+        const userTickets = remoteTickets.filter(t => Number(t.userId) === Number(customerId));
+        return { success: true, tickets: userTickets };
+      }
+    } catch (err) {
+      console.warn('[ticketService.getUserTickets] API /support-tickets error', err);
+      return { success: false, tickets: [] };
+    }
+
+    return { success: true, tickets: [] };
+  },
+
+  /**
+   * API 12.5: GET /api/v1/admin/support-tickets
+   * Quản lý phiếu hỗ trợ & thống kê trạng thái (Portal - STAFF / ADMIN)
+   */
+  async getAdminTickets(query: AdminTicketsQuery = {}): Promise<AdminTicketsResponse> {
+    const res = await apiClient.get<{
+      success: boolean;
+      data: {
+        items: any[];
+        pageInfo: ReviewPageInfo;
+        statusCounts: {
+          OPEN: number;
+          IN_PROGRESS: number;
+          RESOLVED: number;
+          CLOSED: number;
+          REJECTED?: number;
+        };
+      };
+    }>('/admin/support-tickets', { params: query });
+
+    if (res.data?.data) {
+        const d = res.data.data;
+        const mappedItems: PortalSupportTicket[] = (d.items || []).map((it) => ({
+          ticketId: it.ticketId,
+          userId: it.userId,
+          customerName: it.customerName,
+          customerEmail: it.customerEmail,
+          customerPhone: it.customerPhone,
+          phone: it.customerPhone || '0912345678',
+          category: it.subject || it.category,
+          content: it.description || it.content,
+          subject: it.subject,
+          description: it.description,
+          priority: it.priority,
+          status: it.status,
+          handledById: it.handledById,
+          handledByName: it.handledByName,
+          handledBy: it.handledByName,
+          resolutionNote: it.resolutionNote,
+          reply: it.resolutionNote,
+          createdAt: it.createdAt,
+          updatedAt: it.updatedAt,
+        }));
+
+        return {
+          items: mappedItems,
+          pageInfo: d.pageInfo || {
+            page: query.page || 1,
+            size: query.size || 10,
+            totalPages: 1,
+            totalElements: mappedItems.length,
+            hasNext: false,
+          },
+          statusCounts: {
+            OPEN: d.statusCounts?.OPEN ?? 0,
+            IN_PROGRESS: d.statusCounts?.IN_PROGRESS ?? 0,
+            RESOLVED: d.statusCounts?.RESOLVED ?? 0,
+            CLOSED: d.statusCounts?.CLOSED ?? 0,
+            REJECTED: d.statusCounts?.REJECTED ?? 0,
+          },
+        };
+      }
+
+    throw new Error('Dữ liệu phiếu hỗ trợ từ máy chủ không hợp lệ.');
+  },
+
+  /**
+   * API 12.5 Phụ: PUT /api/v1/admin/support-tickets/{id}
+   * Tiếp nhận, xử lý & đóng phiếu hỗ trợ (Portal - STAFF / ADMIN)
+   */
+  async updateAdminTicket(
+    id: number,
+    payload: UpdateAdminTicketPayload
+  ): Promise<{ success: boolean; message: string; ticket?: PortalSupportTicket }> {
+    try {
+      const res = await apiClient.put<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>(`/admin/support-tickets/${id}`, payload);
+
+      if (res.data?.data) {
+        const d = res.data.data;
+        const mappedTicket: PortalSupportTicket = {
+          ticketId: d.ticketId,
+          userId: d.userId,
+          customerName: d.customerName,
+          customerEmail: d.customerEmail,
+          customerPhone: d.customerPhone,
+          phone: d.customerPhone || '0912345678',
+          category: d.subject || d.category,
+          content: d.description || d.content,
+          subject: d.subject,
+          description: d.description,
+          priority: d.priority,
+          status: d.status,
+          handledById: d.handledById,
+          handledByName: d.handledByName,
+          handledBy: d.handledByName,
+          resolutionNote: d.resolutionNote,
+          reply: d.resolutionNote,
+          resolvedAt: d.resolvedAt,
+          createdAt: d.createdAt,
+          updatedAt: d.updatedAt,
+        };
+        return {
+          success: true,
+          message: res.data.message || 'Cập nhật phiếu hỗ trợ thành công',
+          ticket: mappedTicket,
+        };
+      }
+      return {
+        success: false,
+        message: 'Máy chủ không trả về dữ liệu phiếu hỗ trợ.',
+      };
+    } catch (err: any) {
+      console.warn('[ticketService.updateAdminTicket] Backend failed', err);
+      return {
+        success: false,
+        message: err?.response?.data?.message || err?.message || 'Không thể cập nhật phiếu hỗ trợ.',
+      };
+    }
+  },
+};
+
+// ================= FAQ SERVICE =================
+export const faqService = {
+  /**
+   * API 12.6: GET /api/v1/faqs
+   * Xem danh sách FAQ nhóm theo chuyên mục (Client - Public)
+   */
+  async getFaqs(category?: string): Promise<FaqGroupItem[]> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: Array<{
+          category: string;
+          items: Array<{
+            faqId: number;
+            question: string;
+            answer: string;
+            category: string;
+            displayOrder: number;
+            isActive: boolean;
+            createdAt: string;
+          }>;
+        }>;
+      }>('/faqs', { params: category ? { category } : {} });
+
+      if (res.data?.data && Array.isArray(res.data.data)) {
+        return res.data.data.map((group) => ({
+          category: group.category,
+          items: (group.items || []).map((it) => ({
+            faqId: it.faqId,
+            topic: it.category,
+            category: it.category,
+            question: it.question,
+            answer: it.answer,
+            isVisible: it.isActive,
+            isActive: it.isActive,
+            sortOrder: it.displayOrder,
+            displayOrder: it.displayOrder,
+            createdAt: it.createdAt,
+          })),
+        }));
+      }
+    } catch (err) {
+      console.warn('[faqService.getFaqs] Failed to load FAQs', err);
+    }
+
+    return [];
+  },
+
+  /**
+   * API 12.7: POST /api/v1/admin/faqs
+   * Thêm câu hỏi FAQ mới (Portal - ADMIN)
+   */
+  async createAdminFaq(payload: CreateFaqPayload): Promise<{
+    success: boolean;
+    message: string;
+    faq?: PortalFaqItem;
+  }> {
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>('/admin/faqs', {
+        question: payload.question,
+        answer: payload.answer,
+        category: payload.category,
+        displayOrder: payload.displayOrder ?? 1,
+        isActive: payload.isActive ?? true,
+      });
+
+      if (res.data?.data) {
+        const d = res.data.data;
+        const mappedFaq: PortalFaqItem = {
+          faqId: d.faqId,
+          topic: d.category,
+          category: d.category,
+          question: d.question,
+          answer: d.answer,
+          isVisible: d.isActive,
+          isActive: d.isActive,
+          sortOrder: d.displayOrder,
+          displayOrder: d.displayOrder,
+          createdAt: d.createdAt,
+          updatedAt: d.updatedAt,
+        };
+        return {
+          success: true,
+          message: res.data.message || 'Thêm FAQ thành công',
+          faq: mappedFaq,
+        };
+      }
+      return {
+        success: false,
+        message: 'Máy chủ không trả về dữ liệu FAQ.',
+      };
+    } catch (err: any) {
+      console.warn('[faqService.createAdminFaq] Backend failed', err);
+      return {
+        success: false,
+        message: err?.response?.data?.message || err?.message || 'Không thể thêm FAQ.',
+      };
+    }
+  },
+
+  async getAdminFaqs(): Promise<PortalFaqItem[]> {
+    const res = await apiClient.get<{ success: boolean; data: any[] }>('/admin/faqs');
+    return (res.data?.data || []).map((d: any) => ({
+      faqId: d.faqId,
+      topic: d.category || 'Khác',
+      category: d.category || 'Khác',
+      question: d.question,
+      answer: d.answer,
+      isVisible: d.isActive !== false,
+      isActive: d.isActive !== false,
+      sortOrder: d.displayOrder ?? 0,
+      displayOrder: d.displayOrder ?? 0,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
+    }));
+  },
+
+  async updateAdminFaq(id: number, payload: CreateFaqPayload): Promise<PortalFaqItem> {
+    const res = await apiClient.put<{ success: boolean; data: any }>(`/admin/faqs/${id}`, {
+      question: payload.question,
+      answer: payload.answer,
+      category: payload.category,
+      displayOrder: payload.displayOrder ?? 1,
+      isActive: payload.isActive ?? true,
+    });
+    const d = res.data?.data;
+    return {
+      faqId: d.faqId,
+      topic: d.category || 'Khác',
+      category: d.category || 'Khác',
+      question: d.question,
+      answer: d.answer,
+      isVisible: d.isActive !== false,
+      isActive: d.isActive !== false,
+      sortOrder: d.displayOrder ?? 0,
+      displayOrder: d.displayOrder ?? 0,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
+    };
+  },
+
+  async deleteAdminFaq(id: number): Promise<void> {
+    await apiClient.delete(`/admin/faqs/${id}`);
+  },
+};

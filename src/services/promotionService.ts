@@ -1,0 +1,658 @@
+import { apiClient } from './apiClient';
+import { getVietnameseErrorMessage } from '../utils/errorMessage';
+import { getPromotionStatusLabel } from '../utils/vietnameseLabels';
+import { PromotionStatus, PortalPromotionVariant } from '../types/portal';
+
+export interface ActivePromoVariant {
+  promoVariantId: number;
+  variantId: number;
+  productId: number;
+  productName: string;
+  sku: string;
+  color: string;
+  romGb?: number;
+  listPrice: number;
+  promoPrice: number;
+  discountPercent: number;
+  availableQty: number;
+}
+
+export interface ActivePromotion {
+  promotionId: number;
+  name: string;
+  description?: string;
+  startAt: string;
+  endAt: string;
+  status: 'ACTIVE' | string;
+  variants: ActivePromoVariant[];
+}
+
+export interface AdminPromotionItem {
+  promotionId: number;
+  name: string;
+  description?: string;
+  startAt: string;
+  endAt: string;
+  status: PromotionStatus;
+  appliedVariantsCount: number;
+  createdBy: string;
+  createdAt: string;
+  variants?: PortalPromotionVariant[];
+}
+
+export interface AdminPromotionsPageResponse {
+  content: AdminPromotionItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface CreatePromotionPayload {
+  name: string;
+  description?: string;
+  startAt: string;
+  endAt: string;
+  status: PromotionStatus;
+  variants: {
+    variantId: number;
+    promoPrice: number;
+  }[];
+}
+
+export interface ValidVoucherItem {
+  voucherId: number;
+  code: string;
+  voucherName?: string | null;
+  discountType: 'FIXED' | 'PERCENT' | 'FIXED_AMOUNT' | 'PERCENTAGE' | string;
+  discountValue: number;
+  maxDiscount: number | null;
+  minOrderValue: number;
+  usageLimit: number | null;
+  usedCount: number;
+  remainingCount: number | null;
+  startAt?: string | null;
+  expiredAt: string | null;
+}
+
+export interface ApplyVoucherResponse {
+  voucherId: number;
+  code: string;
+  discountType: string;
+  discountValue: number;
+  discountAmount: number;
+  originalSubtotal: number;
+  finalSubtotal: number;
+}
+
+export interface AdminVoucherItem {
+  voucherId: number;
+  code: string;
+  voucherName?: string | null;
+  discountType: 'FIXED' | 'PERCENT' | 'FIXED_AMOUNT' | 'PERCENTAGE' | string;
+  discountValue: number;
+  maxDiscount?: number | null;
+  minOrderValue: number | null;
+  usageLimit: number | null;
+  usedCount: number;
+  startAt?: string | null;
+  expiredAt: string | null;
+  isActive: boolean;
+}
+
+export interface AdminVouchersPageResponse {
+  content: AdminVoucherItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface CreateVoucherPayload {
+  code: string;
+  voucherName?: string;
+  discountType: 'FIXED' | 'PERCENT' | string;
+  discountValue: number;
+  maxDiscount?: number | null;
+  minOrderValue: number;
+  usageLimit: number;
+  startAt?: string;
+  expiredAt: string;
+  isActive?: boolean;
+}
+
+
+const DB_PROMO_VARIANTS_MAP: Record<number, PortalPromotionVariant[]> = {};
+
+if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('ng_promo_variants_cache');
+  } catch {}
+}
+
+function getCachedPromoVariants(promoId: number): PortalPromotionVariant[] {
+  return DB_PROMO_VARIANTS_MAP[promoId] || [];
+}
+
+function saveCachedPromoVariants(_promoId: number, _variants: PortalPromotionVariant[]) {}
+
+function enrichPromoVariants(promoId: number, variants: any[]): PortalPromotionVariant[] {
+  return variants.map((v, idx) => {
+    const sku = v.sku || '';
+    const productName = v.productName || '';
+    const color = v.color || '';
+    const romGb = Number(v.romGb || 0);
+    const listPrice = Number(v.listPrice || 0);
+    const promoPrice = Number(v.promoPrice || 0);
+
+    return {
+      promoVariantId: v.promoVariantId || (promoId * 100 + idx + 1),
+      promotionId: promoId,
+      variantId: Number(v.variantId || 0),
+      productId: Number(v.productId || 0),
+      productName: productName || 'Sản phẩm',
+      sku: sku || `SKU-${v.variantId}`,
+      color: color || '',
+      romGb,
+      listPrice: listPrice > 0 ? listPrice : Math.round(promoPrice * 1.1),
+      promoPrice,
+    };
+  });
+}
+
+export const promotionService = {
+  /**
+   * API 6.1: GET /api/v1/promotions/active
+   * Danh sách Flash Sale đang diễn ra (Client - Public)
+   */
+  async getActivePromotions(): Promise<ActivePromotion[]> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: ActivePromotion[];
+      }>('/promotions/active');
+
+      if (res.data?.data) {
+        return res.data.data;
+      }
+    } catch (error) {
+      console.warn('[promotionService.getActivePromotions] Backend offline or failed', error);
+    }
+
+    return [];
+  },
+
+  /**
+   * API 6.2: GET /api/v1/admin/promotions
+   * Danh sách quản trị chiến dịch khuyến mãi (Portal - STAFF / ADMIN)
+   */
+  async getAdminPromotions(params?: {
+    page?: number;
+    size?: number;
+    status?: string;
+  }): Promise<AdminPromotionsPageResponse> {
+    const page = params?.page || 1;
+    const size = params?.size || 10;
+    const status = params?.status || 'ALL';
+
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: AdminPromotionsPageResponse;
+      }>('/admin/promotions', {
+        params: { page, size, status },
+      });
+
+      if (res.data?.data?.content) {
+        const enrichedContent = res.data.data.content.map((p) => {
+          const rawVariants = Array.isArray(p.variants)
+            ? p.variants
+            : getCachedPromoVariants(p.promotionId);
+
+          const enriched = enrichPromoVariants(p.promotionId, rawVariants || []);
+          return {
+            ...p,
+            variants: enriched,
+            appliedVariantsCount: p.appliedVariantsCount || enriched.length,
+          };
+        });
+
+        return {
+          ...res.data.data,
+          content: enrichedContent,
+        };
+      }
+      throw new Error('Dữ liệu chiến dịch khuyến mãi từ máy chủ không hợp lệ.');
+    } catch (error) {
+      console.warn('[promotionService.getAdminPromotions] Backend request failed', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Tải toàn bộ các trang chiến dịch khuyến mãi (dùng cho kiểm tra trùng sản phẩm)
+   */
+  async getAllAdminPromotions(status = 'ALL'): Promise<AdminPromotionItem[]> {
+    const first = await this.getAdminPromotions({ page: 1, size: 100, status });
+    const allItems = [...(first.content || [])];
+    const totalPages = first.totalPages || 1;
+    for (let page = 2; page <= totalPages; page++) {
+      const next = await this.getAdminPromotions({ page, size: 100, status });
+      if (!next.content || next.content.length === 0) break;
+      allItems.push(...next.content);
+      if (!next.hasNext) break;
+    }
+    return allItems;
+  },
+
+  /**
+   * API 6.3: POST /api/v1/admin/promotions
+   * Tạo mới chiến dịch Flash Sale (Portal - STAFF / ADMIN)
+   */
+  async createPromotion(payload: CreatePromotionPayload): Promise<{
+    success: boolean;
+    message: string;
+    data?: any;
+  }> {
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>('/admin/promotions', payload);
+
+      if (res.data?.data) {
+        const newPromoId = res.data.data.promotionId || Date.now();
+        const variantsToSave = payload.variants.map((v, i) => ({
+          promoVariantId: Date.now() + i,
+          promotionId: newPromoId,
+          variantId: v.variantId,
+          productId: 0,
+          productName: '',
+          sku: '',
+          color: '',
+          romGb: 0,
+          listPrice: 0,
+          promoPrice: v.promoPrice,
+        }));
+
+        const enriched = enrichPromoVariants(newPromoId, variantsToSave);
+        saveCachedPromoVariants(newPromoId, enriched);
+
+        return {
+          success: true,
+          message: res.data.message || 'Tạo mới chiến dịch khuyến mãi thành công!',
+          data: res.data.data,
+        };
+      }
+      return {
+        success: false,
+        message: 'Máy chủ không trả về dữ liệu chiến dịch khuyến mãi.',
+      };
+    } catch (error: any) {
+      console.warn('[promotionService.createPromotion] Backend failed', error);
+      return {
+        success: false,
+        message: getVietnameseErrorMessage(error, 'Không thể tạo chiến dịch khuyến mãi.'),
+      };
+    }
+  },
+
+  /**
+   * API 6.4: PUT /api/v1/admin/promotions/{id}/status
+   * Cập nhật trạng thái chiến dịch khuyến mãi (Portal - STAFF / ADMIN)
+   */
+  async updatePromotionStatus(
+    id: number,
+    status: PromotionStatus,
+    reason?: string
+  ): Promise<{ success: boolean; message: string; data?: any }> {
+    try {
+      const res = await apiClient.put<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>(`/admin/promotions/${id}/status`, {
+        status,
+        reason: reason || `Cập nhật trạng thái chiến dịch sang ${getPromotionStatusLabel(status)}`,
+      });
+
+      return {
+        success: res.data?.success ?? true,
+        message: res.data?.message || 'Cập nhật trạng thái chiến dịch khuyến mãi thành công!',
+        data: res.data?.data,
+      };
+    } catch (error: any) {
+      console.warn(`[promotionService.updatePromotionStatus] Backend failed for promo ${id}`, error);
+      return {
+        success: false,
+        message: getVietnameseErrorMessage(error, 'Không thể cập nhật trạng thái chiến dịch.'),
+      };
+    }
+  },
+
+  /**
+   * API 6.5: GET /api/v1/vouchers/valid
+   * Danh sách mã giảm giá còn hiệu lực (Client - Public / Auth)
+   */
+  async getValidVouchers(minOrderValue?: number): Promise<ValidVoucherItem[]> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: ValidVoucherItem[];
+      }>('/vouchers/valid', {
+        params: minOrderValue ? { minOrderValue } : undefined,
+      });
+
+      if (res.data?.data) {
+        return res.data.data.filter((v) => isVoucherValidNow(v));
+      }
+      return [];
+    } catch (error) {
+      console.warn('[promotionService.getValidVouchers] Backend failed or offline', error);
+      return [];
+    }
+  },
+
+  /**
+   * API 6.6: POST /api/v1/vouchers/apply
+   * Kiểm tra hợp lệ & tính mức giảm voucher (Client - Authenticated)
+   */
+  async applyVoucher(code: string, subtotal: number): Promise<{
+    success: boolean;
+    message: string;
+    data?: ApplyVoucherResponse;
+  }> {
+    const cleanCode = code.trim().toUpperCase();
+
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: ApplyVoucherResponse;
+      }>('/vouchers/apply', {
+        code: cleanCode,
+        subtotal,
+      });
+
+      if (res.data?.data) {
+        return {
+          success: true,
+          message: res.data.message || 'Áp dụng mã giảm giá thành công!',
+          data: res.data.data,
+        };
+      }
+    } catch (error: any) {
+      console.warn('[promotionService.applyVoucher] Backend call failed', error);
+      return {
+        success: false,
+        message:
+          error?.response?.data?.message ||
+          (error?.response?.status === 401
+            ? 'Vui lòng đăng nhập để áp dụng mã giảm giá!'
+            : 'Không thể kiểm tra mã giảm giá lúc này. Vui lòng thử lại!'),
+      };
+    }
+
+    return {
+      success: false,
+      message: 'Không thể kiểm tra mã giảm giá lúc này. Vui lòng thử lại!',
+    };
+  },
+
+  /**
+   * API 6.7: GET /api/v1/admin/vouchers
+   * Quản trị danh sách mã giảm giá (Portal - STAFF / ADMIN)
+   */
+  async getAdminVouchers(params?: {
+    page?: number;
+    size?: number;
+    keyword?: string;
+    status?: string;
+  }): Promise<AdminVouchersPageResponse> {
+    const page = params?.page || 1;
+    const size = params?.size || 50;
+    const keyword = params?.keyword || undefined;
+    const status = params?.status || 'ALL';
+
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        data: AdminVouchersPageResponse;
+      }>('/admin/vouchers', {
+        params: {
+          page,
+          size,
+          ...(keyword ? { keyword } : {}),
+          status,
+        },
+      });
+
+      if (res.data?.data?.content) {
+        return res.data.data;
+      }
+      throw new Error('Dữ liệu danh sách Voucher từ máy chủ không hợp lệ.');
+    } catch (error) {
+      console.warn('[promotionService.getAdminVouchers] Backend request failed', error);
+      throw error;
+    }
+  },
+
+  /**
+   * API 6.8: POST /api/v1/admin/vouchers
+   * Khởi tạo mã Voucher mới (Portal - STAFF / ADMIN)
+   */
+  async createVoucher(payload: CreateVoucherPayload): Promise<{
+    success: boolean;
+    message: string;
+    data?: any;
+  }> {
+    const normalizedType: 'FIXED' | 'PERCENT' =
+      payload.discountType === 'PERCENT' || payload.discountType === 'PERCENTAGE' ? 'PERCENT' : 'FIXED';
+
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>('/admin/vouchers', {
+        ...payload,
+        discountType: normalizedType,
+      });
+
+      if (res.data?.data) {
+        return {
+          success: true,
+          message: res.data.message || 'Khởi tạo mã Voucher thành công!',
+          data: res.data.data,
+        };
+      }
+      return {
+        success: false,
+        message: 'Máy chủ không trả về dữ liệu Voucher.',
+      };
+    } catch (error: any) {
+      console.warn('[promotionService.createVoucher] Backend failed', error);
+      return {
+        success: false,
+        message: error?.response?.data?.message || error?.message || 'Không thể khởi tạo mã Voucher.',
+      };
+    }
+  },
+
+  /**
+   * API 6.9: PATCH /api/v1/admin/vouchers/{id}/toggle
+   * Bật / Tắt kích hoạt nhanh voucher (Portal - STAFF / ADMIN)
+   */
+  async toggleVoucherStatus(id: number): Promise<{
+    success: boolean;
+    message: string;
+    data?: any;
+  }> {
+    try {
+      const res = await apiClient.patch<{
+        success: boolean;
+        message: string;
+        data: any;
+      }>(`/admin/vouchers/${id}/toggle`);
+
+      return {
+        success: res.data?.success ?? true,
+        message: res.data?.message || 'Thay đổi trạng thái kích hoạt Voucher thành công!',
+        data: res.data?.data,
+      };
+    } catch (error: any) {
+      console.warn(`[promotionService.toggleVoucherStatus] Backend failed for voucher ${id}`, error);
+      return {
+        success: false,
+        message: error?.response?.data?.message || error?.message || 'Không thể thay đổi trạng thái Voucher.',
+      };
+    }
+  },
+
+  async deletePromotion(id: number): Promise<void> {
+    await apiClient.delete(`/admin/promotions/${id}`);
+  },
+};
+
+/** Parse mốc thời gian voucher; với chuỗi chỉ có ngày (YYYY-MM-DD) tính tới cuối/đầu ngày local. */
+const parseVoucherTimeMs = (raw?: string | null, isEnd = false): number => {
+  if (!raw || !raw.trim()) return NaN;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const [y, m, d] = trimmed.split('-').map(Number);
+    return isEnd
+      ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
+      : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  }
+  return new Date(trimmed).getTime();
+};
+
+/** Kiểm tra voucher còn hiệu lực (đang hoạt động, trong thời gian áp dụng, còn lượt dùng, giá trị giảm > 0). */
+export const isVoucherValidNow = (
+  v: Partial<ValidVoucherItem> & { isActive?: boolean },
+  nowMs = Date.now()
+): boolean => {
+  if (v.isActive === false) return false;
+  if (Number(v.discountValue || 0) <= 0) return false;
+
+  const startMs = parseVoucherTimeMs(v.startAt, false);
+  if (Number.isFinite(startMs) && nowMs < startMs) return false;
+
+  const endMs = parseVoucherTimeMs(v.expiredAt, true);
+  if (Number.isFinite(endMs) && nowMs >= endMs) return false;
+
+  if (typeof v.remainingCount === 'number' && Number.isFinite(v.remainingCount) && v.remainingCount <= 0) {
+    return false;
+  }
+  if (
+    typeof v.usageLimit === 'number' &&
+    v.usageLimit >= 0 &&
+    typeof v.usedCount === 'number' &&
+    v.usedCount >= v.usageLimit
+  ) {
+    return false;
+  }
+  return true;
+};
+
+/** Ước tính mức giảm thực tế (VNĐ) trên đơn hàng tham chiếu 10 triệu để xếp hạng voucher có lợi nhất cho người mua. */
+const estimateVoucherSavings = (v: ValidVoucherItem): number => {
+  const REFERENCE_ORDER_VALUE = 10_000_000;
+  const discountVal = Number(v.discountValue || 0);
+  const type = String(v.discountType || '').toUpperCase();
+  if (type === 'PERCENT' || type === 'PERCENTAGE') {
+    const baseOrder = Math.max(Number(v.minOrderValue || 0), REFERENCE_ORDER_VALUE);
+    let estimated = Math.round((baseOrder * discountVal) / 100);
+    if (v.maxDiscount && Number(v.maxDiscount) > 0) {
+      estimated = Math.min(estimated, Number(v.maxDiscount));
+    }
+    return estimated;
+  }
+  return discountVal;
+};
+
+/** Lọc voucher còn hạn & chọn tối đa `limit` voucher ưu đãi tốt nhất cho người mua. */
+export const selectTopBestVouchers = <T extends ValidVoucherItem>(
+  vouchers: T[],
+  limit = 5,
+  nowMs = Date.now()
+): T[] => {
+  return vouchers
+    .filter((v) => isVoucherValidNow(v, nowMs))
+    .sort((a, b) => {
+      const savingsDiff = estimateVoucherSavings(b) - estimateVoucherSavings(a);
+      if (savingsDiff !== 0) return savingsDiff;
+
+      const minOrderDiff = Number(a.minOrderValue || 0) - Number(b.minOrderValue || 0);
+      if (minOrderDiff !== 0) return minOrderDiff;
+
+      const valueDiff = Number(b.discountValue || 0) - Number(a.discountValue || 0);
+      if (valueDiff !== 0) return valueDiff;
+
+      const endA = parseVoucherTimeMs(a.expiredAt, true);
+      const endB = parseVoucherTimeMs(b.expiredAt, true);
+      if (Number.isFinite(endA) && Number.isFinite(endB) && endA !== endB) {
+        return endA - endB;
+      }
+      return Number(b.voucherId || 0) - Number(a.voucherId || 0);
+    })
+    .slice(0, Math.max(0, limit));
+};
+
+export const toLocalDateTimeInputValue = (daysOffset = 0, baseNowMs = Date.now()): string => {
+  const d = new Date(baseNowMs);
+  if (daysOffset !== 0) {
+    d.setDate(d.getDate() + daysOffset);
+  }
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+};
+
+export const validateScheduleWindow = (
+  startAtRaw?: string,
+  endAtRaw?: string,
+  nowMs = Date.now()
+): string | null => {
+  if (!startAtRaw || !endAtRaw) {
+    return 'Vui lòng chọn đầy đủ thời gian bắt đầu và thời gian kết thúc.';
+  }
+  const startMs = new Date(startAtRaw).getTime();
+  const endMs = new Date(endAtRaw).getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+    return 'Định dạng thời gian bắt đầu hoặc kết thúc không hợp lệ.';
+  }
+  // Cho phép lệch tối đa 2 phút do độ phân giải phút của datetime-local và thời gian thao tác form
+  if (startMs < nowMs - 2 * 60 * 1000) {
+    return 'Thời gian bắt đầu không được ở trong quá khứ!';
+  }
+  if (endMs <= nowMs) {
+    return 'Thời gian kết thúc phải ở trong tương lai!';
+  }
+  if (startMs >= endMs) {
+    return 'Thời gian kết thúc phải diễn ra sau thời gian bắt đầu!';
+  }
+  return null;
+};
+
+/** Tính ngày:giờ:phút:giây còn lại tới endAt (mặc định cuối ngày nếu chưa có endAt hợp lệ). */
+export const getCountdownParts = (endAt?: string | null, nowMs = Date.now()) => {
+  let targetMs = endAt ? new Date(endAt).getTime() : NaN;
+  if (!Number.isFinite(targetMs)) {
+    const endOfDay = new Date(nowMs);
+    endOfDay.setHours(23, 59, 59, 999);
+    targetMs = endOfDay.getTime();
+  }
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const totalDays = Math.floor(diffSec / 86400);
+  return {
+    days: pad(totalDays),
+    hours: pad(Math.floor((diffSec % 86400) / 3600)),
+    minutes: pad(Math.floor((diffSec % 3600) / 60)),
+    seconds: pad(diffSec % 60),
+    hasDays: totalDays >= 1,
+  };
+};
