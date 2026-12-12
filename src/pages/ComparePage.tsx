@@ -510,7 +510,7 @@ export const ComparePage: React.FC = () => {
                         className="max-h-full max-w-full object-contain"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
-                            'https://placehold.co/200x200/f1f4f7/5d6c7b?text=NextGen';
+                            'https://placehold.co/200x200/f1f1f1/737373?text=TECHORA';
                         }}
                       />
                     </div>

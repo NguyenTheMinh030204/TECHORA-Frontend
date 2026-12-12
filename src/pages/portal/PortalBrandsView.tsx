@@ -440,7 +440,7 @@ export const PortalBrandsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Award className="text-blue-600" size={22} />
+            <Award className="text-primary" size={22} />
             Quản trị Thương hiệu Đối tác
           </h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -450,7 +450,7 @@ export const PortalBrandsView: React.FC = () => {
 
         <button 
           onClick={handleOpenAddModal}
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition"
+          className="inline-flex items-center gap-2 bg-primary hover:bg-primary-deep text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition"
         >
           <Plus size={16} />
           Thêm thương hiệu mới
@@ -490,7 +490,7 @@ export const PortalBrandsView: React.FC = () => {
 
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Tổng sản phẩm hãng</div>
-          <div className="text-xl font-bold text-blue-700 mt-1">{totalProducts}</div>
+          <div className="text-xl font-bold text-primary mt-1">{totalProducts}</div>
           <div className="text-[10px] text-blue-500 mt-0.5">Sản phẩm gắn mã thương hiệu</div>
         </div>
 
@@ -511,7 +511,7 @@ export const PortalBrandsView: React.FC = () => {
               placeholder="Tìm theo tên thương hiệu, slug hoặc mô tả..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -540,7 +540,7 @@ export const PortalBrandsView: React.FC = () => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="animate-spin text-blue-600" size={24} />
+                      <Loader2 className="animate-spin text-primary" size={24} />
                       <span className="text-xs font-medium">Đang tải thương hiệu từ máy chủ...</span>
                     </div>
                   </td>
@@ -581,7 +581,7 @@ export const PortalBrandsView: React.FC = () => {
                               {b.categoryIds.map(cid => {
                                 const cat = categories.find(c => c.categoryId === cid);
                                 return (
-                                  <span key={cid} className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium border border-blue-200">
+                                  <span key={cid} className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-primary font-medium border border-red-200">
                                     {cat?.name || `#${cid}`}
                                   </span>
                                 );
@@ -642,7 +642,7 @@ export const PortalBrandsView: React.FC = () => {
 
                         <button
                           onClick={() => handleOpenEditModal(b)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 rounded-lg transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-primary bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-lg transition"
                           title="Sửa thương hiệu"
                         >
                           <Edit3 size={12} />
@@ -681,7 +681,7 @@ export const PortalBrandsView: React.FC = () => {
           >
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <Award className="text-blue-600" size={18} />
+                <Award className="text-primary" size={18} />
                 <span>{editingBrand ? 'Chỉnh sửa thương hiệu' : 'Thêm thương hiệu mới'}</span>
               </h3>
               <button
@@ -711,7 +711,7 @@ export const PortalBrandsView: React.FC = () => {
                   placeholder="VD: Apple, Samsung, Xiaomi, Garmin..."
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
-                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -727,7 +727,7 @@ export const PortalBrandsView: React.FC = () => {
                     placeholder="apple"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full h-10 pl-6 pr-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                    className="w-full h-10 pl-6 pr-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs font-mono focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -744,15 +744,15 @@ export const PortalBrandsView: React.FC = () => {
                   <div className="flex flex-col items-center justify-center text-center">
                     {isUploadingLogo ? (
                       <div className="py-3 flex flex-col items-center gap-2">
-                        <Loader2 className="animate-spin text-blue-600" size={26} />
-                        <span className="text-xs text-blue-600 font-medium">Đang tải ảnh trực tiếp lên MinIO & xác thực...</span>
+                        <Loader2 className="animate-spin text-primary" size={26} />
+                        <span className="text-xs text-primary font-medium">Đang tải ảnh trực tiếp lên MinIO & xác thực...</span>
                       </div>
                     ) : (
                       <>
-                        <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-2">
+                        <div className="w-10 h-10 rounded-full bg-red-50 text-primary flex items-center justify-center mb-2">
                           <UploadCloud size={20} />
                         </div>
-                        <label className="cursor-pointer text-xs font-semibold text-blue-600 hover:text-blue-700 inline-block mb-1">
+                        <label className="cursor-pointer text-xs font-semibold text-primary hover:text-primary inline-block mb-1">
                           <span>Nhấp để chọn tệp tải lên</span>
                           <input
                             type="file"
@@ -820,7 +820,7 @@ export const PortalBrandsView: React.FC = () => {
                     </div>
                   ) : (
                     categories.map(cat => (
-                      <label key={cat.categoryId} className="flex items-center gap-2 cursor-pointer text-slate-700 hover:text-blue-600">
+                      <label key={cat.categoryId} className="flex items-center gap-2 cursor-pointer text-slate-700 hover:text-primary">
                         <input
                           type="checkbox"
                           checked={selectedCategoryIds.includes(cat.categoryId)}
@@ -831,7 +831,7 @@ export const PortalBrandsView: React.FC = () => {
                               setSelectedCategoryIds(prev => prev.filter(id => id !== cat.categoryId));
                             }
                           }}
-                          className="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5 flex-shrink-0"
+                          className="rounded text-primary focus:ring-primary w-3.5 h-3.5 flex-shrink-0"
                         />
                         <span className="text-[11px] font-medium truncate" title={cat.name}>
                           {`${'— '.repeat(cat.depth)}${cat.name}${cat.isVisible ? '' : ' (Đang ẩn)'}`}
@@ -851,7 +851,7 @@ export const PortalBrandsView: React.FC = () => {
                   placeholder="Giới thiệu xuất xứ, thế mạnh công nghệ và sản phẩm nổi bật..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -860,7 +860,7 @@ export const PortalBrandsView: React.FC = () => {
                   type="checkbox"
                   checked={isVisible}
                   onChange={(e) => setIsVisible(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
+                  className="rounded text-primary focus:ring-primary w-4 h-4"
                 />
                 <span className="font-semibold text-slate-800 text-xs">
                   Hiển thị trong bộ lọc & catalog khách hàng
@@ -879,7 +879,7 @@ export const PortalBrandsView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition flex items-center gap-1.5"
+                className="px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-deep rounded-xl shadow-xs transition flex items-center gap-1.5"
               >
                 {isSubmitting && <Loader2 size={14} className="animate-spin" />}
                 <span>{editingBrand ? 'Lưu thay đổi' : 'Tạo thương hiệu'}</span>

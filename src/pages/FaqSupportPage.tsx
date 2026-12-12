@@ -195,8 +195,8 @@ export const FaqSupportPage: React.FC = () => {
               <a href="tel:18006018" className="flex items-center gap-2 font-bold text-ink-deep hover:text-primary transition-colors">
                 <PhoneCall size={14} className="text-primary" /> 1800.6018 (Miễn phí 8h00 - 21h30)
               </a>
-              <a href="mailto:cskh@nextgen.vn" className="flex items-center gap-2 font-bold text-ink-deep hover:text-primary transition-colors">
-                <Mail size={14} className="text-primary" /> cskh@nextgen.vn
+              <a href="mailto:cskh@techora.vn" className="flex items-center gap-2 font-bold text-ink-deep hover:text-primary transition-colors">
+                <Mail size={14} className="text-primary" /> cskh@techora.vn
               </a>
             </div>
           </div>

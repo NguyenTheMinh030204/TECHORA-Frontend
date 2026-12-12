@@ -1021,7 +1021,7 @@ export const CheckoutPage: React.FC = () => {
                 />
                 <span
                   aria-hidden="true"
-                  className="flex-none w-11 h-8 rounded-lg bg-[#0A66FF] text-white text-[11px] font-black tracking-tight flex items-center justify-center shadow-xs mt-0.5"
+                  className="flex-none w-11 h-8 rounded-lg bg-ink-button text-on-ink-button text-[11px] font-black tracking-tight flex items-center justify-center shadow-xs mt-0.5"
                 >
                   QR
                 </span>

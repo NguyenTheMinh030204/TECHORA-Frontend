@@ -8,7 +8,7 @@ export interface AmbientBackdropProps {
 }
 
 /**
- * NextGen Mobile & Tech Retail Studio Backdrop.
+ * TECHORA Mobile & Tech Retail Studio Backdrop.
  * Calm, eye-friendly studio canvas tailored specifically for a smartphone & tech storefront:
  * - Soft photographic studio lighting (no dizzying swirl/flashing shaders)
  * - Precision industrial-design SVG hardware silhouettes (Flagship Smartphone, Laptop,

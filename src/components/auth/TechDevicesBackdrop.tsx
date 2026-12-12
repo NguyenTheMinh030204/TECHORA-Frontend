@@ -149,8 +149,8 @@ export const TechDevicesBackdrop: React.FC = () => {
         <svg viewBox="0 0 130 230" className="w-full h-full" fill="none">
           <defs>
             <linearGradient id="authPhoneGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#0064e0" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#0091ff" stopOpacity="0.04" />
+              <stop offset="0%" stopColor="#D71920" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#EF4444" stopOpacity="0.04" />
             </linearGradient>
           </defs>
           <rect x="9" y="54" width="3" height="18" rx="1.5" className="auth-svg-line" />

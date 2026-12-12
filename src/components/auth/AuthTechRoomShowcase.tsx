@@ -90,9 +90,9 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
               <stop offset="100%" stopColor="#0052cc" />
             </linearGradient>
             <linearGradient id="ngLedGlow" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#0064e0" stopOpacity="0.05" />
-              <stop offset="50%" stopColor="#0091ff" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#0064e0" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#D71920" stopOpacity="0.05" />
+              <stop offset="50%" stopColor="#EF4444" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#D71920" stopOpacity="0.05" />
             </linearGradient>
             <linearGradient id="ngDeskTop" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
@@ -100,7 +100,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
             </linearGradient>
             <linearGradient id="ngHoodie" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#1e3a8a" />
-              <stop offset="100%" stopColor="#0064e0" />
+              <stop offset="100%" stopColor="#D71920" />
             </linearGradient>
             <clipPath id="ngWindowClip">
               <rect x="46" y="42" width="184" height="224" rx="14" />
@@ -137,7 +137,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
               <rect x="52" y="214" width="28" height="54" rx="2" fill="#93c5fd" fillOpacity="0.45" />
               <rect x="86" y="196" width="34" height="72" rx="2" fill="#93c5fd" fillOpacity="0.55" />
               <rect x="128" y="208" width="26" height="60" rx="2" fill="#93c5fd" fillOpacity="0.45" />
-              <rect x="160" y="186" width="38" height="82" rx="2" fill="#60a5fa" fillOpacity="0.4" />
+              <rect x="160" y="186" width="38" height="82" rx="2" fill="#F87171" fillOpacity="0.4" />
               <rect x="204" y="212" width="26" height="56" rx="2" fill="#93c5fd" fillOpacity="0.45" />
               {/* Window Mullions */}
               <line x1="138" y1="42" x2="138" y2="266" stroke="#ffffff" strokeWidth="4" />
@@ -147,13 +147,13 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
             {/* Floating Tech Shelves (Upper Right & Center) */}
             {/* Shelf 1 */}
             <rect x="282" y="108" width="212" height="10" rx="5" fill="#ffffff" stroke="#c8daf0" strokeWidth="1.5" />
-            <rect x="288" y="118" width="200" height="4" rx="2" fill="#0091ff" fillOpacity="0.28" className="room-led-breathe" />
+            <rect x="288" y="118" width="200" height="4" rx="2" fill="#EF4444" fillOpacity="0.28" className="room-led-breathe" />
             {/* Flagship Smartphone Box + Camera Lens + Mini Plant on Shelf 1 */}
             <rect x="300" y="64" width="30" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
-            <rect x="308" y="74" width="14" height="24" rx="3" fill="#0064e0" fillOpacity="0.16" stroke="#0064e0" strokeWidth="1.2" />
+            <rect x="308" y="74" width="14" height="24" rx="3" fill="#D71920" fillOpacity="0.16" stroke="#D71920" strokeWidth="1.2" />
             <rect x="342" y="72" width="46" height="36" rx="6" fill="#0f172a" />
             <circle cx="365" cy="90" r="11" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.5" />
-            <circle cx="365" cy="90" r="5" fill="#0091ff" />
+            <circle cx="365" cy="90" r="5" fill="#EF4444" />
             {/* Potted Desk Plant */}
             <rect x="442" y="84" width="28" height="24" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
             <path d="M456 84 C446 68 440 60 448 56 C454 64 456 72 456 84 Z" fill="#10b981" />
@@ -162,7 +162,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
 
             {/* Shelf 2 (Right) */}
             <rect x="536" y="138" width="182" height="10" rx="5" fill="#ffffff" stroke="#c8daf0" strokeWidth="1.5" />
-            <rect x="542" y="148" width="170" height="4" rx="2" fill="#0064e0" fillOpacity="0.25" className="room-led-breathe" />
+            <rect x="542" y="148" width="170" height="4" rx="2" fill="#D71920" fillOpacity="0.25" className="room-led-breathe" />
             {/* VR Headset + Headphones Stand on Shelf 2 */}
             <rect x="556" y="102" width="56" height="36" rx="14" fill="#ffffff" stroke="#64748b" strokeWidth="1.6" />
             <rect x="562" y="110" width="44" height="20" rx="8" fill="#0f172a" />
@@ -170,7 +170,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
             {/* Headphone Stand */}
             <path d="M664 138 V100" stroke="#64748b" strokeWidth="2.5" strokeLinecap="round" />
             <rect x="650" y="134" width="28" height="4" rx="2" fill="#64748b" />
-            <path d="M648 118 C648 98 680 98 680 118" stroke="#0064e0" strokeWidth="4" strokeLinecap="round" />
+            <path d="M648 118 C648 98 680 98 680 118" stroke="#D71920" strokeWidth="4" strokeLinecap="round" />
             <rect x="644" y="114" width="9" height="16" rx="4.5" fill="#1e293b" />
             <rect x="675" y="114" width="9" height="16" rx="4.5" fill="#1e293b" />
           </g>
@@ -204,24 +204,24 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
               <rect x="278" y="182" width="218" height="122" fill="url(#ngMonitorScreen)" />
               {/* Top Window Dots */}
               <circle cx="292" cy="194" r="3" fill="#38bdf8" />
-              <circle cx="302" cy="194" r="3" fill="#60a5fa" />
+              <circle cx="302" cy="194" r="3" fill="#F87171" />
               <circle cx="312" cy="194" r="3" fill="#93c5fd" />
               {/* Animated Scrolling Code / Tech Dashboard Bars */}
               <g className="room-code-scroll">
                 <rect x="292" y="210" width="68" height="6" rx="3" fill="#38bdf8" />
                 <rect x="368" y="210" width="42" height="6" rx="3" fill="#93c5fd" fillOpacity="0.6" />
                 <rect x="292" y="224" width="96" height="5" rx="2.5" fill="#e0f2fe" fillOpacity="0.7" />
-                <rect x="304" y="236" width="76" height="5" rx="2.5" fill="#60a5fa" fillOpacity="0.8" />
+                <rect x="304" y="236" width="76" height="5" rx="2.5" fill="#F87171" fillOpacity="0.8" />
                 <rect x="304" y="248" width="54" height="5" rx="2.5" fill="#38bdf8" fillOpacity="0.85" />
                 <rect x="292" y="262" width="84" height="5" rx="2.5" fill="#e0f2fe" fillOpacity="0.65" />
-                <rect x="304" y="274" width="64" height="5" rx="2.5" fill="#0091ff" />
+                <rect x="304" y="274" width="64" height="5" rx="2.5" fill="#EF4444" />
                 <rect x="374" y="274" width="6" height="8" rx="1.5" fill="#ffffff" className="room-cursor-blink" />
               </g>
               {/* Right Mini Telemetry Widget inside Monitor */}
               <rect x="424" y="206" width="60" height="84" rx="8" fill="#ffffff" fillOpacity="0.09" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="1" />
               <circle cx="454" cy="236" r="15" stroke="#38bdf8" strokeWidth="3" strokeDasharray="64 30" className="room-ring-spin" />
               <rect x="436" y="262" width="36" height="5" rx="2.5" fill="#bae6fd" fillOpacity="0.8" />
-              <rect x="442" y="272" width="24" height="4" rx="2" fill="#60a5fa" fillOpacity="0.65" />
+              <rect x="442" y="272" width="24" height="4" rx="2" fill="#F87171" fillOpacity="0.65" />
             </g>
 
             {/* Flagship Smartphone on MagSafe Stand (Left of Monitor) */}
@@ -235,18 +235,18 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
 
             {/* Pro Tablet + Stylus on Desk (Right of Monitor) */}
             <rect x="518" y="268" width="72" height="54" rx="8" fill="#ffffff" stroke="#64748b" strokeWidth="1.6" transform="rotate(6 554 295)" />
-            <rect x="523" y="273" width="62" height="44" rx="5" fill="#0064e0" fillOpacity="0.85" transform="rotate(6 554 295)" />
+            <rect x="523" y="273" width="62" height="44" rx="5" fill="#D71920" fillOpacity="0.85" transform="rotate(6 554 295)" />
             <path d="M532 298 Q550 280 574 294" stroke="#bae6fd" strokeWidth="2.2" strokeLinecap="round" />
 
             {/* Smartwatch on Charging Dock (Far Left of Desk) */}
             <rect x="64" y="336" width="36" height="10" rx="5" fill="#cbd5e1" />
             <rect x="70" y="302" width="24" height="34" rx="7" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.5" />
-            <circle cx="82" cy="319" r="7" stroke="#0091ff" strokeWidth="2.2" strokeDasharray="32 14" className="room-ring-spin" />
+            <circle cx="82" cy="319" r="7" stroke="#EF4444" strokeWidth="2.2" strokeDasharray="32 14" className="room-ring-spin" />
 
             {/* Wireless Earbuds Case (Far Right of Desk) */}
             <rect x="676" y="322" width="32" height="24" rx="8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.4" />
             <line x1="676" y1="331" x2="708" y2="331" stroke="#cbd5e1" strokeWidth="1.2" />
-            <circle cx="692" cy="338" r="2.2" fill="#0091ff" className="room-cursor-blink" />
+            <circle cx="692" cy="338" r="2.2" fill="#EF4444" className="room-cursor-blink" />
           </g>
 
           {/* ==================== LAYER 3: UNIVERSITY STUDENT TYPING (Front Parallax) ==================== */}
@@ -279,7 +279,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
                   fill="#0f172a"
                 />
                 {/* Headphones Band & Earcups */}
-                <path d="M340 346 C340 296 420 296 420 346" stroke="#0064e0" strokeWidth="5.5" strokeLinecap="round" />
+                <path d="M340 346 C340 296 420 296 420 346" stroke="#D71920" strokeWidth="5.5" strokeLinecap="round" />
                 <rect x="334" y="338" width="12" height="26" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
                 <rect x="414" y="338" width="12" height="26" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
 
@@ -302,7 +302,7 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
                 <circle cx="350" cy="374" r="10" fill="#fad4b8" />
               </g>
               <g className="room-hand-right">
-                <path d="M452 444 Q446 396 414 376" stroke="#0064e0" strokeWidth="22" strokeLinecap="round" />
+                <path d="M452 444 Q446 396 414 376" stroke="#D71920" strokeWidth="22" strokeLinecap="round" />
                 <circle cx="410" cy="374" r="10" fill="#fad4b8" />
               </g>
             </g>
@@ -310,9 +310,9 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
             {/* Open Flagship Silver Laptop in Foreground (Student Typing On It!) */}
             <path d="M312 396 H448 L458 410 H302 Z" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
             <rect x="320" y="344" width="120" height="54" rx="7" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.8" />
-            {/* Glowing NextGen Emblem on Laptop Lid */}
-            <circle cx="380" cy="371" r="9" fill="#0064e0" fillOpacity="0.16" />
-            <circle cx="380" cy="371" r="4.5" fill="#0064e0" />
+            {/* Glowing TECHORA Emblem on Laptop Lid */}
+            <circle cx="380" cy="371" r="9" fill="#D71920" fillOpacity="0.16" />
+            <circle cx="380" cy="371" r="4.5" fill="#D71920" />
           </g>
         </svg>
 
@@ -321,9 +321,9 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
 
         {/* Top-Left Brand Pill */}
         <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md border border-hairline-soft dark:border-slate-700/70 shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-[#0064e0]" />
+          <span className="w-2 h-2 rounded-full bg-[#D71920]" />
           <span className="text-[11px] font-bold tracking-tight text-ink-deep dark:text-white">
-            NextGen Smart Tech
+            TECHORA
           </span>
         </div>
 
@@ -333,22 +333,22 @@ const AuthTechRoomShowcaseInner: React.FC = () => {
             <h2 className="text-base sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug text-white">
               Không gian công nghệ cho thế hệ trẻ
             </h2>
-            <p className="hidden sm:block text-xs lg:text-sm text-sky-100/90 max-w-md leading-relaxed">
+            <p className="hidden sm:block text-xs lg:text-sm text-neutral-200/90 max-w-md leading-relaxed">
               Hệ sinh thái smartphone, laptop, tablet và phụ kiện chính hãng dành cho học tập, sáng tạo và làm việc.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white">
-              <ShieldCheck size={12} className="text-sky-300" />
+              <ShieldCheck size={12} className="text-primary-soft" />
               Chính hãng 100%
             </span>
             <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white">
-              <Cpu size={12} className="text-sky-300" />
+              <Cpu size={12} className="text-primary-soft" />
               Hệ sinh thái Flagship
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white">
-              <Sparkles size={12} className="text-sky-300" />
+              <Sparkles size={12} className="text-primary-soft" />
               Ưu đãi sinh viên
             </span>
           </div>

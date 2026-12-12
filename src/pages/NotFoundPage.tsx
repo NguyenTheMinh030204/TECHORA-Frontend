@@ -15,7 +15,7 @@ export const NotFoundPage: React.FC = () => {
           Không tìm thấy trang yêu cầu
         </h1>
         <p className="text-xs sm:text-sm text-steel max-w-md mx-auto">
-          Địa chỉ liên kết bạn vừa truy cập không tồn tại hoặc đã được thay đổi trên hệ thống NextGen.
+          Địa chỉ liên kết bạn vừa truy cập không tồn tại hoặc đã được thay đổi trên hệ thống TECHORA.
         </p>
       </div>
 

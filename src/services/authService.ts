@@ -24,7 +24,7 @@ import {
 
 /**
  * Phân hệ Xác thực & Phiên làm việc (Authentication - /auth)
- * Base URL: http://localhost:8080/nextgen/api/v1
+ * Base URL: http://localhost:5080/api/v1
  */
 export const authService = {
   /**

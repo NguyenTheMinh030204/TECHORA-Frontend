@@ -372,7 +372,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-12 pb-20">
-      <h1 className="sr-only">NextGen — Hệ thống bán lẻ điện thoại &amp; công nghệ chính hãng</h1>
+      <h1 className="sr-only">TECHORA — Hệ thống bán lẻ điện thoại &amp; công nghệ chính hãng</h1>
       
       {/* 1. HERO BANNER SECTION - 2 Banner Giáng Sinh đồng bộ mọi chế độ, giữ nguyên tỉ lệ gốc không bị cắt/vỡ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
@@ -414,7 +414,6 @@ export const HomePage: React.FC = () => {
                       height={463}
                       loading={bannerIdx === 0 ? 'eager' : 'lazy'}
                       decoding={bannerIdx === 0 ? 'sync' : 'async'}
-                      fetchPriority={bannerIdx === 0 ? 'high' : 'low'}
                       className="w-full h-auto block select-none"
                       onError={(e) => {
                         const img = e.currentTarget;
@@ -558,19 +557,19 @@ export const HomePage: React.FC = () => {
       {/* 3. KHU VỰC GIỜ VÀNG FLASH SALE */}
       {flashSaleProducts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="border-2 rounded-xl sm:rounded-2xl p-4 sm:p-7 text-white relative overflow-hidden bg-[#0F2C59] border-sky-300/35">
+          <div className="border-2 rounded-xl sm:rounded-2xl p-4 sm:p-7 text-white relative overflow-hidden bg-[#171717] border-primary/45">
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/15">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-400 flex items-center justify-center text-[#0b0f19] flex-shrink-0">
-                  <Zap size={20} className="fill-[#0b0f19] text-[#0b0f19]" />
+                <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white flex-shrink-0">
+                  <Zap size={20} className="fill-white text-white" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-amber-400">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                       GIỜ VÀNG FLASH SALE
                     </h2>
-                    <span className="text-[11px] bg-amber-400 text-[#0b0f19] font-bold px-2.5 py-0.5 rounded-md">
+                    <span className="text-[11px] bg-primary text-white font-bold px-2.5 py-0.5 rounded-md">
                       Hôm nay
                     </span>
                   </div>

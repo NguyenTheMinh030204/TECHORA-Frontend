@@ -115,7 +115,7 @@ export const PortalAuditLogView: React.FC = () => {
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'RESTOCK':
       case 'RESTOCK_MB04':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-red-50 text-primary border-red-200';
       case 'UPDATE_PRICE_POLICY':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'TRANSITION_ORDER':
@@ -139,7 +139,7 @@ export const PortalAuditLogView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <History className="text-blue-600" size={22} />
+            <History className="text-primary" size={22} />
             Nhật ký Kiểm toán Hệ thống
           </h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -176,7 +176,7 @@ export const PortalAuditLogView: React.FC = () => {
             placeholder="Tìm theo người thực hiện, đối tượng hoặc mã phiếu..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-primary font-medium"
           />
         </div>
 

@@ -13,8 +13,13 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      '/api': {
+        target: 'http://localhost:5080',
+        changeOrigin: true,
+        secure: false,
+      },
       '/nextgen': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:5080',
         changeOrigin: true,
         secure: false,
       },

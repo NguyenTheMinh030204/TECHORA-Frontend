@@ -49,7 +49,7 @@ export const PortalCancelOrderModal: React.FC<PortalCancelOrderModalProps> = ({
           <select
             value={cancelReason}
             onChange={(e) => onCancelReasonChange(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-800 font-medium text-xs focus:outline-none focus:border-blue-500"
+            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-800 font-medium text-xs focus:outline-none focus:border-primary"
           >
             <option value="Khách hàng thay đổi nhu cầu mua sắm">Khách hàng thay đổi nhu cầu mua sắm</option>
             <option value="Khách không nghe máy sau nhiều lần gọi xác nhận">Khách không nghe máy sau nhiều lần gọi xác nhận</option>
@@ -64,7 +64,7 @@ export const PortalCancelOrderModal: React.FC<PortalCancelOrderModalProps> = ({
               placeholder="Nhập chi tiết lý do hủy đơn..."
               value={customCancelReason}
               onChange={(e) => onCustomCancelReasonChange(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:bg-white focus:outline-none focus:border-blue-500 font-medium mt-1"
+              className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:bg-white focus:outline-none focus:border-primary font-medium mt-1"
             />
           )}
         </div>
@@ -150,7 +150,7 @@ export const PortalRefundModal: React.FC<PortalRefundModalProps> = ({
             placeholder="VD: FT261201... (để trống hệ thống tự sinh)"
             value={refundTxRef}
             onChange={(e) => onRefundTxRefChange(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-mono focus:bg-white focus:outline-none focus:border-blue-500"
+            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-mono focus:bg-white focus:outline-none focus:border-primary"
           />
           <label className="block font-bold text-slate-700">Ghi chú kế toán:</label>
           <textarea
@@ -158,7 +158,7 @@ export const PortalRefundModal: React.FC<PortalRefundModalProps> = ({
             placeholder="VD: Đã chuyển khoản hoàn tiền qua Vietcombank..."
             value={refundNote}
             onChange={(e) => onRefundNoteChange(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:bg-white focus:outline-none focus:border-blue-500"
+            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:bg-white focus:outline-none focus:border-primary"
           />
         </div>
 

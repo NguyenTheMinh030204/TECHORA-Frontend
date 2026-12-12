@@ -1,6 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { PrismaBackground } from './prisma-background';
 import { GridPulse } from './grid-pulse';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface AuthSplitLayoutProps {
   title: React.ReactNode;
@@ -32,22 +34,31 @@ export const AuthSplitLayout: React.FC<AuthSplitLayoutProps> = ({
 
           {/* Right column (5/12): Auth form */}
           <section className="lg:col-span-5 flex items-center justify-center py-4 lg:py-6">
-            <div className="w-full max-w-[420px] space-y-6 rounded-3xl bg-canvas/80 backdrop-blur-sm p-5 sm:p-6">
-              <div className="space-y-2">
-                <h1
+            <div className="w-full max-w-[420px] space-y-6 rounded-3xl bg-canvas/85 backdrop-blur-sm p-5 sm:p-6">
+              <div className="space-y-3">
+                <Link
+                  to="/"
                   data-grid-avoid
-                  className="animate-element animate-delay-100 text-3xl sm:text-4xl font-semibold text-ink-deep tracking-tight leading-tight"
+                  className="inline-flex items-center gap-2 group"
                 >
-                  {title}
-                </h1>
-                {description && (
-                  <p
+                  <BrandLogo showSubtitle={false} compact />
+                </Link>
+                <div className="space-y-1.5">
+                  <h1
                     data-grid-avoid
-                    className="animate-element animate-delay-200 text-xs sm:text-sm text-steel leading-relaxed"
+                    className="animate-element animate-delay-100 text-3xl sm:text-4xl font-semibold text-ink-deep tracking-tight leading-tight"
                   >
-                    {description}
-                  </p>
-                )}
+                    {title}
+                  </h1>
+                  {description && (
+                    <p
+                      data-grid-avoid
+                      className="animate-element animate-delay-200 text-xs sm:text-sm text-steel leading-relaxed"
+                    >
+                      {description}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div data-grid-avoid className="animate-element animate-delay-300 space-y-5">

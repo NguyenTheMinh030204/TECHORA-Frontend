@@ -551,7 +551,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
       return (
         <>
           <rect className="dcf-paperfill" x="-7" y="-12.5" width="14" height="25" rx="3.2" />
-          <rect fill="#0064e0" fillOpacity="0.18" x="-5" y="-9.5" width="10" height="19" rx="1.8" stroke="none" />
+          <rect fill="#D71920" fillOpacity="0.18" x="-5" y="-9.5" width="10" height="19" rx="1.8" stroke="none" />
           <line x1="-2.5" y1="-10.5" x2="2.5" y2="-10.5" strokeWidth="1.4" />
           <circle cx="0" cy="10" r="1" fill="currentColor" stroke="none" />
         </>
@@ -560,7 +560,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
       return (
         <>
           <rect className="dcf-paperfill" x="-11" y="-9" width="22" height="14" rx="2" />
-          <rect fill="#0064e0" fillOpacity="0.2" x="-9" y="-7" width="18" height="10" rx="1" stroke="none" />
+          <rect fill="#D71920" fillOpacity="0.2" x="-9" y="-7" width="18" height="10" rx="1" stroke="none" />
           <path className="dcf-paperfill" d="M-14 5 L14 5 L12 9 L-12 9 Z" />
         </>
       )
@@ -570,7 +570,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
           <rect className="dcf-paperfill" x="-4.5" y="-13" width="9" height="5" rx="1.2" />
           <rect className="dcf-paperfill" x="-4.5" y="8" width="9" height="5" rx="1.2" />
           <rect className="dcf-paperfill" x="-7.5" y="-8" width="15" height="16" rx="4" />
-          <circle fill="none" stroke="#0064e0" strokeWidth="2" cx="0" cy="0" r="4" />
+          <circle fill="none" stroke="#D71920" strokeWidth="2" cx="0" cy="0" r="4" />
         </>
       )
     case "headphones":
@@ -579,8 +579,8 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
           <path fill="none" strokeWidth="2.4" d="M-10 3 V-2 C-10 -8 -5.5 -12 0 -12 C5.5 -12 10 -8 10 -2 V3" />
           <rect className="dcf-paperfill" x="-13" y="1" width="5.5" height="10" rx="2.5" />
           <rect className="dcf-paperfill" x="7.5" y="1" width="5.5" height="10" rx="2.5" />
-          <circle fill="#0064e0" stroke="none" cx="-10.2" cy="6" r="1.4" />
-          <circle fill="#0064e0" stroke="none" cx="10.2" cy="6" r="1.4" />
+          <circle fill="#D71920" stroke="none" cx="-10.2" cy="6" r="1.4" />
+          <circle fill="#D71920" stroke="none" cx="10.2" cy="6" r="1.4" />
         </>
       )
     case "tablet":
@@ -595,7 +595,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
       return (
         <>
           <rect className="dcf-paperfill" x="-7.5" y="-7.5" width="15" height="15" rx="2.5" />
-          <rect fill="#0064e0" fillOpacity="0.25" x="-4" y="-4" width="8" height="8" rx="1" />
+          <rect fill="#D71920" fillOpacity="0.25" x="-4" y="-4" width="8" height="8" rx="1" />
           <path fill="none" d="M-4 -12 V-8 M0 -12 V-8 M4 -12 V-8 M-4 8 V12 M0 8 V12 M4 8 V12 M-12 -4 H-8 M-12 0 H-8 M-12 4 H-8 M8 -4 H12 M8 0 H12 M8 4 H12" />
         </>
       )
@@ -604,7 +604,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
         <>
           <path className="dcf-paperfill" d="M-9 -6 H9 C12 -6 14 -1 13 6 C12.5 9 9.5 10 7.5 7.5 L5 4 H-5 L-7.5 7.5 C-9.5 10 -12.5 9 -13 6 C-14 -1 -12 -6 -9 -6 Z" />
           <path fill="none" strokeWidth="1.8" d="M-8 -1 H-4 M-6 -3 V1" />
-          <circle fill="#0064e0" stroke="none" cx="6.5" cy="-2" r="1.4" />
+          <circle fill="#D71920" stroke="none" cx="6.5" cy="-2" r="1.4" />
           <circle fill="#0091ff" stroke="none" cx="9" cy="0.5" r="1.4" />
         </>
       )

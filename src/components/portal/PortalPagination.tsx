@@ -46,7 +46,7 @@ export const PortalPagination: React.FC<PortalPaginationProps> = ({
                 onPageSizeChange(newSize);
                 onPageChange(1);
               }}
-              className="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg py-1 px-2 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg py-1 px-2 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-primary cursor-pointer"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>

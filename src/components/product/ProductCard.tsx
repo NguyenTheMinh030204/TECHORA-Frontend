@@ -163,7 +163,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         viewTransition
         className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl p-2 product-image-stage ${
           isNoel
-            ? 'bg-sky-50/55 border border-sky-200/50 dark:border-slate-700/60'
+            ? 'bg-surface-soft border border-hairline-soft dark:border-neutral-700/60'
             : ''
         } ${
           compact ? 'my-0.5 h-28 sm:h-32' : 'my-1 h-36 sm:h-40'
@@ -184,7 +184,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
           </>
         )}
         <img
-          src={primaryDisplayImage || '/favicon.svg'}
+          src={primaryDisplayImage || '/techora-symbol.png'}
           alt={product.name}
           width={160}
           height={160}
@@ -196,7 +196,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.onerror = null;
-            target.src = '/favicon.svg';
+            target.src = '/techora-symbol.png';
           }}
         />
         {secondaryImage && (

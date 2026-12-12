@@ -161,7 +161,7 @@ export const NoelSnowflakeSvg: React.FC<{ className?: string }> = ({ className =
 );
 
 /**
- * Mũ Noel ôm vừa vặn đỉnh đầu linh vật NextGen trên Header.
+ * Mũ Noel ôm vừa vặn phía trên biểu tượng TECHORA trên Header.
  */
 export const NoelSantaHatSvg: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg viewBox="0 0 40 28" fill="none" aria-hidden="true" className={className}>

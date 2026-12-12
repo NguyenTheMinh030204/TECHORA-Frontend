@@ -230,7 +230,7 @@ export const AuthPage: React.FC = () => {
     return (
       <AuthSplitLayout
         title="Bạn đã đăng nhập"
-        description="Tài khoản của bạn hiện đang hoạt động trên hệ thống NextGen."
+        description="Tài khoản của bạn hiện đang hoạt động trên hệ thống TECHORA."
       >
         <div className="bg-surface-soft/80 border border-hairline-soft rounded-2xl p-6 text-center space-y-4">
           <div className="w-16 h-16 bg-canvas text-success rounded-full flex items-center justify-center mx-auto border border-success/30">
@@ -689,11 +689,11 @@ export const AuthPage: React.FC = () => {
 
         {/* Thông báo chuyển hướng từ Giỏ hàng */}
         {redirect === '/cart' && (
-          <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-3 text-xs flex items-center gap-2.5 text-left">
-            <ShoppingBag size={18} className="text-blue-600 flex-shrink-0" />
+          <div className="bg-surface-soft border border-hairline text-ink-deep rounded-2xl p-3 text-xs flex items-center gap-2.5 text-left">
+            <ShoppingBag size={18} className="text-primary flex-shrink-0" />
             <div>
               <div className="font-bold">Đã lưu sản phẩm vào giỏ tạm thời!</div>
-              <div className="text-[11px] text-blue-700">Vui lòng đăng nhập hoặc đăng ký tài khoản để đồng bộ giỏ hàng và thanh toán.</div>
+              <div className="text-[11px] text-steel">Vui lòng đăng nhập hoặc đăng ký tài khoản để đồng bộ giỏ hàng và thanh toán.</div>
             </div>
           </div>
         )}
@@ -1275,7 +1275,7 @@ export const AuthPage: React.FC = () => {
                         >
                           Chính sách bảo mật
                         </Link>{' '}
-                        của NextGen.
+                        của TECHORA.
                       </span>
                     </div>
 
@@ -1579,7 +1579,7 @@ export const AuthPage: React.FC = () => {
                 <div className="space-y-1">
                   <h3 className="font-bold text-ink-deep text-base">Đặt lại mật khẩu thành công!</h3>
                   <p className="text-steel text-xs">
-                    {forgotSuccessMsg || 'Mật khẩu mới của bạn đã có hiệu lực trên toàn hệ thống NextGen.'}
+                    {forgotSuccessMsg || 'Mật khẩu mới của bạn đã có hiệu lực trên toàn hệ thống TECHORA.'}
                   </p>
                 </div>
 

@@ -243,7 +243,7 @@ export const SupportHistoryView: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center gap-2 bg-ink-button hover:bg-charcoal text-on-ink-button text-xs font-bold px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-deep text-on-ink-button text-xs font-bold px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-xs self-start sm:self-auto"
         >
           <Plus size={15} />
           <span>Gửi yêu cầu hỗ trợ</span>
@@ -342,7 +342,7 @@ export const SupportHistoryView: React.FC = () => {
           {filteredTickets.map(ticket => {
             const displayStatus = normalizeTicketStatus(ticket.status);
             const replyContent = ticket.reply || ticket.resolutionNote;
-            const staffName = ticket.handledByName || ticket.handledBy || 'Ban Quản trị NextGen';
+            const staffName = ticket.handledByName || ticket.handledBy || 'Ban Quản trị TECHORA';
             const replyTime = ticket.resolvedAt || ticket.handledAt;
 
             return (
@@ -398,7 +398,7 @@ export const SupportHistoryView: React.FC = () => {
                           <ShieldCheck size={14} />
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-ink-deep">Câu trả lời từ Ban Quản trị NextGen</span>
+                          <span className="text-xs font-bold text-ink-deep">Câu trả lời từ Ban Quản trị TECHORA</span>
                           <span className="text-[11px] text-steel ml-2 font-medium">({staffName})</span>
                         </div>
                       </div>
@@ -412,7 +412,7 @@ export const SupportHistoryView: React.FC = () => {
                     </div>
 
                     <div className="text-xs text-ink-deep leading-relaxed bg-canvas/80 p-3 rounded-lg border border-primary/10 whitespace-pre-wrap font-medium">
-                      {replyContent || 'Yêu cầu của bạn đã được kiểm tra và xử lý hoàn tất. Cảm ơn bạn đã tin tưởng dịch vụ của NextGen Smart Tech.'}
+                      {replyContent || 'Yêu cầu của bạn đã được kiểm tra và xử lý hoàn tất. Cảm ơn bạn đã tin tưởng dịch vụ của TECHORA.'}
                     </div>
                   </div>
                 )}
@@ -447,7 +447,7 @@ export const SupportHistoryView: React.FC = () => {
                 {displayStatus === 'WAITING' && (
                   <div className="bg-surface-soft/60 border border-dashed border-hairline-soft rounded-xl p-3 flex items-center gap-2.5 text-xs text-steel">
                     <Clock size={14} className="text-[#925400] flex-shrink-0" />
-                    <span>Yêu cầu đang chờ phản hồi từ Ban Quản trị NextGen. Chúng tôi sẽ xử lý và trả lời sớm nhất.</span>
+                    <span>Yêu cầu đang chờ phản hồi từ Ban Quản trị TECHORA. Chúng tôi sẽ xử lý và trả lời sớm nhất.</span>
                   </div>
                 )}
               </div>
@@ -472,7 +472,7 @@ export const SupportHistoryView: React.FC = () => {
                 </div>
                 <div>
                   <h3 id="support-create-modal-title" className="text-sm font-bold text-ink-deep">Gửi yêu cầu hỗ trợ mới</h3>
-                  <p className="text-[11px] text-steel">Đội ngũ kỹ thuật & CSKH NextGen sẽ tiếp nhận và xử lý</p>
+                  <p className="text-[11px] text-steel">Đội ngũ kỹ thuật & CSKH TECHORA sẽ tiếp nhận và xử lý</p>
                 </div>
               </div>
               <button
@@ -541,7 +541,7 @@ export const SupportHistoryView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-on-ink-button bg-ink-button hover:bg-charcoal transition cursor-pointer disabled:opacity-50 shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-on-ink-button bg-primary hover:bg-primary-deep transition cursor-pointer disabled:opacity-50 shadow-xs"
                 >
                   <Send size={13} />
                   <span>{isSubmitting ? 'Đang gửi...' : 'Gửi yêu cầu hỗ trợ'}</span>

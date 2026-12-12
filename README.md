@@ -1,3 +1,3 @@
-# NextGent-Fontend
+# TECHORA Frontend
 
-Dự án Frontend bán điện thoại di động NextGen Smart Tech xây dựng với React, TypeScript, Tailwind CSS, Vite và Zustand.
+Dự án Frontend bán lẻ thiết bị công nghệ TECHORA xây dựng với React, TypeScript, Tailwind CSS, Vite và Zustand.

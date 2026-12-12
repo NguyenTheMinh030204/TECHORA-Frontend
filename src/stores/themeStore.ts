@@ -10,7 +10,7 @@ interface ThemeStore {
 
 const getInitialTheme = (): Theme => {
   try {
-    const saved = localStorage.getItem('nextgen_theme') as Theme | null;
+    const saved = localStorage.getItem('techora_theme') as Theme | null;
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
@@ -32,7 +32,7 @@ const applyThemeToDOM = (theme: Theme) => {
     root.classList.remove('dark');
   }
   try {
-    localStorage.setItem('nextgen_theme', theme);
+    localStorage.setItem('techora_theme', theme);
   } catch {
     // ignore
   }

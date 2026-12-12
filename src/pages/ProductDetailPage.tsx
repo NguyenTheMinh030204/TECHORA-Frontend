@@ -1071,7 +1071,7 @@ export const ProductDetailPage: React.FC = () => {
                   {rev.storeReply && (
                     <div className="ml-4 p-3.5 bg-canvas border-l-2 border-primary rounded-r-lg text-[11px] text-charcoal space-y-1">
                       <div className="font-bold text-ink-deep flex items-center gap-1">
-                        <span>Phản hồi từ Quản trị viên NextGen Smart Tech:</span>
+                        <span>Phản hồi từ Quản trị viên TECHORA:</span>
                       </div>
                       <p>{rev.storeReply}</p>
                     </div>

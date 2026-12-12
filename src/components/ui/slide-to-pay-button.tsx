@@ -15,8 +15,8 @@ const TRACK_PAD = 4;
 const DONE_WIDTH = 216;
 
 const STYLES = `
-.ng-s462{--s462-accent:#0A66FF;--s462-mint:#119C72;--s462-ink-on:#FFFFFF;--s462-ease:cubic-bezier(.2,.8,.2,1);--s462-spring:cubic-bezier(.34,1.45,.64,1);position:relative;width:100%;display:grid;place-items:center}
-.dark .ng-s462{--s462-accent:#3B82F6;--s462-mint:#10B981}
+.ng-s462{--s462-accent:#D71920;--s462-mint:#16A34A;--s462-ink-on:#FFFFFF;--s462-ease:cubic-bezier(.2,.8,.2,1);--s462-spring:cubic-bezier(.34,1.45,.64,1);position:relative;width:100%;display:grid;place-items:center}
+.dark .ng-s462{--s462-accent:#EF4444;--s462-mint:#22C55E}
 .ng-s462-tr{position:relative;width:100%;height:58px;border-radius:999px;background:#EEF2F7;box-shadow:inset 0 1px 3px rgba(15,23,42,.12),inset 0 0 0 1px rgba(15,23,42,.08);transition:width .62s cubic-bezier(.34,1.32,.5,1),background-color .35s var(--s462-ease),box-shadow .35s var(--s462-ease);touch-action:none;user-select:none;-webkit-user-select:none}
 .dark .ng-s462-tr{background:#1A2234;box-shadow:inset 0 1px 3px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1)}
 .ng-s462-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--s462-x,0px) + 58px);max-width:100%;border-radius:inherit;background:color-mix(in srgb,var(--s462-accent) 18%,transparent);pointer-events:none}

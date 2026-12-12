@@ -66,7 +66,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
       <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-elevated space-y-4 text-xs">
         <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-primary flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-red-50 text-primary flex items-center justify-center font-bold">
               <Package size={16} />
             </div>
             <div>
@@ -123,7 +123,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
               min={0}
               value={actualCount}
               onChange={(e) => setActualCount(Math.max(0, parseInt(e.target.value) || 0))}
-              className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-blue-600"
+              className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -134,7 +134,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-medium focus:outline-none focus:border-blue-600 mb-2"
+              className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-medium focus:outline-none focus:border-primary mb-2"
             >
               <option value="Kiểm kê định kỳ cân đối số lượng">Kiểm kê định kỳ cân đối số lượng</option>
               <option value="Hàng hỏng vỡ/lỗi linh kiện">Hàng hỏng vỡ/lỗi linh kiện</option>
@@ -148,7 +148,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                 placeholder="Nhập lý do cụ thể..."
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                className="w-full h-8 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs focus:outline-none focus:border-blue-600"
+                className="w-full h-8 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs focus:outline-none focus:border-primary"
               />
             )}
           </div>
@@ -166,7 +166,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5"
+            className="px-4 py-2 bg-primary hover:bg-primary-deep disabled:opacity-50 text-on-primary font-bold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5"
           >
             {isSubmitting ? (
               <>

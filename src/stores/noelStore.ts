@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-const STORAGE_KEY = 'nextgen_noel_theme';
+const STORAGE_KEY = 'techora_noel_theme';
 
 const getInitialNoelState = (): boolean => {
   if (typeof window === 'undefined') return true;

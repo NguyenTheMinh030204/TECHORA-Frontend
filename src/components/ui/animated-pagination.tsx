@@ -21,7 +21,7 @@ const STYLES = `
 .ng-p449-ar:active:not(:disabled){transform:scale(.9)}
 .ng-p449-ar:disabled{opacity:.3;cursor:default}
 .ng-p449-ar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ng-p449 button:focus-visible{outline:2px solid #2563EB;outline-offset:1px}
+.ng-p449 button:focus-visible{outline:2px solid #D71920;outline-offset:1px}
 .ng-p449-sl{position:relative;display:grid;gap:2px}
 .ng-p449-pill{position:absolute;left:0;top:0;width:32px;height:34px;border-radius:10px;background:#0F172A;transform:translateX(var(--x,0px));transition:transform .55s var(--p449-spring);pointer-events:none}
 .dark .ng-p449-pill{background:#F8FAFC}

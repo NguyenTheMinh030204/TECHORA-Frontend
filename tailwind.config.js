@@ -8,61 +8,64 @@ export default {
   theme: {
     extend: {
       colors: {
-        // DESIGN-meta.md Core Tokens (Dynamic Theme with CSS RGB Variables)
-        primary: '#0064e0',            // Cobalt primary - Buy CTAs only
-        'primary-deep': '#0457cb',     // Pressed/dark-surface variant
-        'primary-soft': '#0091ff',     // Translucent tint
-        'on-primary': '#ffffff',
-        'ink-button': 'rgb(var(--color-ink-button-rgb, 0 0 0) / <alpha-value>)',
-        'on-ink-button': '#ffffff',
-        'fb-blue': '#1876f2',          // Radio/checkbox active
-        'meta-link': '#385898',
-        'oculus-purple': '#a121ce',
-        success: '#31a24c',
-        'success-bg': '#24e400',
-        attention: '#f2a918',
-        warning: '#f7b928',
-        'warning-bg': '#ffe200',
-        critical: '#e41e3f',
-        'critical-strong': '#f0284a',
+        // TECHORA Official Brand Tokens (Dynamic Theme with CSS RGB Variables)
+        primary: 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',            // Deep Crimson UI Primary
+        'primary-deep': 'rgb(var(--color-primary-deep-rgb, 142 15 21) / <alpha-value>)', // Hover / active Deep Crimson
+        'primary-soft': 'rgb(var(--color-primary-soft-rgb, 204 34 41) / <alpha-value>)', // Soft crimson tint
+        'on-primary': '#FFFFFF',
+        'ink-button': 'rgb(var(--color-ink-button-rgb, 176 20 27) / <alpha-value>)',     // Deep Crimson Primary CTA
+        'on-ink-button': '#FFFFFF',
+        'fb-blue': 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',           // Focus / active form control accent
+        'meta-link': '#171717',
+        'oculus-purple': '#B0141B',
+        success: '#16A34A',
+        'success-bg': '#22C55E',
+        attention: '#D97706',
+        warning: '#F59E0B',
+        'warning-bg': '#FEF3C7',
+        critical: '#EF4444',
+        'critical-strong': '#DC2626',
         canvas: 'rgb(var(--color-canvas-rgb, 255 255 255) / <alpha-value>)',
-        'surface-soft': 'rgb(var(--color-surface-soft-rgb, 241 244 247) / <alpha-value>)',
-        'ink-deep': 'rgb(var(--color-ink-deep-rgb, 10 19 23) / <alpha-value>)',
-        ink: 'rgb(var(--color-ink-rgb, 28 30 33) / <alpha-value>)',
-        charcoal: 'rgb(var(--color-charcoal-rgb, 68 73 80) / <alpha-value>)',
-        slate: 'rgb(var(--color-slate-rgb, 75 76 79) / <alpha-value>)',
-        steel: 'rgb(var(--color-steel-rgb, 93 108 123) / <alpha-value>)',
-        stone: 'rgb(var(--color-stone-rgb, 133 149 164) / <alpha-value>)',
-        hairline: 'rgb(var(--color-hairline-rgb, 206 208 212) / <alpha-value>)',
-        'hairline-soft': 'rgb(var(--color-hairline-soft-rgb, 222 227 233) / <alpha-value>)',
-        'disabled-text': 'rgb(var(--color-disabled-text-rgb, 188 192 196) / <alpha-value>)',
+        'page-bg': 'rgb(var(--color-page-bg-rgb, 247 247 247) / <alpha-value>)',
+        'surface-soft': 'rgb(var(--color-surface-soft-rgb, 241 241 241) / <alpha-value>)',
+        'ink-deep': 'rgb(var(--color-ink-deep-rgb, 23 23 23) / <alpha-value>)',
+        ink: 'rgb(var(--color-ink-rgb, 32 32 32) / <alpha-value>)',
+        charcoal: 'rgb(var(--color-charcoal-rgb, 64 64 64) / <alpha-value>)',
+        slate: 'rgb(var(--color-slate-rgb, 82 82 82) / <alpha-value>)',
+        steel: 'rgb(var(--color-steel-rgb, 115 115 115) / <alpha-value>)',
+        stone: 'rgb(var(--color-stone-rgb, 140 140 140) / <alpha-value>)',
+        hairline: 'rgb(var(--color-hairline-rgb, 229 229 229) / <alpha-value>)',
+        'hairline-soft': 'rgb(var(--color-hairline-soft-rgb, 229 229 229) / <alpha-value>)',
+        'disabled-text': 'rgb(var(--color-disabled-text-rgb, 163 163 163) / <alpha-value>)',
 
         // Compatibility Aliases
         brand: {
-          50: 'rgb(var(--color-surface-soft-rgb, 241 244 247) / <alpha-value>)',
-          100: 'rgb(var(--color-hairline-soft-rgb, 222 227 233) / <alpha-value>)',
-          500: '#0064e0',
-          600: '#0457cb',
-          700: '#0049ab',
-          cobalt: '#0064e0',
-          'cobalt-deep': '#0457cb',
-          red: '#e41e3f',
-          'red-dark': '#c8102e',
-          'red-light': '#fef2f2',
-          blue: '#0064e0',
-          'blue-dark': '#0457cb',
-          navy: '#0a1317',
+          50: 'rgb(var(--color-surface-soft-rgb, 241 241 241) / <alpha-value>)',
+          100: 'rgb(var(--color-hairline-soft-rgb, 229 229 229) / <alpha-value>)',
+          500: '#D71920',
+          600: '#B51218',
+          700: '#991015',
+          black: '#171717',
+          cobalt: '#D71920',
+          'cobalt-deep': '#B51218',
+          red: '#D71920',
+          'red-dark': '#B51218',
+          'red-light': '#FEF2F2',
+          blue: '#D71920',
+          'blue-dark': '#B51218',
+          navy: '#171717',
         },
         surface: {
-          bg: 'rgb(var(--color-canvas-rgb, 255 255 255) / <alpha-value>)',
+          bg: 'rgb(var(--color-page-bg-rgb, 247 247 247) / <alpha-value>)',
           card: 'rgb(var(--color-canvas-rgb, 255 255 255) / <alpha-value>)',
-          muted: 'rgb(var(--color-surface-soft-rgb, 241 244 247) / <alpha-value>)',
-          border: 'rgb(var(--color-hairline-soft-rgb, 222 227 233) / <alpha-value>)',
-          dark: '#0a1317',
+          muted: 'rgb(var(--color-surface-soft-rgb, 241 241 241) / <alpha-value>)',
+          border: 'rgb(var(--color-hairline-soft-rgb, 229 229 229) / <alpha-value>)',
+          dark: '#171717',
         }
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        brand: ['"Space Grotesk"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       fontSize: {

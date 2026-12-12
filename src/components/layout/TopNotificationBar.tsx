@@ -4,12 +4,12 @@ import { Truck, RotateCcw, ShieldCheck, Zap, Sparkles, Gift, HelpCircle, PhoneCa
 import { useNoelStore } from '../../stores/noelStore';
 
 const TICKER_ITEMS = [
-  { icon: Truck, text: 'Miễn phí giao hàng từ 500.000đ', color: 'text-amber-400' },
+  { icon: Truck, text: 'Miễn phí giao hàng từ 500.000đ', color: 'text-primary-soft' },
   { icon: RotateCcw, text: 'Đổi trả 1-1 trong 7 ngày', color: 'text-emerald-400' },
-  { icon: ShieldCheck, text: '100% chính hãng, đầy đủ hóa đơn', color: 'text-sky-400' },
+  { icon: ShieldCheck, text: '100% chính hãng, đầy đủ hóa đơn', color: 'text-white/85' },
   { icon: Zap, text: 'Giao nhanh hỏa tốc trong 2 giờ', color: 'text-amber-400' },
-  { icon: Sparkles, text: 'Thu cũ đổi mới trợ giá tới 3 triệu', color: 'text-rose-400' },
-  { icon: Gift, text: 'Ưu đãi học sinh - sinh viên giảm thêm tới 500.000đ', color: 'text-cyan-400' },
+  { icon: Sparkles, text: 'Thu cũ đổi mới trợ giá tới 3 triệu', color: 'text-primary-soft' },
+  { icon: Gift, text: 'Ưu đãi học sinh - sinh viên giảm thêm tới 500.000đ', color: 'text-white/85' },
 ];
 
 export const TopNotificationBar: React.FC = () => {
@@ -24,7 +24,7 @@ export const TopNotificationBar: React.FC = () => {
 
   return (
     <div className={`text-white text-xs font-medium py-1.5 sm:py-2 select-none border-b border-white/10 overflow-hidden w-full transition-colors ${
-      isNoel ? 'bg-[#0B2520] dark:bg-[#071915]' : 'bg-[#0b0f19] dark:bg-[#070b14]'
+      isNoel ? 'bg-[#0B2520] dark:bg-[#071915]' : 'bg-[#171717] dark:bg-[#0F0F0F]'
     }`}>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-4">
         
@@ -46,7 +46,7 @@ export const TopNotificationBar: React.FC = () => {
 
         {/* Liên kết tổng đài & Hỏi đáp */}
         <div className={`flex items-center gap-2 sm:gap-3.5 text-[11px] sm:text-xs shrink-0 pl-2 z-20 ${
-          isNoel ? 'bg-[#0B2520] dark:bg-[#071915]' : 'bg-[#0b0f19] dark:bg-[#070b14]'
+          isNoel ? 'bg-[#0B2520] dark:bg-[#071915]' : 'bg-[#171717] dark:bg-[#0F0F0F]'
         }`}>
           <a
             href="tel:18006936"

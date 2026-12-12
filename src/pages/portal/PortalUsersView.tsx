@@ -429,7 +429,7 @@ export const PortalUsersView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Users className="text-blue-600" size={22} />
+            <Users className="text-primary" size={22} />
             Quản trị Người dùng & Phân quyền
           </h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -439,7 +439,7 @@ export const PortalUsersView: React.FC = () => {
 
         <button 
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition"
+          className="inline-flex items-center gap-2 bg-primary hover:bg-primary-deep text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition"
         >
           <UserPlus size={16} />
           Cấp tài khoản Nội bộ
@@ -464,7 +464,7 @@ export const PortalUsersView: React.FC = () => {
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Nhân viên kho/đơn</div>
-          <div className="text-xl font-bold text-blue-700 mt-1">
+          <div className="text-xl font-bold text-primary mt-1">
             {statsLoaded ? stats.totalStaffs : roleMetrics.staffCount}
           </div>
           <div className="text-[10px] text-blue-500 mt-0.5">Xử lý đơn hàng, xuất nhập kho</div>
@@ -491,7 +491,7 @@ export const PortalUsersView: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+              className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary transition"
             />
           </div>
 
@@ -503,7 +503,7 @@ export const PortalUsersView: React.FC = () => {
                 setRoleFilter(e.target.value as any);
                 setCurrentPage(1);
               }}
-              className="text-xs border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-medium transition"
+              className="text-xs border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-medium transition"
             >
               <option value="ALL">Tất cả vai trò</option>
               <option value="ADMIN">Quản trị viên</option>
@@ -518,7 +518,7 @@ export const PortalUsersView: React.FC = () => {
                 setStatusFilter(e.target.value as any);
                 setCurrentPage(1);
               }}
-              className="text-xs border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-medium transition"
+              className="text-xs border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-medium transition"
             >
               <option value="ALL">Tất cả trạng thái</option>
               <option value="ACTIVE">Đang hoạt động</option>
@@ -557,7 +557,7 @@ export const PortalUsersView: React.FC = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-500">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="animate-spin text-blue-600" size={24} />
+                      <Loader2 className="animate-spin text-primary" size={24} />
                       <span className="text-xs font-medium">Đang tải danh sách người dùng từ hệ thống quản trị...</span>
                     </div>
                   </td>
@@ -590,9 +590,9 @@ export const PortalUsersView: React.FC = () => {
                         <select 
                           value={u.role}
                           onChange={e => handleChangeRole(u.userId, e.target.value as any)}
-                          className={`text-[11px] font-bold pl-2.5 pr-6 py-1 rounded-lg border appearance-none cursor-pointer transition focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+                          className={`text-[11px] font-bold pl-2.5 pr-6 py-1 rounded-lg border appearance-none cursor-pointer transition focus:outline-none focus:ring-1 focus:ring-primary ${
                             u.role === 'ADMIN' ? 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100/80' :
-                            u.role === 'STAFF' ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100/80' :
+                            u.role === 'STAFF' ? 'bg-red-50 text-primary border-red-200 hover:bg-red-100/80' :
                             'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                           }`}
                         >
@@ -633,7 +633,7 @@ export const PortalUsersView: React.FC = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleViewUserDetail(u.userId)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-primary hover:text-primary bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition"
                           title="Xem hồ sơ người dùng"
                         >
                           <Eye size={12} />
@@ -782,7 +782,7 @@ export const PortalUsersView: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200/80 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <UserPlus className="text-blue-600" size={18} />
+                <UserPlus className="text-primary" size={18} />
                 Cấp tài khoản Nội bộ
               </h3>
               <button 
@@ -804,7 +804,7 @@ export const PortalUsersView: React.FC = () => {
                   placeholder="Ví dụ: Hoàng Đức Anh"
                   value={newFullName}
                   onChange={e => setNewFullName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
@@ -819,7 +819,7 @@ export const PortalUsersView: React.FC = () => {
                     placeholder="0912..."
                     value={newPhone}
                     onChange={e => setNewPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                    className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary font-mono"
                   />
                 </div>
                 <div>
@@ -832,7 +832,7 @@ export const PortalUsersView: React.FC = () => {
                     placeholder="name@nextpick.vn"
                     value={newEmail}
                     onChange={e => setNewEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -847,7 +847,7 @@ export const PortalUsersView: React.FC = () => {
                   placeholder="Tối thiểu 8 ký tự gồm chữ hoa, thường, số, ký tự đặc biệt..."
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
-                  className="!h-10 !py-2 !px-3.5 !border-slate-300 !rounded-xl focus:!ring-1 focus:!ring-blue-500 focus:!border-blue-500 text-xs"
+                  className="!h-10 !py-2 !px-3.5 !border-slate-300 !rounded-xl focus:!ring-1 focus:!ring-primary focus:!border-primary text-xs"
                 />
               </div>
 
@@ -857,14 +857,14 @@ export const PortalUsersView: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className={`flex items-start gap-2 p-3 border rounded-xl cursor-pointer transition ${
-                    newRole === 'STAFF'? 'border-blue-500 bg-blue-50/50 shadow-xs': 'border-slate-200 hover:border-slate-300'
+                    newRole === 'STAFF'? 'border-blue-500 bg-red-50/50 shadow-xs': 'border-slate-200 hover:border-slate-300'
                   }`}>
                     <input 
                       type="radio" 
                       name="role"
                       checked={newRole === 'STAFF'}
                       onChange={() => setNewRole('STAFF')}
-                      className="mt-0.5 text-blue-600"
+                      className="mt-0.5 text-primary"
                     />
                     <div>
                       <div className="text-xs font-bold text-slate-900">STAFF</div>
@@ -911,7 +911,7 @@ export const PortalUsersView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isCreatingUser}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl shadow-sm transition flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-deep disabled:opacity-60 rounded-xl shadow-sm transition flex items-center gap-1.5"
                 >
                   {isCreatingUser ? (
                     <>
@@ -934,7 +934,7 @@ export const PortalUsersView: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200/80 overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <Users className="text-blue-600" size={18} />
+                <Users className="text-primary" size={18} />
                 <h3 className="font-bold text-sm text-slate-900">
                   Hồ sơ toàn diện 360°
                   {selectedUserDetail && (
@@ -955,7 +955,7 @@ export const PortalUsersView: React.FC = () => {
             <div className="p-5 overflow-y-auto space-y-5 text-xs flex-1">
               {isLoadingDetail ? (
                 <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-                  <Loader2 size={24} className="animate-spin text-blue-600" />
+                  <Loader2 size={24} className="animate-spin text-primary" />
                   <span>Đang tải thông tin hồ sơ 360°...</span>
                 </div>
               ) : selectedUserDetail ? (
@@ -980,7 +980,7 @@ export const PortalUsersView: React.FC = () => {
                     </div>
                     <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
                       <span className="text-[11px] text-slate-500 font-medium">Tổng đơn hàng</span>
-                      <div className="font-bold text-blue-700 text-sm mt-0.5">
+                      <div className="font-bold text-primary text-sm mt-0.5">
                         {selectedUserDetail.shoppingSummary?.totalOrders ?? 0} đơn
                       </div>
                     </div>
@@ -1039,7 +1039,7 @@ export const PortalUsersView: React.FC = () => {
                   {selectedUserDetail.recentOrders && selectedUserDetail.recentOrders.length > 0 && (
                     <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
                       <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-                        <ShoppingBag size={14} className="text-blue-600" />
+                        <ShoppingBag size={14} className="text-primary" />
                         <span>Đơn hàng gần đây</span>
                       </h4>
                       <div className="space-y-1.5">
@@ -1051,7 +1051,7 @@ export const PortalUsersView: React.FC = () => {
                             </div>
                             <div className="text-right">
                               <div className="font-bold text-slate-900">{(ord.totalAmount).toLocaleString('vi-VN')}₫</div>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-50 text-blue-700">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-50 text-primary">
                                 {ord.status}
                               </span>
                             </div>

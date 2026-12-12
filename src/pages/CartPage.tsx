@@ -413,7 +413,7 @@ export const CartPage: React.FC = () => {
                     selectAllItems();
                   }
                 }}
-                className="w-4 h-4 rounded border-hairline text-primary focus:ring-primary accent-[#0064e0] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-4 h-4 rounded border-hairline text-primary focus:ring-primary accent-[#D71920] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               />
               <span>Chọn tất cả ({items.length} mặt hàng)</span>
             </label>
@@ -452,7 +452,7 @@ export const CartPage: React.FC = () => {
                       disabled={isBlocked}
                       aria-label={`Chọn sản phẩm ${item.productName || ''}`}
                       onChange={() => toggleSelectItem(item.id)}
-                      className="w-4 h-4 mt-1 sm:mt-0 rounded border-hairline text-primary focus:ring-primary accent-[#0064e0] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                      className="w-4 h-4 mt-1 sm:mt-0 rounded border-hairline text-primary focus:ring-primary accent-[#D71920] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                       title={
                         isUnavailable
                           ? 'Sản phẩm hoặc danh mục hiện tạm ẩn'

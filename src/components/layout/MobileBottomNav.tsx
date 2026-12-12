@@ -789,7 +789,7 @@ export const MobileBottomNav: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleNavigate('/auth?mode=login')}
-                  className="block w-full min-h-[44px] py-2.5 text-center bg-ink-button hover:bg-charcoal active:scale-[0.99] text-on-ink-button font-bold rounded-full text-xs transition"
+                  className="block w-full min-h-[44px] py-2.5 text-center bg-primary hover:bg-primary-deep active:scale-[0.99] text-on-ink-button font-bold rounded-full text-xs transition"
                 >
                   Đăng nhập
                 </button>

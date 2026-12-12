@@ -7,12 +7,12 @@ import { BrandLogo } from '../components/common/BrandLogo';
 import { useThemeStore } from '../stores/themeStore';
 import { useAuthStore } from '../stores/authStore';
 
-// 7 chữ cái của "NEXTGEN" (index 0..6) — giữ nguyên dàn nhân vật tương tác
-const NEXTGEN_CREW: CrewMember[] = [
+// 7 chữ cái của "TECHORA" (index 0..6) — giữ nguyên dàn nhân vật tương tác
+const TECHORA_CREW: CrewMember[] = [
   { kind: 'yeti', letter: 0, seat: 'front', offset: -0.3, name: 'Bruno', says: 'Săn flash sale chưa bạn ơi?' },
   { kind: 'bird', letter: 1, seat: 'top', offset: 0.02, name: 'Pip', says: 'Giao hỏa tốc 2H nội thành!' },
   { kind: 'mushroom', letter: 2, seat: 'front', offset: 0.1, scale: 0.95, name: 'Morel', says: 'Đổi trả 1-1 trong 7 ngày nhé.' },
-  { kind: 'kid', letter: 3, seat: 'top', offset: -0.04, name: 'Juno', says: 'Hàng chính hãng 100% tại NextGen!' },
+  { kind: 'kid', letter: 3, seat: 'top', offset: -0.04, name: 'Juno', says: 'Hàng chính hãng 100% tại TECHORA!' },
   { kind: 'ghost', letter: 5, seat: 'behind', offset: 0, name: 'Boo', says: 'Ú òa! Có voucher giảm giá kìa.' },
   { kind: 'cat', letter: 6, seat: 'front', offset: 0.38, flip: true, name: 'Patch', says: 'Meow~ Khám phá ngay đi!' },
 ];
@@ -66,7 +66,7 @@ const WELCOME_CSS = `
   animation: ng-orbit-spin 58s linear infinite reverse;
 }
 
-/* Tactile Cobalt CTA button */
+/* Tactile TECHORA Brand Red CTA button */
 .ng-explore-btn {
   position: relative;
   display: inline-flex;
@@ -75,13 +75,13 @@ const WELCOME_CSS = `
   height: 52px;
   padding: 0 10px 0 26px;
   border-radius: 9999px;
-  border: 2px solid #0457cb;
-  background: #0064e0;
+  border: 2px solid #B51218;
+  background: #D71920;
   color: #ffffff;
   font-weight: 700;
   font-size: 15px;
   letter-spacing: -0.01em;
-  box-shadow: 0 5px 0 #004299;
+  box-shadow: 0 5px 0 #8F0E13;
   cursor: pointer;
   overflow: hidden;
   transition:
@@ -91,38 +91,38 @@ const WELCOME_CSS = `
     border-color 0.22s ease;
 }
 .dark .ng-explore-btn {
-  border-color: #3b82f6;
-  background: #2563eb;
+  border-color: #EF4444;
+  background: #D71920;
   color: #ffffff;
-  box-shadow: 0 5px 0 #1d4ed8;
+  box-shadow: 0 5px 0 #991015;
 }
 .ng-explore-btn::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: #0457cb;
+  background: #171717;
   transform: translateY(102%);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
 }
 .dark .ng-explore-btn::before {
-  background: #1d4ed8;
+  background: #B51218;
 }
 .ng-explore-btn:hover {
   transform: translateY(-2px);
-  border-color: #0049ab;
-  box-shadow: 0 7px 0 #003a87;
+  border-color: #171717;
+  box-shadow: 0 7px 0 #0A0A0A;
 }
 .dark .ng-explore-btn:hover {
-  border-color: #60a5fa;
-  box-shadow: 0 7px 0 #1e40af;
+  border-color: #F87171;
+  box-shadow: 0 7px 0 #7F1D1D;
 }
 .ng-explore-btn:hover::before {
   transform: translateY(0%);
 }
 .ng-explore-btn:active {
   transform: translateY(3px);
-  box-shadow: 0 2px 0 #003a87;
+  box-shadow: 0 2px 0 #0A0A0A;
   transition-duration: 0.06s;
 }
 .ng-explore-btn-badge {
@@ -135,7 +135,7 @@ const WELCOME_CSS = `
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  color: #0064e0;
+  color: #D71920;
   transition:
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.22s ease,
@@ -197,7 +197,7 @@ export const WelcomePage: React.FC = () => {
 
   const handleExplore = () => {
     try {
-      sessionStorage.setItem('nextgen_welcomed', '1');
+      sessionStorage.setItem('techora_welcomed', '1');
     } catch {
       // Ignore storage access errors
     }
@@ -216,21 +216,21 @@ export const WelcomePage: React.FC = () => {
       <style>{WELCOME_CSS}</style>
 
       <DoodleCrewFooter
-        wordmark="NEXTGEN"
-        tagline="Công nghệ chính hãng, trải nghiệm mua sắm mượt mà cho thế hệ mới."
+        wordmark="TECHORA"
+        tagline="Công nghệ chính hãng, trải nghiệm mua sắm mượt mà và chuyên nghiệp."
         actions={[]}
         hideTop
         hideBar
         backToTop={false}
-        crew={NEXTGEN_CREW}
+        crew={TECHORA_CREW}
         doodles={['phone', 'laptop', 'watch', 'headphones', 'tablet', 'chip', 'gamepad']}
         doodleCount={22}
-        serifFamily="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        serifFamily="'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         preset={theme === 'dark' ? 'night' : 'paper'}
         palette={
           theme === 'dark'
-            ? { background: '#0b0f19', ink: '#f8fafc', accent: '#3b82f6' }
-            : { background: '#ffffff', ink: '#0a1317', accent: '#0064e0' }
+            ? { background: '#0F0F0F', ink: '#FAFAFA', accent: '#D71920' }
+            : { background: '#FFFFFF', ink: '#171717', accent: '#D71920' }
         }
         height="100vh"
         className="min-h-screen justify-between"
@@ -257,14 +257,14 @@ export const WelcomePage: React.FC = () => {
               className="absolute inset-0 w-full h-full opacity-40 dark:opacity-50"
               fill="none"
             >
-              <path d="M0 160 H220 L280 220 H440" stroke="rgba(100,116,139,0.2)" strokeWidth="1.4" />
-              <path d="M0 160 H220 L280 220 H440" stroke="#0064e0" strokeOpacity="0.5" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse" />
-              <path d="M1440 190 H1200 L1140 250 H980" stroke="rgba(100,116,139,0.2)" strokeWidth="1.4" />
-              <path d="M1440 190 H1200 L1140 250 H980" stroke="#0064e0" strokeOpacity="0.5" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse-delay" />
-              <path d="M0 730 H210 L270 670 H420" stroke="rgba(100,116,139,0.18)" strokeWidth="1.4" />
-              <path d="M0 730 H210 L270 670 H420" stroke="#0064e0" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse-delay" />
-              <path d="M1440 710 H1220 L1150 640 H1000" stroke="rgba(100,116,139,0.18)" strokeWidth="1.4" />
-              <path d="M1440 710 H1220 L1150 640 H1000" stroke="#0064e0" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse" />
+              <path d="M0 160 H220 L280 220 H440" stroke="rgba(115,115,115,0.2)" strokeWidth="1.4" />
+              <path d="M0 160 H220 L280 220 H440" stroke="#D71920" strokeOpacity="0.5" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse" />
+              <path d="M1440 190 H1200 L1140 250 H980" stroke="rgba(115,115,115,0.2)" strokeWidth="1.4" />
+              <path d="M1440 190 H1200 L1140 250 H980" stroke="#D71920" strokeOpacity="0.5" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse-delay" />
+              <path d="M0 730 H210 L270 670 H420" stroke="rgba(115,115,115,0.18)" strokeWidth="1.4" />
+              <path d="M0 730 H210 L270 670 H420" stroke="#D71920" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse-delay" />
+              <path d="M1440 710 H1220 L1150 640 H1000" stroke="rgba(115,115,115,0.18)" strokeWidth="1.4" />
+              <path d="M1440 710 H1220 L1150 640 H1000" stroke="#D71920" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" className="ng-circuit-pulse" />
             </svg>
           </div>
         }
@@ -281,7 +281,7 @@ export const WelcomePage: React.FC = () => {
             {/* Harmonious Editorial Intro Copy */}
             <div className="text-center max-w-2xl mx-auto space-y-2.5 pt-1">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-                NextGen Store • Thế hệ mua sắm công nghệ mới
+                TECHORA • Thế hệ mua sắm công nghệ chuyên nghiệp
               </p>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink-deep leading-snug">
                 Chọn chuẩn máy. Chốt đơn nhanh. Giao tận tay.
@@ -320,7 +320,7 @@ export const WelcomePage: React.FC = () => {
             </div>
 
             <p className="text-[11px] text-steel/80 font-normal">
-              Di chuột để khám phá lưới mạch công nghệ hoặc chạm vào các nhân vật NextGen để tương tác
+              Di chuột để khám phá lưới mạch công nghệ hoặc chạm vào các nhân vật TECHORA để tương tác
             </p>
           </div>
         }

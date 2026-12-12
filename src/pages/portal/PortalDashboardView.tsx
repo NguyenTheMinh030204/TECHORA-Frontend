@@ -852,7 +852,7 @@ export const PortalDashboardView: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-900 tracking-tight">
               Tổng quan Doanh thu & Báo cáo Thống kê
             </h1>
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-red-50 text-primary border border-red-200 whitespace-nowrap">
               Thời gian thực
             </span>
           </div>
@@ -865,16 +865,16 @@ export const PortalDashboardView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowPaymentLedgerModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-xs font-semibold transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100/80 text-primary text-xs font-semibold transition"
           >
-            <CreditCard size={14} className="text-blue-600" />
+            <CreditCard size={14} className="text-primary" />
             <span>Sổ cái giao dịch thanh toán</span>
           </button>
           <button
             onClick={() => setShowAccountingRuleHelp(!showAccountingRuleHelp)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-semibold transition"
           >
-            <HelpCircle size={14} className="text-blue-600" />
+            <HelpCircle size={14} className="text-primary" />
             <span>Quy chuẩn hạch toán</span>
           </button>
         </div>
@@ -899,7 +899,7 @@ export const PortalDashboardView: React.FC = () => {
 
       {/* Bảng giải thích quy chuẩn hạch toán */}
       {showAccountingRuleHelp && (
-        <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-slate-700 relative">
+        <div className="p-4 bg-red-50/70 border border-red-200 rounded-xl text-xs text-slate-700 relative">
           <button 
             onClick={() => setShowAccountingRuleHelp(false)}
             className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xs font-semibold"
@@ -949,11 +949,11 @@ export const PortalDashboardView: React.FC = () => {
         <div className="bg-white border border-slate-200/80 rounded-xl p-5">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span className="font-semibold">Tổng doanh thu hoàn tất</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-red-50 text-primary flex items-center justify-center">
               <CheckCircle2 size={16} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-blue-700 tracking-tight tabular-nums">
+          <div className="text-2xl font-bold text-primary tracking-tight tabular-nums">
             {formatVND(grossRevenue)}
           </div>
           <div className="text-[11px] text-slate-500 mt-2 flex items-center gap-1">
@@ -1010,7 +1010,7 @@ export const PortalDashboardView: React.FC = () => {
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   Biểu đồ phân tích doanh thu
                 </h2>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 whitespace-nowrap">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-red-50 text-primary border border-red-200/70 whitespace-nowrap">
                   {revenuePeriod === 'DAY' ? 'Theo ngày' : revenuePeriod === 'WEEK' ? 'Theo tuần' : 'Theo tháng'}
                 </span>
               </div>
@@ -1026,7 +1026,7 @@ export const PortalDashboardView: React.FC = () => {
               onClick={() => setRevenuePeriod('DAY')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center ${
                 revenuePeriod === 'DAY'
-                  ? 'bg-white text-blue-700 shadow-xs'
+                  ? 'bg-white text-primary shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1036,7 +1036,7 @@ export const PortalDashboardView: React.FC = () => {
               onClick={() => setRevenuePeriod('WEEK')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center ${
                 revenuePeriod === 'WEEK'
-                  ? 'bg-white text-blue-700 shadow-xs'
+                  ? 'bg-white text-primary shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1046,7 +1046,7 @@ export const PortalDashboardView: React.FC = () => {
               onClick={() => setRevenuePeriod('MONTH')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center ${
                 revenuePeriod === 'MONTH'
-                  ? 'bg-white text-blue-700 shadow-xs'
+                  ? 'bg-white text-primary shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1069,14 +1069,14 @@ export const PortalDashboardView: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-3.5 sm:p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-            <span className="text-[10px] sm:text-[11px] font-bold text-blue-800 uppercase tracking-wider block">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-red-50/50 border border-red-100">
+            <span className="text-[10px] sm:text-[11px] font-bold text-ink-deep uppercase tracking-wider block">
               Tổng đơn hàng giao thành công
             </span>
-            <span className="text-lg sm:text-xl font-black text-blue-700 mt-0.5 block tabular-nums">
+            <span className="text-lg sm:text-xl font-black text-primary mt-0.5 block tabular-nums">
               {revenueAnalytics?.totalOrders || 0} đơn
             </span>
-            <span className="text-[10px] sm:text-[11px] text-blue-600 font-medium mt-1 block">
+            <span className="text-[10px] sm:text-[11px] text-primary font-medium mt-1 block">
               Đơn hàng đã hoàn thành
             </span>
           </div>
@@ -1085,10 +1085,10 @@ export const PortalDashboardView: React.FC = () => {
             <span className="text-[11px] font-semibold text-slate-700 block">
               Giá trị trung bình mỗi đơn
             </span>
-            <span className="text-lg sm:text-xl font-black text-indigo-700 mt-0.5 block tabular-nums">
+            <span className="text-lg sm:text-xl font-black text-primary mt-0.5 block tabular-nums">
               {formatVND(revenueAnalytics?.averageOrderValue || 0)}
             </span>
-            <span className="text-[10px] sm:text-[11px] text-indigo-600 font-medium mt-1 block">
+            <span className="text-[10px] sm:text-[11px] text-primary font-medium mt-1 block">
               Hiệu suất bình quân trên mỗi đơn hoàn tất
             </span>
           </div>
@@ -1102,13 +1102,13 @@ export const PortalDashboardView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/60 mb-3">
               <div>
                 <h3 className="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-2">
-                  <Calendar size={15} className="text-blue-600 flex-shrink-0" />
+                  <Calendar size={15} className="text-primary flex-shrink-0" />
                   Xu hướng Doanh thu {revenuePeriod === 'DAY' ? 'theo Ngày' : revenuePeriod === 'WEEK' ? 'theo Tuần' : 'theo Tháng'}
                 </h3>
                 <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">
                   {hoveredPoint ? (
-                    <span className="text-blue-600 font-semibold flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
+                    <span className="text-primary font-semibold flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-primary inline-block" />
                       {hoveredPoint.label}: {formatVND(hoveredPoint.revenue)} ({hoveredPoint.orderCount} đơn giao thành công)
                     </span>
                   ) : (
@@ -1150,15 +1150,15 @@ export const PortalDashboardView: React.FC = () => {
                         className="flex-1 min-w-[38px] sm:min-w-0 flex flex-col items-center h-full justify-end group relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
                       >
                         {/* Tooltip on hover - High contrast, explicitly styled, never cut off */}
-                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-focus:opacity-100 transition-all duration-200 bg-[#0f172a] text-white text-[11px] py-1.5 px-3 rounded-lg pointer-events-none whitespace-nowrap z-30 shadow-2xl border border-slate-700 flex flex-col items-center">
-                          <span className="font-bold text-slate-200">{point.label}</span>
+                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-focus:opacity-100 transition-all duration-200 bg-[#171717] text-white text-[11px] py-1.5 px-3 rounded-lg pointer-events-none whitespace-nowrap z-30 shadow-2xl border border-neutral-700 flex flex-col items-center">
+                          <span className="font-bold text-neutral-300">{point.label}</span>
                           <span className="font-black text-white text-xs">{formatVND(point.revenue)}</span>
-                          <span className="text-[10px] text-blue-300 font-medium">{point.orderCount} đơn thành công</span>
-                          <div className="w-2 h-2 bg-[#0f172a] border-r border-b border-slate-700 rotate-45 -mb-2 mt-0.5" />
+                          <span className="text-[10px] text-primary-soft font-medium">{point.orderCount} đơn thành công</span>
+                          <div className="w-2 h-2 bg-[#171717] border-r border-b border-neutral-700 rotate-45 -mb-2 mt-0.5" />
                         </div>
 
                         {/* Revenue preview text on top of bar */}
-                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 mb-1 truncate max-w-full text-center px-0.5 group-hover:text-blue-700 transition-colors">
+                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 mb-1 truncate max-w-full text-center px-0.5 group-hover:text-primary transition-colors">
                           {point.revenue >= 1000000 
                             ? `${(point.revenue / 1000000) % 1 === 0 ? Math.round(point.revenue / 1000000) : (point.revenue / 1000000).toFixed(1).replace('.0', '')}tr` 
                             : point.revenue > 0 
@@ -1175,7 +1175,7 @@ export const PortalDashboardView: React.FC = () => {
 
                         {/* Date label & order count below */}
                         <div className="mt-2 text-center w-full">
-                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 block truncate group-hover:text-blue-600 transition-colors">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 block truncate group-hover:text-primary transition-colors">
                             {point.label}
                           </span>
                           <span className="text-[8px] sm:text-[9px] text-slate-400 font-mono block">
@@ -1202,7 +1202,7 @@ export const PortalDashboardView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200/60 mb-3">
                 <div>
                   <h3 className="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
-                    <PieChart size={15} className="text-indigo-600 flex-shrink-0" />
+                    <PieChart size={15} className="text-primary flex-shrink-0" />
                     Cơ cấu Tỷ trọng Doanh thu
                   </h3>
                   <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">
@@ -1216,7 +1216,7 @@ export const PortalDashboardView: React.FC = () => {
                     onClick={() => setBreakdownTab('CATEGORY')}
                     className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center justify-center gap-1 ${
                       breakdownTab === 'CATEGORY'
-                        ? 'bg-indigo-600 text-white shadow-xs'
+                        ? 'bg-ink-deep text-canvas shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1227,7 +1227,7 @@ export const PortalDashboardView: React.FC = () => {
                     onClick={() => setBreakdownTab('BRAND')}
                     className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all flex items-center justify-center gap-1 ${
                       breakdownTab === 'BRAND'
-                        ? 'bg-indigo-600 text-white shadow-xs'
+                        ? 'bg-ink-deep text-canvas shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1247,11 +1247,11 @@ export const PortalDashboardView: React.FC = () => {
                   ) : (
                     revenueAnalytics.byCategory.map((cat, idx) => {
                       const colors = [
-                        { bar: 'bg-indigo-600', text: 'text-indigo-700', bg: 'bg-indigo-50 border-indigo-200' },
-                        { bar: 'bg-blue-600', text: 'text-blue-700', bg: 'bg-blue-50 border-blue-200' },
+                        { bar: 'bg-primary', text: 'text-primary', bg: 'bg-red-50 border-red-200' },
+                        { bar: 'bg-neutral-900 dark:bg-neutral-200', text: 'text-ink-deep', bg: 'bg-surface-soft border-hairline' },
                         { bar: 'bg-emerald-600', text: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
                         { bar: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50 border-amber-200' },
-                        { bar: 'bg-purple-600', text: 'text-purple-700', bg: 'bg-purple-50 border-purple-200' },
+                        { bar: 'bg-neutral-500', text: 'text-neutral-700', bg: 'bg-neutral-100 border-neutral-200' },
                       ];
                       const color = colors[idx % colors.length];
 
@@ -1296,11 +1296,11 @@ export const PortalDashboardView: React.FC = () => {
                   ) : (
                     revenueAnalytics.byBrand.map((brand, idx) => {
                       const colors = [
-                        { bar: 'bg-blue-600', text: 'text-blue-700', bg: 'bg-blue-50 border-blue-200' },
+                        { bar: 'bg-primary', text: 'text-primary', bg: 'bg-red-50 border-red-200' },
+                        { bar: 'bg-neutral-900 dark:bg-neutral-200', text: 'text-ink-deep', bg: 'bg-surface-soft border-hairline' },
                         { bar: 'bg-emerald-600', text: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
-                        { bar: 'bg-indigo-600', text: 'text-indigo-700', bg: 'bg-indigo-50 border-indigo-200' },
                         { bar: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50 border-amber-200' },
-                        { bar: 'bg-rose-500', text: 'text-rose-700', bg: 'bg-rose-50 border-rose-200' },
+                        { bar: 'bg-neutral-500', text: 'text-neutral-700', bg: 'bg-neutral-100 border-neutral-200' },
                       ];
                       const color = colors[idx % colors.length];
 
@@ -1382,7 +1382,7 @@ export const PortalDashboardView: React.FC = () => {
               />
               <div 
                 style={{ width: `${shippingRate}%` }} 
-                className="bg-blue-500 h-full transition-all" 
+                className="bg-primary h-full transition-all" 
                 title={`Đang giao: ${shippingRate}%`}
               />
               <div 
@@ -1411,10 +1411,10 @@ export const PortalDashboardView: React.FC = () => {
               <span className="text-[10px] text-emerald-600 font-semibold">{completedRate}% tổng số</span>
             </div>
 
-            <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-100/80">
-              <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider block">Đang giao vận</span>
-              <span className="text-xl font-black text-blue-700 mt-0.5 block tabular-nums">{shippingCount}</span>
-              <span className="text-[10px] text-blue-600 font-semibold">Đã xuất kho</span>
+            <div className="p-3 bg-red-50/70 rounded-xl border border-red-100/80">
+              <span className="text-[10px] font-bold text-ink-deep uppercase tracking-wider block">Đang giao vận</span>
+              <span className="text-xl font-black text-primary mt-0.5 block tabular-nums">{shippingCount}</span>
+              <span className="text-[10px] text-primary font-semibold">Đã xuất kho</span>
             </div>
 
             <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-100/80">
@@ -1439,7 +1439,7 @@ export const PortalDashboardView: React.FC = () => {
                 <span>Không được bỏ cóc bước (Strict sequence)</span>
               </div>
               <div className="flex items-center gap-2">
-                <Package size={13} className="text-blue-600 flex-shrink-0" />
+                <Package size={13} className="text-primary flex-shrink-0" />
                 <span>Giữ chỗ kho ngay khi đặt hàng thành công</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1523,7 +1523,7 @@ export const PortalDashboardView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
           <div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-ink-deep text-canvas flex items-center justify-center shadow-xs">
                 <BarChart3 size={18} />
               </div>
               <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
@@ -1541,7 +1541,7 @@ export const PortalDashboardView: React.FC = () => {
               onClick={() => setReportTab('TOP10')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all ${
                 reportTab === 'TOP10'
-                  ? 'bg-white text-indigo-700 shadow-xs font-bold'
+                  ? 'bg-white text-primary shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1584,7 +1584,7 @@ export const PortalDashboardView: React.FC = () => {
                     <button
                       onClick={() => setTop10Metric('REVENUE')}
                       className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                        top10Metric === 'REVENUE' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+                        top10Metric === 'REVENUE' ? 'bg-red-50 text-primary font-bold' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       Doanh thu cao nhất
@@ -1592,7 +1592,7 @@ export const PortalDashboardView: React.FC = () => {
                     <button
                       onClick={() => setTop10Metric('UNITS')}
                       className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                        top10Metric === 'UNITS' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+                        top10Metric === 'UNITS' ? 'bg-red-50 text-primary font-bold' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       Số lượng bán chạy nhất
@@ -1607,7 +1607,7 @@ export const PortalDashboardView: React.FC = () => {
                     <button
                       onClick={() => setTop10Scope('VARIANT')}
                       className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                        top10Scope === 'VARIANT' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+                        top10Scope === 'VARIANT' ? 'bg-red-50 text-primary font-bold' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       Biến thể (SKU)
@@ -1615,7 +1615,7 @@ export const PortalDashboardView: React.FC = () => {
                     <button
                       onClick={() => setTop10Scope('PRODUCT')}
                       className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                        top10Scope === 'PRODUCT' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+                        top10Scope === 'PRODUCT' ? 'bg-red-50 text-primary font-bold' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       Sản phẩm cha
@@ -1629,7 +1629,7 @@ export const PortalDashboardView: React.FC = () => {
                   <select
                     value={top10TimeRange}
                     onChange={(e) => setTop10TimeRange(e.target.value as any)}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="ALL">Toàn thời gian</option>
                     <option value="MONTH">30 ngày gần đây</option>
@@ -1643,7 +1643,7 @@ export const PortalDashboardView: React.FC = () => {
                   <select
                     value={top10CategoryId}
                     onChange={(e) => setTop10CategoryId(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="ALL">Tất cả danh mục</option>
                     {categories.map((cat) => (
@@ -1661,7 +1661,7 @@ export const PortalDashboardView: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition"
                 title="Tải tệp Excel báo cáo Top 10"
               >
-                <Download size={14} className="text-indigo-600" />
+                <Download size={14} className="text-primary" />
                 <span>Xuất Excel CSV</span>
               </button>
             </div>
@@ -1758,7 +1758,7 @@ export const PortalDashboardView: React.FC = () => {
 
                           {/* Units Sold */}
                           <td className="py-3 px-3 text-right">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black font-mono bg-blue-50 text-blue-700 border border-blue-200/60">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black font-mono bg-red-50 text-primary border border-red-200/60">
                               {item.unitsSold} máy
                             </span>
                           </td>
@@ -1784,7 +1784,7 @@ export const PortalDashboardView: React.FC = () => {
                                 <div
                                   style={{ width: `${Math.min(100, Math.max(5, item.revenueShare))}%` }}
                                   className={`h-full rounded-full transition-all ${
-                                    isGold ? 'bg-amber-500' : isSilver ? 'bg-blue-500' : 'bg-indigo-500'
+                                    isGold ? 'bg-amber-500' : isSilver ? 'bg-primary' : 'bg-indigo-500'
                                   }`}
                                 />
                               </div>
@@ -2170,7 +2170,7 @@ export const PortalDashboardView: React.FC = () => {
                     onClick={() => setClearancePolicyType('VOUCHER')}
                     className={`p-2.5 rounded-xl border text-center transition ${
                       clearancePolicyType === 'VOUCHER'
-                        ? 'border-indigo-500 bg-indigo-50/80 text-indigo-700 font-bold'
+                        ? 'border-indigo-500 bg-red-50/80 text-primary font-bold'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >

@@ -409,7 +409,7 @@ export const PortalCategoriesView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <FolderTree className="text-blue-600" size={22} />
+            <FolderTree className="text-primary" size={22} />
             Quản trị Danh mục Sản phẩm
           </h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -419,7 +419,7 @@ export const PortalCategoriesView: React.FC = () => {
 
         <button 
           onClick={() => handleOpenAddModal(null)}
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition"
+          className="inline-flex items-center gap-2 bg-primary hover:bg-primary-deep text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition"
         >
           <Plus size={16} />
           Thêm danh mục mới
@@ -453,7 +453,7 @@ export const PortalCategoriesView: React.FC = () => {
 
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Danh mục cấp gốc</div>
-          <div className="text-xl font-bold text-blue-700 mt-1">{totalRoot}</div>
+          <div className="text-xl font-bold text-primary mt-1">{totalRoot}</div>
           <div className="text-[10px] text-blue-500 mt-0.5">{totalSub} danh mục con cấp dưới</div>
         </div>
 
@@ -480,7 +480,7 @@ export const PortalCategoriesView: React.FC = () => {
               placeholder="Tìm theo tên danh mục, đường dẫn slug hoặc mô tả..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -509,7 +509,7 @@ export const PortalCategoriesView: React.FC = () => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="animate-spin text-blue-600" size={24} />
+                      <Loader2 className="animate-spin text-primary" size={24} />
                       <span className="text-xs font-medium">Đang tải danh mục từ máy chủ...</span>
                     </div>
                   </td>
@@ -539,7 +539,7 @@ export const PortalCategoriesView: React.FC = () => {
                             <div className="font-bold text-slate-900 flex items-center gap-2">
                               <span>{cat.name}</span>
                               {isRoot && (
-                                <span className="text-[10px] font-semibold bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-200">
+                                <span className="text-[10px] font-semibold bg-red-50 text-primary px-1.5 py-0.5 rounded border border-red-200">
                                   Gốc
                                 </span>
                               )}
@@ -614,7 +614,7 @@ export const PortalCategoriesView: React.FC = () => {
                           {cat.depth < 4 && (
                             <button
                               onClick={() => handleOpenAddModal(cat.categoryId)}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-primary hover:text-primary bg-red-50 hover:bg-blue-100 border border-red-200 rounded-lg transition"
                               title="Thêm danh mục con cấp dưới"
                             >
                               <Plus size={12} />
@@ -624,7 +624,7 @@ export const PortalCategoriesView: React.FC = () => {
 
                           <button
                             onClick={() => handleOpenEditModal(cat)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 rounded-lg transition"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-primary bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-lg transition"
                             title="Sửa danh mục"
                           >
                             <Edit3 size={12} />
@@ -664,7 +664,7 @@ export const PortalCategoriesView: React.FC = () => {
           >
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <FolderTree className="text-blue-600" size={18} />
+                <FolderTree className="text-primary" size={18} />
                 <span>{editingCategory ? 'Chỉnh sửa danh mục' : 'Thêm danh mục sản phẩm'}</span>
               </h3>
               <button
@@ -694,7 +694,7 @@ export const PortalCategoriesView: React.FC = () => {
                   placeholder="VD: Điện thoại di động, iPhone, Samsung Galaxy..."
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
-                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -710,7 +710,7 @@ export const PortalCategoriesView: React.FC = () => {
                     placeholder="dien-thoai-di-dong"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full h-10 pl-6 pr-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                    className="w-full h-10 pl-6 pr-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs font-mono focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -722,7 +722,7 @@ export const PortalCategoriesView: React.FC = () => {
                 <select
                   value={parentId === null ? '' : parentId}
                   onChange={(e) => setParentId(e.target.value ? Number(e.target.value) : null)}
-                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full h-10 px-3.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                 >
                   <option value="">— Cấp gốc (Danh mục cha cao nhất) —</option>
                   {flatCategories
@@ -747,7 +747,7 @@ export const PortalCategoriesView: React.FC = () => {
                   placeholder="Mô tả tóm tắt nội dung danh mục phục vụ khách hàng và SEO..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -756,7 +756,7 @@ export const PortalCategoriesView: React.FC = () => {
                   type="checkbox"
                   checked={isVisible}
                   onChange={(e) => setIsVisible(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
+                  className="rounded text-primary focus:ring-primary w-4 h-4"
                 />
                 <span className="font-semibold text-slate-800 text-xs">
                   Hiển thị trên website cho khách hàng xem
@@ -792,7 +792,7 @@ export const PortalCategoriesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowSchemaSection((prev) => !prev)}
-                      className="px-2.5 py-1 text-[10px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition"
+                      className="px-2.5 py-1 text-[10px] font-semibold text-primary bg-red-50 hover:bg-blue-100 border border-red-200 rounded-lg transition"
                     >
                       {showSchemaSection ? 'Thu gọn' : 'Xem / Chỉnh sửa'}
                     </button>
@@ -857,7 +857,7 @@ export const PortalCategoriesView: React.FC = () => {
                             ]);
                             setSchemaModified(true);
                           }}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-white bg-primary hover:bg-primary-deep rounded-lg transition"
                         >
                           <Plus size={11} />
                           <span>Thêm trường</span>
@@ -882,7 +882,7 @@ export const PortalCategoriesView: React.FC = () => {
                               );
                               setSchemaModified(true);
                             }}
-                            className="h-7 px-2 border border-slate-300 rounded text-[11px] font-mono text-slate-800 focus:outline-none focus:border-blue-500"
+                            className="h-7 px-2 border border-slate-300 rounded text-[11px] font-mono text-slate-800 focus:outline-none focus:border-primary"
                           />
                           <input
                             type="text"
@@ -895,7 +895,7 @@ export const PortalCategoriesView: React.FC = () => {
                               );
                               setSchemaModified(true);
                             }}
-                            className="h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-blue-500"
+                            className="h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-primary"
                           />
                           <select
                             value={field.storage}
@@ -906,7 +906,7 @@ export const PortalCategoriesView: React.FC = () => {
                               );
                               setSchemaModified(true);
                             }}
-                            className="h-7 px-1.5 border border-slate-300 rounded text-[11px] bg-white text-slate-800 focus:outline-none focus:border-blue-500"
+                            className="h-7 px-1.5 border border-slate-300 rounded text-[11px] bg-white text-slate-800 focus:outline-none focus:border-primary"
                           >
                             <option value="COLUMN">COLUMN</option>
                             <option value="ATTRIBUTE">ATTRIBUTE</option>
@@ -920,7 +920,7 @@ export const PortalCategoriesView: React.FC = () => {
                               );
                               setSchemaModified(true);
                             }}
-                            className="h-7 px-1.5 border border-slate-300 rounded text-[11px] bg-white text-slate-800 focus:outline-none focus:border-blue-500"
+                            className="h-7 px-1.5 border border-slate-300 rounded text-[11px] bg-white text-slate-800 focus:outline-none focus:border-primary"
                           >
                             <option value="text">text</option>
                             <option value="number">number</option>
@@ -940,7 +940,7 @@ export const PortalCategoriesView: React.FC = () => {
                               );
                               setSchemaModified(true);
                             }}
-                            className="w-24 h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-blue-500"
+                            className="w-24 h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-primary"
                           />
                           {field.type === 'select' && (
                             <input
@@ -954,7 +954,7 @@ export const PortalCategoriesView: React.FC = () => {
                                 );
                                 setSchemaModified(true);
                               }}
-                              className="flex-1 min-w-[160px] h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-blue-500"
+                              className="flex-1 min-w-[160px] h-7 px-2 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:border-primary"
                             />
                           )}
                           <label className="flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer ml-auto">
@@ -968,7 +968,7 @@ export const PortalCategoriesView: React.FC = () => {
                                 );
                                 setSchemaModified(true);
                               }}
-                              className="rounded text-blue-600 w-3.5 h-3.5"
+                              className="rounded text-primary w-3.5 h-3.5"
                             />
                             <span>Bắt buộc</span>
                           </label>
@@ -1002,7 +1002,7 @@ export const PortalCategoriesView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition flex items-center gap-1.5"
+                className="px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-deep rounded-xl shadow-xs transition flex items-center gap-1.5"
               >
                 {isSubmitting && <Loader2 size={14} className="animate-spin" />}
                 <span>{editingCategory ? 'Lưu thay đổi' : 'Tạo danh mục'}</span>

@@ -1,9 +1,9 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { getVietnameseErrorMessage, isRawTechnicalError } from '../utils/errorMessage';
 
-// Backend context path chuẩn: http://localhost:8080/nextgen/api/v1
+// Backend .NET API chuẩn: http://localhost:5080/api/v1
 export const API_BASE_URL =
-  import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8080/nextgen/api/v1';
+  import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5080/api/v1';
 
 export function getStoredUser(): { userId?: number; fullName?: string; phone?: string; email?: string; role?: string } {
   if (typeof window === 'undefined') return {};

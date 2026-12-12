@@ -30,9 +30,9 @@ export const Button: React.FC<ButtonProps> = ({
     lg: 'text-base px-9 py-4 gap-2.5',
   };
 
-  // Variants according to DESIGN-meta.md
+  // Variants according to TECHORA Brand System
   const variantClasses = {
-    marketing: 'bg-ink-button text-on-ink-button hover:bg-charcoal active:bg-charcoal disabled:bg-disabled-text',
+    marketing: 'bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep disabled:bg-disabled-text',
     buy: 'bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep disabled:bg-disabled-text',
     secondary: 'bg-transparent text-ink-deep border-2 border-ink-deep hover:bg-surface-soft active:bg-hairline-soft',
     ghost: 'bg-transparent text-ink-deep border-2 border-ink-deep/12 hover:border-ink-deep/25 active:bg-surface-soft',

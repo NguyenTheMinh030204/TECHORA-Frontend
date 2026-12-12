@@ -85,7 +85,7 @@ const FOOTER_HOVER_CSS = `
 }
 .ng-footer-squiggle path {
   fill: none;
-  stroke: #0064e0;
+  stroke: #D71920;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -93,7 +93,7 @@ const FOOTER_HOVER_CSS = `
   transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .dark .ng-footer-squiggle path {
-  stroke: #3b82f6;
+  stroke: #EF4444;
 }
 .ng-footer-link:hover .ng-footer-squiggle path,
 .ng-footer-link:focus-visible .ng-footer-squiggle path {
@@ -212,7 +212,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar — single line on desktop */}
         <div className="pt-5 border-t border-dashed border-hairline-soft flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 text-xs">
           <p className="text-steel whitespace-nowrap">
-            © 2026 NextGen. Nền tảng bán lẻ thiết bị di động chính hãng.
+            © 2026 TECHORA. Hệ thống bán lẻ thiết bị công nghệ chính hãng.
           </p>
 
           <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-5 gap-y-2">

@@ -126,7 +126,7 @@ const ScrollToTop: React.FC = () => {
 const HomeEntryGate: React.FC = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const hasWelcomed =
-    typeof window !== 'undefined' && sessionStorage.getItem('nextgen_welcomed') === '1';
+    typeof window !== 'undefined' && sessionStorage.getItem('techora_welcomed') === '1';
 
   if (!isAuthenticated && !hasWelcomed) {
     return <Navigate to="/welcome" replace />;

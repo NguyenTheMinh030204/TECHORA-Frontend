@@ -32,7 +32,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
     title: 'Chính sách bảo hành chính hãng',
     updatedAt: '01/12/2026',
     summary:
-      'Tất cả sản phẩm điện thoại, laptop, tablet, đồng hồ và phụ kiện phân phối tại NextGen đều là hàng chính hãng 100%, kích hoạt bảo hành điện tử theo số IMEI/Serial từ 12 đến 24 tháng.',
+      'Tất cả sản phẩm điện thoại, laptop, tablet, đồng hồ và phụ kiện phân phối tại TECHORA đều là hàng chính hãng 100%, kích hoạt bảo hành điện tử theo số IMEI/Serial từ 12 đến 24 tháng.',
     sections: [
       {
         heading: '1. Thời hạn bảo hành tiêu chuẩn',
@@ -40,7 +40,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
           headers: ['Nhóm sản phẩm', 'Thời hạn bảo hành', 'Hình thức tiếp nhận'],
           rows: [
             ['Điện thoại & Máy tính bảng', '12 – 24 tháng (tùy hãng)', 'Bảo hành điện tử theo IMEI/Serial'],
-            ['Laptop & Ultrabook', '12 – 24 tháng chính hãng', 'Trung tâm bảo hành hãng hoặc NextGen'],
+            ['Laptop & Ultrabook', '12 – 24 tháng chính hãng', 'Trung tâm bảo hành hãng hoặc TECHORA'],
             ['Đồng hồ thông minh & Âm thanh', '12 tháng chính hãng', 'Kiểm tra & bảo hành theo Serial'],
             ['Phụ kiện (cáp, sạc, ốp, pin dự phòng)', '6 – 12 tháng', 'Đổi mới nếu lỗi kỹ thuật từ NSX'],
           ],
@@ -50,7 +50,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
         heading: '2. Điều kiện được tiếp nhận bảo hành',
         bullets: [
           'Sản phẩm còn trong thời hạn bảo hành tính từ ngày xuất hóa đơn điện tử hoặc ngày kích hoạt bảo hành trên hệ thống.',
-          'Số IMEI/Serial trên thân máy, hộp và hóa đơn điện tử khớp với dữ liệu đơn hàng tại NextGen.',
+          'Số IMEI/Serial trên thân máy, hộp và hóa đơn điện tử khớp với dữ liệu đơn hàng tại TECHORA.',
           'Lỗi phát sinh do linh kiện hoặc quy trình sản xuất của nhà sản xuất trong điều kiện sử dụng bình thường.',
         ],
       },
@@ -65,7 +65,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '4. Quy trình gửi và theo dõi bảo hành',
         paragraphs: [
-          'Quý khách có thể mang thiết bị trực tiếp đến trung tâm tiếp nhận của NextGen tại Hà Nội hoặc TP.HCM, hoặc gửi yêu cầu hỗ trợ qua mục Tra cứu đơn hàng để được hướng dẫn gửi chuyển phát nhanh bảo hiểm.',
+          'Quý khách có thể mang thiết bị trực tiếp đến trung tâm tiếp nhận của TECHORA tại Hà Nội hoặc TP.HCM, hoặc gửi yêu cầu hỗ trợ qua mục Tra cứu đơn hàng để được hướng dẫn gửi chuyển phát nhanh bảo hiểm.',
           'Thời gian xử lý tiêu chuẩn từ 3 đến 7 ngày làm việc (không tính thời gian vận chuyển liên tỉnh). Trong trường hợp cần thay thế linh kiện đặc thù từ hãng, bộ phận CSKH sẽ thông báo tiến độ cụ thể qua email và tin nhắn.',
         ],
       },
@@ -79,7 +79,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
     title: 'Chính sách đổi trả 1-1 trong 7 ngày',
     updatedAt: '01/12/2026',
     summary:
-      'NextGen áp dụng chính sách đổi mới 1-1 trong vòng 7 ngày đầu tiên kể từ thời điểm nhận hàng đối với sản phẩm phát sinh lỗi phần cứng từ nhà sản xuất hoặc giao sai phiên bản/màu sắc.',
+      'TECHORA áp dụng chính sách đổi mới 1-1 trong vòng 7 ngày đầu tiên kể từ thời điểm nhận hàng đối với sản phẩm phát sinh lỗi phần cứng từ nhà sản xuất hoặc giao sai phiên bản/màu sắc.',
     sections: [
       {
         heading: '1. Phạm vi áp dụng đổi mới 1-1',
@@ -107,7 +107,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '4. Chi phí vận chuyển đổi trả',
         paragraphs: [
-          'NextGen chịu 100% cước vận chuyển hai chiều đối với các đơn hàng đổi trả do lỗi từ nhà sản xuất hoặc lỗi đóng gói/giao nhầm từ kho.',
+          'TECHORA chịu 100% cước vận chuyển hai chiều đối với các đơn hàng đổi trả do lỗi từ nhà sản xuất hoặc lỗi đóng gói/giao nhầm từ kho.',
         ],
       },
     ],
@@ -127,7 +127,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
         table: {
           headers: ['Khu vực', 'Hình thức giao', 'Thời gian dự kiến'],
           rows: [
-            ['Nội thành Hà Nội & TP.HCM', 'Giao hỏa tốc NextGen 2H', '2 giờ (đơn xác nhận trước 19:00)'],
+            ['Nội thành Hà Nội & TP.HCM', 'Giao hỏa tốc TECHORA 2H', '2 giờ (đơn xác nhận trước 19:00)'],
             ['Các quận/huyện ngoại thành', 'Giao tiêu chuẩn nội vùng', '1 – 2 ngày làm việc'],
             ['Tỉnh thành khác toàn quốc', 'Viettel Post / GHTK có bảo hiểm', '2 – 4 ngày làm việc'],
           ],
@@ -145,7 +145,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
         bullets: [
           'Thanh toán khi nhận hàng (COD): Thanh toán tiền mặt hoặc quét mã cho bưu tá sau khi kiểm tra kiện hàng.',
           'Thanh toán VietQR / Chuyển khoản ngân hàng: Hệ thống tạo mã QR chứa sẵn số tiền và mã đơn hàng để đối soát tự động, xác nhận đơn ngay sau khi giao dịch thành công.',
-          'Mọi giao dịch thanh toán trực tuyến đều được mã hóa và không lưu trữ thông tin thẻ/tài khoản ngân hàng trên máy chủ NextGen.',
+          'Mọi giao dịch thanh toán trực tuyến đều được mã hóa và không lưu trữ thông tin thẻ/tài khoản ngân hàng trên máy chủ TECHORA.',
         ],
       },
       {
@@ -164,7 +164,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
     title: 'Chính sách bảo mật thông tin',
     updatedAt: '01/12/2026',
     summary:
-      'NextGen cam kết bảo vệ dữ liệu cá nhân, lịch sử đơn hàng và thông tin giao dịch của khách hàng theo nguyên tắc thu thập tối thiểu và sử dụng đúng mục đích.',
+      'TECHORA cam kết bảo vệ dữ liệu cá nhân, lịch sử đơn hàng và thông tin giao dịch của khách hàng theo nguyên tắc thu thập tối thiểu và sử dụng đúng mục đích.',
     sections: [
       {
         heading: '1. Thông tin chúng tôi thu thập',
@@ -186,7 +186,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
         heading: '3. Lưu trữ, mã hóa & chia sẻ dữ liệu',
         paragraphs: [
           'Mật khẩu tài khoản được băm một chiều trước khi lưu trữ. Phiên đăng nhập sử dụng token có thời hạn và cơ chế thu hồi khi đăng xuất hoặc phát hiện bất thường.',
-          'NextGen không bán, cho thuê hoặc trao đổi thông tin khách hàng cho bên thứ ba vì mục đích thương mại. Dữ liệu địa chỉ và số điện thoại chỉ được chia sẻ ở mức cần thiết cho đơn vị vận chuyển (Viettel Post, GHTK) để thực hiện giao hàng.',
+          'TECHORA không bán, cho thuê hoặc trao đổi thông tin khách hàng cho bên thứ ba vì mục đích thương mại. Dữ liệu địa chỉ và số điện thoại chỉ được chia sẻ ở mức cần thiết cho đơn vị vận chuyển (Viettel Post, GHTK) để thực hiện giao hàng.',
         ],
       },
       {
@@ -205,7 +205,7 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
     title: 'Điều khoản sử dụng dịch vụ',
     updatedAt: '01/12/2026',
     summary:
-      'Khi truy cập và đặt hàng trên nền tảng NextGen, khách hàng đồng ý tuân thủ các quy định về tài khoản, đặt hàng, khuyến mãi và giải quyết tranh chấp dưới đây.',
+      'Khi truy cập và đặt hàng trên nền tảng TECHORA, khách hàng đồng ý tuân thủ các quy định về tài khoản, đặt hàng, khuyến mãi và giải quyết tranh chấp dưới đây.',
     sections: [
       {
         heading: '1. Tài khoản & trách nhiệm người dùng',
@@ -219,20 +219,20 @@ const POLICIES: Record<PolicySlug, PolicyDocument> = {
         bullets: [
           'Giá sản phẩm hiển thị đã bao gồm thuế GTGT (VAT) theo quy định hiện hành.',
           'Mỗi đơn hàng được áp dụng tối đa 01 mã giảm giá hợp lệ đáp ứng đủ điều kiện giá trị đơn tối thiểu và thời hạn sử dụng.',
-          'NextGen có quyền hủy đơn hàng và hoàn tiền (nếu đã thanh toán) trong trường hợp phát hiện gian lận mã giảm giá hoặc sai sót kỹ thuật nghiêm trọng về giá niêm yết.',
+          'TECHORA có quyền hủy đơn hàng và hoàn tiền (nếu đã thanh toán) trong trường hợp phát hiện gian lận mã giảm giá hoặc sai sót kỹ thuật nghiêm trọng về giá niêm yết.',
         ],
       },
       {
         heading: '3. Quyền sở hữu trí tuệ',
         paragraphs: [
-          'Toàn bộ giao diện, logo, hình ảnh biên tập, tài liệu mô tả và mã nguồn trên website NextGen thuộc quyền sở hữu của dự án NextGen và được bảo vệ theo quy định pháp luật hiện hành.',
+          'Toàn bộ giao diện, logo, hình ảnh biên tập, tài liệu mô tả và mã nguồn trên website TECHORA thuộc quyền sở hữu của dự án TECHORA và được bảo vệ theo quy định pháp luật hiện hành.',
         ],
       },
       {
         heading: '4. Giải quyết khiếu nại & thay đổi điều khoản',
         paragraphs: [
-          'Mọi vướng mắc liên quan đến đơn hàng, giao nhận hoặc chất lượng dịch vụ sẽ được ưu tiên giải quyết thông qua thương lượng trực tiếp qua tổng đài 1800 6018 hoặc Trung tâm Hỗ trợ của NextGen.',
-          'NextGen có thể cập nhật nội dung điều khoản để phù hợp với quy định pháp luật và vận hành thực tế; phiên bản mới có hiệu lực ngay khi được công bố trên trang này.',
+          'Mọi vướng mắc liên quan đến đơn hàng, giao nhận hoặc chất lượng dịch vụ sẽ được ưu tiên giải quyết thông qua thương lượng trực tiếp qua tổng đài 1800 6018 hoặc Trung tâm Hỗ trợ của TECHORA.',
+          'TECHORA có thể cập nhật nội dung điều khoản để phù hợp với quy định pháp luật và vận hành thực tế; phiên bản mới có hiệu lực ngay khi được công bố trên trang này.',
         ],
       },
     ],
@@ -279,7 +279,7 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
       {/* Document Header */}
       <header className="space-y-3 pt-1">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-steel">
-          Cập nhật lần cuối: {policy.updatedAt} • Áp dụng toàn hệ thống NextGen
+          Cập nhật lần cuối: {policy.updatedAt} • Áp dụng toàn hệ thống TECHORA
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-ink-deep tracking-tight leading-snug">
           {policy.title}

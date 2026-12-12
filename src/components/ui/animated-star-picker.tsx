@@ -35,7 +35,7 @@ const STYLES = `
 .ng-u016{--u016-ease:cubic-bezier(.2,.8,.2,1);--u016-spring:cubic-bezier(.34,1.45,.64,1);display:flex;flex-direction:column;gap:8px}
 .ng-u016-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .ng-u016-stars{display:inline-flex;align-items:center;gap:4px;border-radius:14px;outline:none}
-.ng-u016-stars:focus-visible{outline:2px solid #2563EB;outline-offset:4px}
+.ng-u016-stars:focus-visible{outline:2px solid #D71920;outline-offset:4px}
 .ng-u016-s{position:relative;width:var(--s-sz,42px);height:var(--s-sz,42px);padding:0;border:0;background:none;cursor:pointer;transition:transform .35s var(--u016-spring)}
 .ng-u016-s svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ng-u016-s .bg{fill:rgba(15,23,42,.06);stroke:rgba(15,23,42,.22);stroke-width:1.8}

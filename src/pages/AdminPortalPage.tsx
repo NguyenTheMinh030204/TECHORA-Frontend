@@ -436,7 +436,7 @@ export const AdminPortalPage: React.FC = () => {
       <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 flex gap-6 items-start">
         
         {/* Desktop Sidebar */}
-        <aside className="w-64 bg-canvas dark:bg-[#111827] border border-hairline-soft dark:border-[#1e293b] rounded-xl p-3.5 shadow-none flex-shrink-0 hidden lg:block sticky top-20">
+        <aside className="w-64 bg-canvas dark:bg-[#171717] border border-hairline-soft dark:border-[#2A2A2A] rounded-xl p-3.5 shadow-none flex-shrink-0 hidden lg:block sticky top-20">
           
           <div className="space-y-5">
             {navSections.map((section, idx) => {
@@ -445,7 +445,7 @@ export const AdminPortalPage: React.FC = () => {
 
               return (
                 <div key={idx} className="space-y-1.5">
-                  <div className="text-[10px] font-bold text-steel dark:text-slate-400 uppercase tracking-wider px-3 py-1">
+                  <div className="text-[10px] font-bold text-steel dark:text-neutral-400 uppercase tracking-wider px-3 py-1">
                     {section.sectionTitle}
                   </div>
 
@@ -459,12 +459,12 @@ export const AdminPortalPage: React.FC = () => {
                           key={item.id}
                           onClick={() => setActiveTab(item.id)}
                           className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all text-left group ${
-                            isActive? 'bg-primary text-white shadow-xs font-bold': 'text-charcoal dark:text-slate-300 hover:bg-surface-soft dark:hover:bg-[#1a2333] hover:text-ink dark:hover:text-white'
+                            isActive? 'bg-primary text-on-primary shadow-xs font-bold': 'text-charcoal dark:text-neutral-300 hover:bg-surface-soft dark:hover:bg-[#242424] hover:text-ink dark:hover:text-white'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon size={16} className={`flex-shrink-0 transition-colors ${
-                              isActive? 'text-white': 'text-steel group-hover:text-charcoal dark:group-hover:text-white'
+                              isActive? 'text-on-primary': 'text-steel group-hover:text-charcoal dark:group-hover:text-white'
                             }`} />
                             <span className="truncate">{item.label}</span>
                           </div>
@@ -476,10 +476,10 @@ export const AdminPortalPage: React.FC = () => {
                             return (
                               <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold flex-shrink-0 ${
                                 unreadCount > 0
-                                  ? 'bg-rose-500 text-white animate-pulse'
+                                  ? 'bg-primary text-white animate-pulse'
                                   : isActive
-                                  ? 'bg-white/20 text-white'
-                                  : 'bg-surface-soft dark:bg-[#1f2b3e] text-steel dark:text-slate-300 group-hover:bg-hairline-soft'
+                                  ? 'bg-canvas/20 text-canvas'
+                                  : 'bg-surface-soft dark:bg-[#242424] text-steel dark:text-neutral-300 group-hover:bg-hairline-soft'
                               }`}>
                                 {badgeText}
                               </span>
@@ -504,14 +504,8 @@ export const AdminPortalPage: React.FC = () => {
           className="w-72 max-w-[85vw] bg-canvas h-full p-5 space-y-4 shadow-elevated overflow-y-auto"
         >
               <div className="flex items-center justify-between pb-3 border-b border-hairline-soft gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <img
-                    src="/logo.png"
-                    alt="NextGen"
-                    decoding="async"
-                    className="w-7 h-7 rounded-lg object-contain bg-surface-soft p-0.5 border border-hairline-soft flex-shrink-0"
-                  />
-                  <span className="font-bold text-sm text-ink-deep truncate">QUẢN TRỊ NEXTGEN</span>
+                <div className="flex items-center gap-2 min-w-0 group">
+                  <BrandLogo showSubtitle={false} compact />
                 </div>
                 <button 
                   onClick={() => setIsMobileSidebarOpen(false)} 
@@ -572,7 +566,7 @@ export const AdminPortalPage: React.FC = () => {
 
                   return (
                     <div key={idx} className="space-y-1">
-                      <div className="text-[10px] font-bold text-steel dark:text-slate-400 uppercase tracking-wider px-2">
+                      <div className="text-[10px] font-bold text-steel dark:text-neutral-400 uppercase tracking-wider px-2">
                         {section.sectionTitle}
                       </div>
                       <nav className="space-y-1">
@@ -587,16 +581,16 @@ export const AdminPortalPage: React.FC = () => {
                                 setIsMobileSidebarOpen(false);
                               }}
                               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-semibold text-left transition ${
-                                isActive? 'bg-primary text-white font-bold': 'text-charcoal dark:text-slate-300 hover:bg-surface-soft dark:hover:bg-[#1a2333]'
+                                isActive? 'bg-primary text-on-primary font-bold': 'text-charcoal dark:text-neutral-300 hover:bg-surface-soft dark:hover:bg-[#242424]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
-                                <Icon size={16} />
+                                <Icon size={16} className={isActive ? 'text-on-primary' : ''} />
                                 <span>{item.label}</span>
                               </div>
                               {item.badge && (
                                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                                  isActive? 'bg-white/20 text-white': 'bg-surface-soft dark:bg-[#1f2b3e] text-steel dark:text-slate-300'
+                                  isActive? 'bg-canvas/20 text-canvas': 'bg-surface-soft dark:bg-[#242424] text-steel dark:text-neutral-300'
                                 }`}>
                                   {item.badge}
                                 </span>
@@ -614,9 +608,9 @@ export const AdminPortalPage: React.FC = () => {
         {/* Dynamic Content Panel */}
         <main className="flex-1 min-w-0">
           {realtimeBanner && (
-            <div className="mb-4 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between gap-3 text-xs text-blue-950 dark:text-blue-100 shadow-xs animate-in fade-in duration-200">
+            <div className="mb-4 px-4 py-2.5 bg-surface-soft border border-hairline rounded-xl flex items-center justify-between gap-3 text-xs text-ink-deep shadow-xs animate-in fade-in duration-200">
               <div className="flex items-center gap-2 min-w-0">
-                <BellRing size={15} className="text-blue-600 dark:text-blue-400 flex-shrink-0 animate-bounce" />
+                <BellRing size={15} className="text-primary flex-shrink-0 animate-bounce" />
                 <span className="font-semibold truncate">
                   {realtimeBanner.message || `Có cập nhật mới từ hệ thống (${realtimeBanner.domain})`}
                 </span>
@@ -631,7 +625,7 @@ export const AdminPortalPage: React.FC = () => {
                         setActiveTab(realtimeBanner.domain as PortalTab);
                         setRealtimeBanner(null);
                       }}
-                      className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-[11px] transition"
+                      className="px-2.5 py-1 bg-primary hover:bg-primary-deep text-on-primary rounded-lg font-bold text-[11px] transition"
                     >
                       Xem ngay
                     </button>
@@ -639,7 +633,7 @@ export const AdminPortalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRealtimeBanner(null)}
-                  className="p-1 text-blue-500 hover:text-blue-800 rounded"
+                  className="p-1 text-steel hover:text-ink-deep rounded"
                   aria-label="Đóng thông báo"
                 >
                   <X size={14} />

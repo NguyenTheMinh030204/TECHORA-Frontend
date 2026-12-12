@@ -17,7 +17,7 @@ export const ToastContainer: React.FC = () => {
         return <AlertTriangle size={16} className="text-amber-600 flex-shrink-0" />;
       case 'info':
       default:
-        return <Info size={16} className="text-blue-600 flex-shrink-0" />;
+        return <Info size={16} className="text-primary flex-shrink-0" />;
     }
   };
 
@@ -31,7 +31,7 @@ export const ToastContainer: React.FC = () => {
         return 'bg-amber-50 border-amber-200 text-amber-900';
       case 'info':
       default:
-        return 'bg-blue-50 border-blue-200 text-blue-900';
+        return 'bg-surface-soft border-hairline text-ink-deep';
     }
   };
 
@@ -45,7 +45,7 @@ export const ToastContainer: React.FC = () => {
         return 'bg-amber-500/70';
       case 'info':
       default:
-        return 'bg-blue-500/70';
+        return 'bg-primary/80';
     }
   };
 

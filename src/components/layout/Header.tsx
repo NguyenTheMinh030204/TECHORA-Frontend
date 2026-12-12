@@ -169,7 +169,7 @@ export const Header: React.FC = () => {
             type="submit"
             aria-label="Tìm kiếm sản phẩm"
             title="Tìm kiếm sản phẩm"
-            className="absolute right-1 top-1/2 -translate-y-1/2 bg-ink-button hover:bg-charcoal text-on-ink-button text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-full transition-colors flex items-center justify-center gap-1"
+            className="absolute right-1 top-1/2 -translate-y-1/2 bg-primary hover:bg-primary-deep active:bg-primary-deep text-on-primary text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-full transition-colors flex items-center justify-center gap-1"
           >
             <Search size={13} className="sm:hidden" />
             <span className="hidden sm:inline">Tìm kiếm</span>
@@ -217,12 +217,12 @@ export const Header: React.FC = () => {
                         className="flex items-start gap-3.5 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surface-soft transition-colors group"
                       >
                         <img
-                          src={prod.thumbnail || firstVar?.imageUrl || '/favicon.svg'}
+                          src={prod.thumbnail || firstVar?.imageUrl || '/techora-symbol.png'}
                           alt={prod.name}
                           loading="lazy"
                           decoding="async"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/favicon.svg';
+                            (e.currentTarget as HTMLImageElement).src = '/techora-symbol.png';
                           }}
                           className="w-14 h-14 rounded-lg object-contain bg-canvas border border-hairline-soft p-1 flex-shrink-0"
                         />
@@ -406,7 +406,7 @@ export const Header: React.FC = () => {
                     </div>
                     <Link
                       to="/auth?mode=login"
-                      className="block w-full py-2.5 text-center bg-ink-button hover:bg-charcoal text-on-ink-button font-bold rounded-full text-xs transition"
+                      className="block w-full py-2.5 text-center bg-primary hover:bg-primary-deep text-on-primary font-bold rounded-full text-xs transition"
                     >
                       Đăng nhập
                     </Link>

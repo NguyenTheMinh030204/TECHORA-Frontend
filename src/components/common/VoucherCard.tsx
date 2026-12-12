@@ -219,13 +219,13 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
       <div
         className={`group relative rounded-lg border transition-all overflow-hidden flex items-stretch min-w-0 hover:shadow-xs ${styles.cardBorder} ${styles.cardBg} ${className}`}
       >
-        {/* Left coupon stub with fine scalloped edge & compact NextGen logo */}
+        {/* Left coupon stub with fine scalloped edge & compact TECHORA logo */}
         <div
           className={`relative w-[60px] shrink-0 pl-2 pr-1 py-1.5 flex flex-col items-center justify-center text-center border-r border-dashed border-white/35 ${styles.stubBg}`}
         >
           <ScallopedLeftEdge compact />
           <div className="w-5 h-5 rounded-full bg-white/95 p-0.5 shadow-xs flex items-center justify-center mb-0.5">
-            <img src="/favicon.svg" alt="NextGen" className="w-full h-full object-contain" />
+            <img src="/techora-symbol.png" alt="TECHORA" className="w-full h-full object-contain" />
           </div>
           <span className="text-[11px] font-extrabold tracking-tight leading-tight whitespace-nowrap tabular-nums">
             {compactStub}
@@ -319,7 +319,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
               : 'border-hairline-soft bg-surface-soft/75 opacity-55 grayscale-[30%] cursor-not-allowed'
         } ${className}`}
       >
-        {/* Left Ticket Stub with Scalloped Edge & NextGen Logo (Compact) */}
+        {/* Left Ticket Stub with Scalloped Edge & TECHORA Logo (Compact) */}
         <div
           className={`w-[68px] sm:w-[74px] shrink-0 pl-2.5 pr-1.5 py-2 flex flex-col items-center justify-center text-center relative border-r border-dashed border-white/35 ${
             isSelected ? 'bg-primary-deep text-on-primary' : styles.stubBg
@@ -338,7 +338,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           />
 
           <div className="w-6 h-6 rounded-full bg-white/95 p-0.5 shadow-xs flex items-center justify-center mb-1">
-            <img src="/favicon.svg" alt="NextGen" className="w-full h-full object-contain" />
+            <img src="/techora-symbol.png" alt="TECHORA" className="w-full h-full object-contain" />
           </div>
           <span className="text-xs sm:text-[13px] font-extrabold tracking-tight leading-none tabular-nums">
             {compactStub}
@@ -431,7 +431,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
     <article
       className={`relative rounded-xl border transition-all flex items-stretch h-full min-w-0 overflow-hidden shadow-xs ${styles.cardBorder} ${styles.cardBg} ${className}`}
     >
-      {/* Left Ticket Stub with Scalloped Edge & NextGen Logo */}
+      {/* Left Ticket Stub with Scalloped Edge & TECHORA Logo */}
       <div
         className={`w-28 sm:w-32 shrink-0 pl-3.5 pr-2 py-3 flex flex-col items-center justify-center text-center relative border-r border-dashed border-white/35 ${styles.stubBg}`}
       >
@@ -448,7 +448,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
         />
 
         <div className="w-8 h-8 rounded-full bg-white/95 p-0.5 shadow-xs flex items-center justify-center mb-1.5">
-          <img src="/favicon.svg" alt="NextGen" className="w-full h-full object-contain" />
+          <img src="/techora-symbol.png" alt="TECHORA" className="w-full h-full object-contain" />
         </div>
 
         <span className="text-base sm:text-lg font-extrabold tracking-tight leading-none tabular-nums">

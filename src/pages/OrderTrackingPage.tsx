@@ -1427,7 +1427,7 @@ export const OrderTrackingPage: React.FC = () => {
                     </div>
                     <p className="text-xs text-orange-800 dark:text-orange-300 leading-relaxed">
                       Lý do: <span className="font-semibold text-orange-950 dark:text-orange-100">{order.cancelReason || 'Không liên hệ được người nhận'}</span>.
-                      <span className="block text-slate-700 dark:text-slate-300 mt-1">Kiện hàng đang được bưu tá chuyển hoàn về kho NextGen. Bộ phận CSKH sẽ hỗ trợ bạn nếu bạn cần đặt lại hoặc nhận hỗ trợ.</span>
+                      <span className="block text-slate-700 dark:text-slate-300 mt-1">Kiện hàng đang được bưu tá chuyển hoàn về kho TECHORA. Bộ phận CSKH sẽ hỗ trợ bạn nếu bạn cần đặt lại hoặc nhận hỗ trợ.</span>
                     </p>
                   </div>
                 </div>
@@ -1438,7 +1438,7 @@ export const OrderTrackingPage: React.FC = () => {
                 <div>
                   <strong className="block text-purple-950 dark:text-purple-200 font-bold">Trạng thái: Trả hàng / Hoàn hàng </strong>
                   <p className="text-[11px] text-purple-800 dark:text-purple-300 mt-0.5 leading-relaxed">
-                    {order.cancelReason || 'Đơn hàng đã được bưu cục hoàn trả về kho bán lẻ hoặc đang có yêu cầu đổi trả bảo hành theo chính sách NextGen Smart Tech.'}
+                    {order.cancelReason || 'Đơn hàng đã được bưu cục hoàn trả về kho bán lẻ hoặc đang có yêu cầu đổi trả bảo hành theo chính sách TECHORA.'}
                   </p>
                 </div>
               </div>
@@ -1597,7 +1597,7 @@ export const OrderTrackingPage: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      NextGen đã xác nhận nhận đủ số tiền <strong className="font-mono text-emerald-700 font-bold">{formatVND(order.totalAmount)}</strong> qua hình thức {order.paymentMethod === 'COD' ? 'Thanh toán khi nhận hàng' : 'Chuyển khoản ngân hàng qua mã QR'}. Đơn hàng đang được chuyển sang bộ phận kho để chuẩn bị đóng gói và vận chuyển.
+                      TECHORA đã xác nhận nhận đủ số tiền <strong className="font-mono text-emerald-700 font-bold">{formatVND(order.totalAmount)}</strong> qua hình thức {order.paymentMethod === 'COD' ? 'Thanh toán khi nhận hàng' : 'Chuyển khoản ngân hàng qua mã QR'}. Đơn hàng đang được chuyển sang bộ phận kho để chuẩn bị đóng gói và vận chuyển.
                     </p>
                   </div>
                 </div>
@@ -1737,14 +1737,14 @@ export const OrderTrackingPage: React.FC = () => {
                                   fetchOrder(order.orderCode);
                                 }
                               }}
-                              className="mt-2 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[10px] font-bold shadow-xs transition"
+                              className="mt-2 px-2.5 py-1 bg-primary hover:bg-primary-deep text-on-primary rounded text-[10px] font-bold shadow-xs transition"
                             >
                               Kiểm tra trạng thái đơn
                             </button>
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] font-semibold text-blue-700 block mt-2">
+                      <span className="text-[11px] font-semibold text-primary block mt-2">
                         Nhập đúng số tài khoản, số tiền &amp; nội dung CK ở bên phải
                       </span>
                       <span className="text-[10px] text-slate-400 block">
@@ -1764,7 +1764,7 @@ export const OrderTrackingPage: React.FC = () => {
                       <div className="p-2 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                         <div>
                           <span className="text-[10px] text-slate-400 block">Số tài khoản:</span>
-                          <strong className="font-mono text-sm text-blue-700 font-bold tracking-wider">{bankAccountNo}</strong>
+                          <strong className="font-mono text-sm text-primary font-bold tracking-wider">{bankAccountNo}</strong>
                         </div>
                         <button
                           type="button"
@@ -1995,24 +1995,24 @@ export const OrderTrackingPage: React.FC = () => {
                         {productHref ? (
                           <Link to={productHref} title="Xem chi tiết sản phẩm" className="shrink-0 group">
                             <img
-                              src={item.imageUrl || '/favicon.svg'}
+                              src={item.imageUrl || '/techora-symbol.png'}
                               alt={item.productNameSnapshot}
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
                                 target.onerror = null;
-                                target.src = '/favicon.svg';
+                                target.src = '/techora-symbol.png';
                               }}
                               className="w-12 h-12 object-contain bg-surface-soft rounded-lg border border-hairline-soft group-hover:border-primary/50 transition p-1"
                             />
                           </Link>
                         ) : (
                           <img
-                            src={item.imageUrl || '/favicon.svg'}
+                            src={item.imageUrl || '/techora-symbol.png'}
                             alt={item.productNameSnapshot}
                             onError={(e) => {
                               const target = e.currentTarget as HTMLImageElement;
                               target.onerror = null;
-                              target.src = '/favicon.svg';
+                              target.src = '/techora-symbol.png';
                             }}
                             className="w-12 h-12 object-contain bg-surface-soft rounded-lg border border-hairline-soft p-1 shrink-0"
                           />
@@ -2176,7 +2176,7 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                className="bg-ink-button hover:bg-charcoal text-on-ink-button text-xs font-bold px-4 py-2.5 rounded-full transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                className="bg-primary hover:bg-primary-deep text-on-ink-button text-xs font-bold px-4 py-2.5 rounded-full transition-colors whitespace-nowrap cursor-pointer shadow-xs"
               >
                 Tra cứu
               </button>
@@ -2307,24 +2307,24 @@ export const OrderTrackingPage: React.FC = () => {
                             {productHref ? (
                               <Link to={productHref} title="Xem chi tiết sản phẩm" className="shrink-0 group">
                                 <img
-                                  src={it.imageUrl || '/favicon.svg'}
+                                  src={it.imageUrl || '/techora-symbol.png'}
                                   alt={it.productNameSnapshot}
                                   onError={(e) => {
                                     const target = e.currentTarget as HTMLImageElement;
                                     target.onerror = null;
-                                    target.src = '/favicon.svg';
+                                    target.src = '/techora-symbol.png';
                                   }}
                                   className="w-12 h-12 object-contain rounded-lg bg-surface-soft p-1 border border-hairline-soft group-hover:border-primary/50 transition"
                                 />
                               </Link>
                             ) : (
                               <img
-                                src={it.imageUrl || '/favicon.svg'}
+                                src={it.imageUrl || '/techora-symbol.png'}
                                 alt={it.productNameSnapshot}
                                 onError={(e) => {
                                   const target = e.currentTarget as HTMLImageElement;
                                   target.onerror = null;
-                                  target.src = '/favicon.svg';
+                                  target.src = '/techora-symbol.png';
                                 }}
                                 className="w-12 h-12 object-contain rounded-lg bg-surface-soft p-1 border border-hairline-soft flex-shrink-0"
                               />
@@ -2583,7 +2583,7 @@ export const OrderTrackingPage: React.FC = () => {
             
             <div className="text-steel leading-relaxed space-y-1.5">
               <p>
-                Theo chính sách bảo hành NextGen Smart Tech, bạn được quyền đổi trả máy trong vòng <strong>7 ngày</strong> kể từ khi nhận hàng. Thiết bị gửi về kho sẽ được nhân viên thẩm định tình trạng seal và ngoại quan trước khi hoàn tiền vào tài khoản.
+                Theo chính sách bảo hành TECHORA, bạn được quyền đổi trả máy trong vòng <strong>7 ngày</strong> kể từ khi nhận hàng. Thiết bị gửi về kho sẽ được nhân viên thẩm định tình trạng seal và ngoại quan trước khi hoàn tiền vào tài khoản.
               </p>
               {order && (() => {
                 const timeInfo = getOrderReturnTimeEligibility(order);
@@ -2635,7 +2635,7 @@ export const OrderTrackingPage: React.FC = () => {
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
                                 target.onerror = null;
-                                target.src = '/favicon.svg';
+                                target.src = '/techora-symbol.png';
                               }}
                               className="w-10 h-10 object-contain rounded border border-hairline-soft p-0.5 bg-surface-soft shrink-0"
                             />
@@ -2839,9 +2839,9 @@ export const OrderTrackingPage: React.FC = () => {
             <div className="p-6 bg-surface-soft border border-hairline-soft rounded-xl space-y-4 text-charcoal">
               <div className="flex justify-between items-start text-[11px] pb-3 border-b border-hairline-soft">
                 <div>
-                  <div className="font-bold text-ink-deep uppercase">CÔNG TY TNHH NEXTGEN SMART TECH RETAIL</div>
+                  <div className="font-bold text-ink-deep uppercase">CÔNG TY TNHH TECHORA RETAIL</div>
                   <div>Hệ thống bán lẻ thiết bị di động chính hãng</div>
-                  <div>Hotline: 1800.6018 • Email: support@nextgen.vn</div>
+                  <div>Hotline: 1800.6018 • Email: support@techora.vn</div>
                 </div>
                 <div className="text-right">
                   <div className="font-bold font-mono text-ink-deep">Biểu mẫu điện tử</div>

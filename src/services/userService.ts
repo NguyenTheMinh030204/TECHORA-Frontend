@@ -17,7 +17,7 @@ import {
 
 /**
  * Service tích hợp toàn diện Nhóm API Người dùng & Sổ địa chỉ & Quản trị Admin
- * Base URL: http://localhost:8080/nextgen/api/v1 (hoặc qua VITE_API_BASE_URL)
+ * Base URL: http://localhost:5080/api/v1 (hoặc qua VITE_API_BASE_URL)
  */
 export const userService = {
   // ==========================================================================

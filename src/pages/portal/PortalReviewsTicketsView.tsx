@@ -241,7 +241,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
       }));
       setReplyingReviewId(null);
       setStoreReplyText('');
-      showToast('Đã đăng phản hồi chính thức từ NextGen Smart Tech thành công!');
+      showToast('Đã đăng phản hồi chính thức từ TECHORA thành công!');
     } catch (err: any) {
       showToast(err?.response?.data?.message || err?.message || 'Không thể gửi phản hồi đánh giá.');
     }
@@ -309,7 +309,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <MessageSquare className="text-blue-600" size={22} />
+            <MessageSquare className="text-primary" size={22} />
             Quản trị Đánh giá Sản phẩm & Phiếu Hỗ trợ Khách hàng
           </h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -321,7 +321,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
           <button
             onClick={() => setActiveTab('REVIEWS')}
             className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-              activeTab === 'REVIEWS'? 'bg-white text-blue-700 shadow-xs': 'text-slate-600 hover:text-slate-900'
+              activeTab === 'REVIEWS'? 'bg-white text-primary shadow-xs': 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Star size={14} className={activeTab === 'REVIEWS'? 'text-amber-500 fill-amber-500': 'text-slate-400'} />
@@ -330,10 +330,10 @@ export const PortalReviewsTicketsView: React.FC = () => {
           <button
             onClick={() => setActiveTab('TICKETS')}
             className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-              activeTab === 'TICKETS'? 'bg-white text-blue-700 shadow-xs': 'text-slate-600 hover:text-slate-900'
+              activeTab === 'TICKETS'? 'bg-white text-primary shadow-xs': 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <HelpCircle size={14} className={activeTab === 'TICKETS'? 'text-blue-600': 'text-slate-400'} />
+            <HelpCircle size={14} className={activeTab === 'TICKETS'? 'text-primary': 'text-slate-400'} />
             Phiếu hỗ trợ & Khiếu nại ({waitingTicketsCount} chờ xử lý)
           </button>
         </div>
@@ -351,7 +351,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                 placeholder="Tìm theo nội dung đánh giá hoặc người đăng..."
                 value={reviewSearch}
                 onChange={e => setReviewSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -442,7 +442,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                           setReplyingReviewId(replyingReviewId === r.reviewId? null: r.reviewId);
                           setStoreReplyText(r.storeReply || '');
                         }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded transition"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-primary bg-red-50 hover:bg-red-100 border border-red-200 rounded transition"
                       >
                         <MessageSquare size={13} />
                         {r.storeReply? 'Sửa phản hồi': 'Trả lời'}
@@ -472,10 +472,10 @@ export const PortalReviewsTicketsView: React.FC = () => {
 
                   {/* Existing Store Reply */}
                   {r.storeReply && replyingReviewId!== r.reviewId && (
-                    <div className="mt-2.5 ml-4 p-3 bg-blue-50/60 border-l-2 border-blue-600 rounded-r text-xs space-y-1">
+                    <div className="mt-2.5 ml-4 p-3 bg-red-50/60 border-l-2 border-blue-600 rounded-r text-xs space-y-1">
                       <div className="flex items-center gap-1.5 text-blue-900 font-semibold text-[11px]">
-                        <span className="bg-blue-600 text-white text-[9px] px-1 py-0.2 rounded">QTV</span>
-                        <span>Phản hồi từ NextGen Smart Tech Official</span>
+                        <span className="bg-primary text-on-primary text-[9px] px-1 py-0.2 rounded">QTV</span>
+                        <span>Phản hồi từ TECHORA Official</span>
                         {r.repliedAt && (
                           <span className="text-slate-400 font-normal">
                             • {new Date(r.repliedAt).toLocaleDateString('vi-VN')}
@@ -488,7 +488,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
 
                   {/* Inline Reply Form */}
                   {replyingReviewId === r.reviewId && (
-                    <div className="mt-3 ml-4 p-3 bg-slate-50 border border-blue-200 rounded-lg space-y-2">
+                    <div className="mt-3 ml-4 p-3 bg-slate-50 border border-red-200 rounded-lg space-y-2">
                       <label className="block text-xs font-semibold text-slate-800">
                         Nội dung phản hồi chính thức cho khách hàng #{r.userName}:
                       </label>
@@ -496,8 +496,8 @@ export const PortalReviewsTicketsView: React.FC = () => {
                         rows={2}
                         value={storeReplyText}
                         onChange={e => setStoreReplyText(e.target.value)}
-                        placeholder="Dạ NextGen cảm ơn quý khách..."
-                        className="w-full p-2 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        placeholder="Dạ TECHORA cảm ơn quý khách..."
+                        className="w-full p-2 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -508,7 +508,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                         </button>
                         <button
                           onClick={() => handleSendStoreReply(r.reviewId)}
-                          className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded shadow-xs"
+                          className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-white bg-primary hover:bg-primary-deep rounded shadow-xs"
                         >
                           <Send size={12} />
                           Đăng phản hồi
@@ -560,7 +560,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                     setTicketPage(1);
                   }}
                   className={`text-xs px-3 py-1 rounded-md font-medium transition ${
-                    ticketStatusFilter === f.key? 'bg-blue-600 text-white': 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ticketStatusFilter === f.key? 'bg-ink-deep text-canvas': 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
                   {f.label}
@@ -606,7 +606,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                       <td className="py-3 px-4">
                         <span
                           title={t.category}
-                          className="inline-block max-w-full px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 break-all whitespace-normal line-clamp-2"
+                          className="inline-block max-w-full px-2 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-primary border border-red-200 break-all whitespace-normal line-clamp-2"
                         >
                           {t.category}
                         </span>
@@ -643,7 +643,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                             setSelectedTicket(t);
                             setTicketReplyText(t.reply || '');
                           }}
-                          className="px-2.5 py-1 text-xs font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded transition"
+                          className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-blue-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded transition"
                         >
                           {isTicketWaiting(t.status)? 'Xử lý ngay': 'Xem chi tiết'}
                         </button>
@@ -676,7 +676,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <HelpCircle className="text-blue-600" size={18} />
+                <HelpCircle className="text-primary" size={18} />
                 Xử lý phiếu yêu cầu #{selectedTicket.ticketId}
               </h3>
               <button 
@@ -696,7 +696,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-medium shrink-0">Chuyên mục:</span>
-                  <span className="font-semibold text-blue-700 break-all text-right">{selectedTicket.category}</span>
+                  <span className="font-semibold text-primary break-all text-right">{selectedTicket.category}</span>
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-medium shrink-0">Thời gian gửi:</span>
@@ -723,7 +723,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                   onChange={e => setTicketReplyText(e.target.value)}
                   disabled={isUpdatingTicket}
                   placeholder="Nhập nội dung giải pháp hướng dẫn đổi máy theo quy định đổi trả hoặc hướng dẫn khách hàng gửi máy..."
-                  className="w-full p-2.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-100"
+                  className="w-full p-2.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-slate-100"
                 />
               </div>
 
@@ -757,7 +757,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                   type="button"
                   disabled={isUpdatingTicket}
                   onClick={() => handleResolveTicket(selectedTicket.ticketId, 'RESOLVED')}
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm transition disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-deep rounded-md shadow-sm transition disabled:opacity-50"
                 >
                   {isUpdatingTicket ? 'Đang lưu...' : 'Lưu & Gửi thông báo đến khách hàng'}
                 </button>

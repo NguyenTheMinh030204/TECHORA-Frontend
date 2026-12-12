@@ -104,7 +104,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 required={field.required}
                 value={value}
                 onChange={(e) => handleFieldChange(field, e.target.value)}
-                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
+                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               >
                 <option value="">-- Chọn {field.label} --</option>
                 {field.options.map((opt) => (
@@ -124,7 +124,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 value={value}
                 placeholder={`Nhập ${field.label.toLowerCase()}...`}
                 onChange={(e) => handleFieldChange(field, e.target.value)}
-                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 font-mono focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
+                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 font-mono focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               />
             ) : (
               <input
@@ -135,7 +135,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 value={value}
                 placeholder={`Nhập ${field.label.toLowerCase()}...`}
                 onChange={(e) => handleFieldChange(field, e.target.value)}
-                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
+                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               />
             )}
           </div>

@@ -89,7 +89,7 @@ export const PaymentLedgerModal: React.FC<PaymentLedgerModalProps> = ({ isOpen, 
     >
         <div className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs">
               <CreditCard size={18} />
             </div>
             <div>
@@ -120,7 +120,7 @@ export const PaymentLedgerModal: React.FC<PaymentLedgerModalProps> = ({ isOpen, 
                 setStatus(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold text-xs focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
             >
               {PAYMENT_LEDGER_STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -135,7 +135,7 @@ export const PaymentLedgerModal: React.FC<PaymentLedgerModalProps> = ({ isOpen, 
                 setMethod(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold text-xs focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
             >
               {PAYMENT_LEDGER_METHOD_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>

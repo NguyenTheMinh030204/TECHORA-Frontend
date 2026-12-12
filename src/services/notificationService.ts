@@ -16,7 +16,7 @@ if (typeof window !== 'undefined') {
 let notifChannel: BroadcastChannel | null = null;
 if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
   try {
-    notifChannel = new BroadcastChannel('nextgen_notifications_sync');
+    notifChannel = new BroadcastChannel('techora_notifications_sync');
     notifChannel.onmessage = (event) => {
       if (event.data?.type === 'NOTIFICATION_UPDATED') {
         window.dispatchEvent(new CustomEvent('notification:updated', { detail: event.data }));
@@ -196,13 +196,13 @@ export const notificationService = {
 
       case 'WAITING_CONFIRMATION':
         title = `Đặt hàng thành công #${orderCode}`;
-        content = `Đơn hàng #${orderCode} đã được ghi nhận vào hệ thống NextGen và đang chờ bộ phận duyệt đơn xác nhận.`;
+        content = `Đơn hàng #${orderCode} đã được ghi nhận vào hệ thống TECHORA và đang chờ bộ phận duyệt đơn xác nhận.`;
         toastType = 'success';
         break;
 
       case 'CONFIRMED':
         title = `Đơn hàng #${orderCode} đã được xác nhận!`;
-        content = `NextGen đã duyệt đơn hàng #${orderCode} thành công. Đơn hàng đang được chuyển sang bộ phận kho để chuẩn bị sản phẩm.`;
+        content = `TECHORA đã duyệt đơn hàng #${orderCode} thành công. Đơn hàng đang được chuyển sang bộ phận kho để chuẩn bị sản phẩm.`;
         toastType = 'success';
         break;
 
@@ -215,7 +215,7 @@ export const notificationService = {
       case 'PICKED_UP':
       case 'WAITING_PICKUP':
         title = `Bưu tá đã lấy kiện hàng #${orderCode}`;
-        content = `Đơn vị vận chuyển đã lấy kiện hàng #${orderCode} từ kho NextGen và đang chuyển về bưu cục trung chuyển để giao cho bạn.`;
+        content = `Đơn vị vận chuyển đã lấy kiện hàng #${orderCode} từ kho TECHORA và đang chuyển về bưu cục trung chuyển để giao cho bạn.`;
         toastType = 'info';
         break;
 
@@ -229,7 +229,7 @@ export const notificationService = {
       case 'COMPLETED':
       case 'DELIVERED':
         title = `Giao hàng thành công #${orderCode}`;
-        content = `Đơn hàng #${orderCode} đã được giao thành công đến bạn. Cảm ơn quý khách đã tin tưởng và mua sắm tại NextGen Smart Tech!`;
+        content = `Đơn hàng #${orderCode} đã được giao thành công đến bạn. Cảm ơn quý khách đã tin tưởng và mua sắm tại TECHORA!`;
         toastType = 'success';
         break;
 
@@ -246,13 +246,13 @@ export const notificationService = {
         title = `Đơn hàng #${orderCode} đang hoàn về`;
         content = note
           ? `Đơn hàng #${orderCode} đang được hoàn về kho. Lý do: ${note}.`
-          : `Đơn hàng #${orderCode} giao không thành công và đang được bưu tá hoàn về kho NextGen.`;
+          : `Đơn hàng #${orderCode} giao không thành công và đang được bưu tá hoàn về kho TECHORA.`;
         toastType = 'warning';
         break;
 
       case 'REFUNDED':
         title = `Hoàn tiền thành công #${orderCode}`;
-        content = `Khoản tiền hoàn cho đơn hàng #${orderCode} đã được NextGen xử lý chuyển khoản thành công.`;
+        content = `Khoản tiền hoàn cho đơn hàng #${orderCode} đã được TECHORA xử lý chuyển khoản thành công.`;
         toastType = 'success';
         break;
 

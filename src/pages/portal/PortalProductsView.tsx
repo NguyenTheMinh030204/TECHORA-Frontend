@@ -420,7 +420,7 @@ export const PortalProductsView: React.FC = () => {
     } else if (finalNewGallery.length > 0) {
       trimmedThumb = finalNewGallery[0];
     }
-    const allCleanImages = finalNewGallery.length > 0 ? finalNewGallery : (trimmedThumb ? [trimmedThumb] : ['/favicon.svg']);
+    const allCleanImages = finalNewGallery.length > 0 ? finalNewGallery : (trimmedThumb ? [trimmedThumb] : ['/techora-symbol.png']);
     const cleanSpecs = newSpecGroups.flatMap(g =>
       g.items
         .filter(it => it.name.trim() && it.value.trim())
@@ -1240,7 +1240,7 @@ export const PortalProductsView: React.FC = () => {
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
               Sản phẩm & Quản trị Danh mục SKU
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 font-mono">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-primary font-mono">
               Quản lý Catalog
             </span>
           </div>
@@ -1252,7 +1252,7 @@ export const PortalProductsView: React.FC = () => {
         <div className="flex items-center gap-2">
           <button 
             onClick={handleOpenAddModal}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+            className="bg-primary hover:bg-primary-deep text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs whitespace-nowrap"
           >
             <Plus size={14} />
             <span>Thêm sản phẩm mới</span>
@@ -1270,7 +1270,7 @@ export const PortalProductsView: React.FC = () => {
                 placeholder="Tìm theo tên máy, hãng, SKU..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:outline-none focus:border-blue-500 font-medium transition"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:outline-none focus:border-primary font-medium transition"
               />
               <Search size={14} className="text-slate-400 absolute left-3 top-2.5" />
             </div>
@@ -1359,7 +1359,7 @@ export const PortalProductsView: React.FC = () => {
                                       className={`px-2 py-1 rounded-lg border text-[10px] text-left transition flex items-center gap-1.5 ${
                                         v.isActive === false || p.status === 'INACTIVE'
                                           ? 'bg-slate-100/60 border-slate-200 text-slate-400 opacity-75'
-                                          : 'bg-slate-100 hover:bg-blue-50 hover:border-blue-300 border-slate-200 text-slate-700'
+                                          : 'bg-slate-100 hover:bg-red-50 hover:border-primary/40 border-slate-200 text-slate-700'
                                       }`}
                                       title="Bấm để chỉnh sửa ảnh và giá cho phiên bản này"
                                     >
@@ -1429,10 +1429,10 @@ export const PortalProductsView: React.FC = () => {
                             <div className="flex items-center justify-center">
                               <button 
                                 onClick={() => handleOpenEditProduct(p)}
-                                className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1 transition border border-slate-200"
+                                className="px-2.5 py-1 bg-slate-100 hover:bg-red-50 hover:text-primary text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1 transition border border-slate-200"
                                 title="Xem & chỉnh sửa chi tiết sản phẩm, biến thể SKU và thông số kỹ thuật"
                               >
-                                <Edit size={13} className="text-blue-600" />
+                                <Edit size={13} className="text-primary" />
                                 <span>Chỉnh sửa</span>
                               </button>
                             </div>
@@ -1803,7 +1803,7 @@ export const PortalProductsView: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-red-100 text-primary flex items-center justify-center font-bold">
                   <Edit size={20} />
                 </div>
                 <div>
@@ -1815,7 +1815,7 @@ export const PortalProductsView: React.FC = () => {
                       #{editingProduct.productId}
                     </span>
                     {isLoadingProductDetail && (
-                      <span className="flex items-center gap-1 text-[11px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-medium">
+                      <span className="flex items-center gap-1 text-[11px] text-primary bg-red-50 px-2 py-0.5 rounded font-medium">
                         <Loader2 size={12} className="animate-spin" /> Đang đồng bộ chi tiết...
                       </span>
                     )}
@@ -1853,7 +1853,7 @@ export const PortalProductsView: React.FC = () => {
                       value={editProdName}
                       onChange={(e) => setEditProdName(e.target.value)}
                       placeholder="Nhập tên sản phẩm..."
-                      className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-bold focus:outline-none focus:border-blue-600"
+                      className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-bold focus:outline-none focus:border-primary"
                     />
                   </div>
 
@@ -1873,7 +1873,7 @@ export const PortalProductsView: React.FC = () => {
                       className={`w-full h-9 px-2.5 border rounded-lg text-xs font-semibold focus:outline-none ${
                         editProdVariants.length > 0
                           ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'
-                          : 'bg-white border-slate-300 text-slate-800 focus:border-blue-600'
+                          : 'bg-white border-slate-300 text-slate-800 focus:border-primary'
                       }`}
                       title={editProdVariants.length > 0 ? 'Không thể thay đổi ngành hàng khi sản phẩm đã có biến thể SKU' : ''}
                     >
@@ -1888,7 +1888,7 @@ export const PortalProductsView: React.FC = () => {
                     <select
                       value={editProdBrand}
                       onChange={(e) => setEditProdBrand(e.target.value)}
-                      className="w-full h-9 px-2.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-semibold focus:outline-none focus:border-blue-600"
+                      className="w-full h-9 px-2.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-semibold focus:outline-none focus:border-primary"
                     >
                       {brands.map(b => (
                         <option key={b.brandId} value={b.name}>{b.name}</option>
@@ -1901,7 +1901,7 @@ export const PortalProductsView: React.FC = () => {
                     <select
                       value={editProdStatus}
                       onChange={(e) => setEditProdStatus(e.target.value as 'ACTIVE' | 'INACTIVE')}
-                      className={`w-full h-9 px-2.5 bg-white border rounded-lg text-xs font-bold focus:outline-none focus:border-blue-600 ${
+                      className={`w-full h-9 px-2.5 bg-white border rounded-lg text-xs font-bold focus:outline-none focus:border-primary ${
                         editProdStatus === 'INACTIVE' ? 'border-rose-300 text-rose-700 bg-rose-50/40' : 'border-emerald-300 text-emerald-700 bg-emerald-50/40'
                       }`}
                     >
@@ -1911,9 +1911,9 @@ export const PortalProductsView: React.FC = () => {
                   </div>
 
                   {editingProduct.status === 'INACTIVE' && editProdStatus === 'ACTIVE' && (
-                    <div className="sm:col-span-3 text-[11px] text-blue-800 bg-blue-50 p-2.5 rounded-lg border border-blue-200 flex flex-wrap items-center justify-between gap-2">
+                    <div className="sm:col-span-3 text-[11px] text-ink-deep bg-red-50 p-2.5 rounded-lg border border-red-200 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <AlertCircle size={15} className="shrink-0 text-blue-600" />
+                        <AlertCircle size={15} className="shrink-0 text-primary" />
                         <span>
                           Sản phẩm đang chuyển sang <strong>Đang kinh doanh</strong>. Trạng thái riêng của từng biến thể SKU bên dưới sẽ được giữ nguyên theo thiết lập hiện tại.
                         </span>
@@ -1931,7 +1931,7 @@ export const PortalProductsView: React.FC = () => {
                                 }))
                               );
                             }}
-                            className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-md text-[10px] transition"
+                            className="px-2.5 py-1 bg-primary hover:bg-primary-deep text-white font-bold rounded-md text-[10px] transition"
                           >
                             Mở bán SKU (giữ SKU đã tắt riêng)
                           </button>
@@ -1964,7 +1964,7 @@ export const PortalProductsView: React.FC = () => {
                       rows={3}
                       value={editProdDescription}
                       onChange={(e) => setEditProdDescription(e.target.value)}
-                      className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:border-blue-600"
+                      className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:border-primary"
                       placeholder="Mô tả chi tiết thiết kế, hiệu năng, camera, tính năng nổi bật của sản phẩm..."
                     />
                   </div>
@@ -1975,7 +1975,7 @@ export const PortalProductsView: React.FC = () => {
                       type="text"
                       value={editProdWarrantyPolicy}
                       onChange={(e) => setEditProdWarrantyPolicy(e.target.value)}
-                      className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:border-blue-600"
+                      className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:border-primary"
                       placeholder="VD: Bảo hành 12 tháng chính hãng, 1 đổi 1 trong 30 ngày..."
                     />
                   </div>
@@ -2016,9 +2016,9 @@ export const PortalProductsView: React.FC = () => {
                           isUploadingThumbnail ? 'opacity-50 pointer-events-none' : ''
                         }`}>
                           {isUploadingThumbnail ? (
-                            <Loader2 size={13} className="animate-spin text-blue-600" />
+                            <Loader2 size={13} className="animate-spin text-primary" />
                           ) : (
-                            <Upload size={13} className="text-blue-600" />
+                            <Upload size={13} className="text-primary" />
                           )}
                           <span>{isUploadingThumbnail ? 'Đang tải MinIO...' : 'Tải ảnh từ máy'}</span>
                           <input
@@ -2079,7 +2079,7 @@ export const PortalProductsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleOpenAddVariantInEdit}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs inline-flex items-center gap-1.5"
+                      className="px-4 py-2 bg-primary hover:bg-primary-deep text-white font-bold rounded-lg text-xs inline-flex items-center gap-1.5"
                     >
                       <Plus size={14} /> Thêm biến thể đầu tiên
                     </button>
@@ -2093,7 +2093,7 @@ export const PortalProductsView: React.FC = () => {
                       return (
                         <div
                           key={v.variantId || varIdx}
-                          className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3 hover:border-blue-200 transition"
+                          className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3 hover:border-primary/40 transition"
                         >
                           {/* Variant Card Header */}
                           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
@@ -2123,7 +2123,7 @@ export const PortalProductsView: React.FC = () => {
                               type="button"
                               onClick={() => handleSaveSingleVariant(varIdx)}
                               disabled={isSaving}
-                              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-xs transition"
+                              className="px-3 py-1.5 bg-primary hover:bg-primary-deep disabled:opacity-50 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-xs transition"
                             >
                               {isSaving ? (
                                 <>
@@ -2164,7 +2164,7 @@ export const PortalProductsView: React.FC = () => {
                                 value={v.listPrice !== undefined && v.listPrice !== null ? v.listPrice : ''}
                                 onChange={(e) => handleUpdateEditVariant(varIdx, { listPrice: e.target.value === '' ? '' : Number(e.target.value) })}
                                 className={`w-full h-8 px-2.5 bg-white border rounded text-xs font-mono font-bold focus:outline-none ${
-                                  Number(v.listPrice || 0) <= 0 ? 'border-rose-500 text-rose-700' : 'border-slate-300 text-slate-700 focus:border-blue-600'
+                                  Number(v.listPrice || 0) <= 0 ? 'border-rose-500 text-rose-700' : 'border-slate-300 text-slate-700 focus:border-primary'
                                 }`}
                               />
                               {Number(v.listPrice || 0) <= 0 && (
@@ -2189,7 +2189,7 @@ export const PortalProductsView: React.FC = () => {
                                       value={v.salePrice !== undefined && v.salePrice !== null ? v.salePrice : ''}
                                       onChange={(e) => handleUpdateEditVariant(varIdx, { salePrice: e.target.value === '' ? '' : Number(e.target.value) })}
                                       className={`w-full h-8 px-2.5 bg-white border rounded text-xs font-mono font-bold focus:outline-none ${
-                                        hasErr ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 text-emerald-700 focus:border-blue-600'
+                                        hasErr ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 text-emerald-700 focus:border-primary'
                                       }`}
                                     />
                                     {isInvalidZero ? (
@@ -2218,7 +2218,7 @@ export const PortalProductsView: React.FC = () => {
                                     }
                                   });
                                 }}
-                                className="w-full h-8 px-2.5 bg-white border border-slate-300 rounded text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                                className="w-full h-8 px-2.5 bg-white border border-slate-300 rounded text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-primary"
                               />
                             </div>
 
@@ -2227,7 +2227,7 @@ export const PortalProductsView: React.FC = () => {
                               <select
                                 value={v.isActive !== false ? 'ACTIVE' : 'INACTIVE'}
                                 onChange={(e) => handleUpdateEditVariant(varIdx, { isActive: e.target.value === 'ACTIVE' })}
-                                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-600"
+                                className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-800 focus:outline-none focus:border-primary"
                               >
                                 <option value="ACTIVE">Đang kinh doanh</option>
                                 <option value="INACTIVE">Tạm dừng bán</option>
@@ -2251,7 +2251,7 @@ export const PortalProductsView: React.FC = () => {
                           <div className="bg-slate-100 p-3 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-4 text-xs">
                               <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                                <Boxes size={15} className="text-blue-600" />
+                                <Boxes size={15} className="text-primary" />
                                 <span>Khối Tồn Kho:</span>
                               </div>
                               <div className="flex items-center gap-1">
@@ -2277,7 +2277,7 @@ export const PortalProductsView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenStockAdjust(v)}
-                              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-indigo-700 font-bold border border-indigo-200 rounded-lg text-xs flex items-center gap-1.5 shadow-xs transition"
+                              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-primary font-bold border border-red-200 rounded-lg text-xs flex items-center gap-1.5 shadow-xs transition"
                             >
                               <Package size={13} />
                               <span>Điều chỉnh tồn kho</span>
@@ -2319,7 +2319,7 @@ export const PortalProductsView: React.FC = () => {
                   type="button"
                   onClick={handleSaveProductEdit}
                   disabled={isSavingProduct}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5"
+                  className="px-5 py-2 bg-primary hover:bg-primary-deep disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5"
                 >
                   {isSavingProduct ? (
                     <>
@@ -2386,7 +2386,7 @@ export const PortalProductsView: React.FC = () => {
                   placeholder="VD: IP15PM-WHT-512"
                   value={newVarDraftInEdit.sku}
                   onChange={(e) => setNewVarDraftInEdit({ ...newVarDraftInEdit, sku: e.target.value.toUpperCase() })}
-                  className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-blue-600"
+                  className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -2437,9 +2437,9 @@ export const PortalProductsView: React.FC = () => {
                         isUploadingNewVarImg ? 'opacity-50 pointer-events-none' : ''
                       }`}>
                         {isUploadingNewVarImg ? (
-                          <Loader2 size={12} className="animate-spin text-blue-600" />
+                          <Loader2 size={12} className="animate-spin text-primary" />
                         ) : (
-                          <UploadCloud size={12} className="text-blue-600" />
+                          <UploadCloud size={12} className="text-primary" />
                         )}
                         <span>{isUploadingNewVarImg ? 'Đang tải lên MinIO...' : 'Tải ảnh từ máy'}</span>
                         <input
@@ -2527,7 +2527,7 @@ export const PortalProductsView: React.FC = () => {
                       setAddVarInEditError('');
                       setNewVarDraftInEdit({ ...newVarDraftInEdit, listPrice: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)) });
                     }}
-                    className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-blue-600"
+                    className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
@@ -2547,7 +2547,7 @@ export const PortalProductsView: React.FC = () => {
                             setNewVarDraftInEdit({ ...newVarDraftInEdit, salePrice: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)) });
                           }}
                           className={`w-full h-9 px-3 bg-white border rounded-lg font-mono font-bold text-xs focus:outline-none ${
-                            isExceedList ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 text-slate-900 focus:border-blue-600'
+                            isExceedList ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 text-slate-900 focus:border-primary'
                           }`}
                         />
                         {isExceedList && (
@@ -2568,7 +2568,7 @@ export const PortalProductsView: React.FC = () => {
                       setAddVarInEditError('');
                       setNewVarDraftInEdit({ ...newVarDraftInEdit, initialStock: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)) });
                     }}
-                    className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-blue-600"
+                    className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-900 font-mono font-bold text-xs focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -2615,14 +2615,14 @@ export const PortalProductsView: React.FC = () => {
           <>
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-lg bg-red-100 text-primary flex items-center justify-center font-bold">
                     <Tag size={16} />
                   </div>
                   <div>
                     <h3 id="portal-edit-variant-modal-title" className="text-sm font-extrabold text-slate-900 uppercase">
                       Chỉnh sửa biến thể SKU & Ảnh
                     </h3>
-                    <span className="text-[11px] font-mono text-indigo-600 font-bold">
+                    <span className="text-[11px] font-mono text-primary font-bold">
                       SKU: {editingVariant.variant.sku}
                     </span>
                   </div>
@@ -2648,7 +2648,7 @@ export const PortalProductsView: React.FC = () => {
                         handleOpenEditVariant(currentProd.productId, selectedV);
                       }
                     }}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 font-mono font-bold text-xs focus:outline-none focus:border-blue-600"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 font-mono font-bold text-xs focus:outline-none focus:border-primary"
                   >
                     {currentProd.variants.map(v => (
                       <option key={v.sku} value={v.sku}>
@@ -2694,9 +2694,9 @@ export const PortalProductsView: React.FC = () => {
                         isUploadingVariantImage ? 'opacity-50 pointer-events-none' : ''
                       }`}>
                         {isUploadingVariantImage ? (
-                          <Loader2 size={12} className="animate-spin text-indigo-600" />
+                          <Loader2 size={12} className="animate-spin text-primary" />
                         ) : (
-                          <Upload size={12} className="text-indigo-600" />
+                          <Upload size={12} className="text-primary" />
                         )}
                         <span>{isUploadingVariantImage ? 'Đang tải MinIO...' : 'Tải từ máy'}</span>
                         <input
@@ -2760,7 +2760,7 @@ export const PortalProductsView: React.FC = () => {
                       type="text"
                       value={editVariantColor}
                       onChange={(e) => setEditVariantColor(e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-bold focus:outline-none focus:border-blue-600"
+                      className="w-full h-8 px-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-bold focus:outline-none focus:border-primary"
                     />
                   </div>
 
@@ -2797,7 +2797,7 @@ export const PortalProductsView: React.FC = () => {
                             value={editSalePrice ? editSalePrice : ''}
                             onChange={(e) => setEditSalePrice(e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                             className={`w-full h-8 px-2.5 bg-white border rounded-lg text-xs font-extrabold font-mono focus:outline-none ${
-                              hasErr ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 focus:border-blue-600 text-blue-700'
+                              hasErr ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700' : 'border-slate-300 focus:border-primary text-primary'
                             }`}
                           />
                           {isInvalidZero ? (
@@ -2819,7 +2819,7 @@ export const PortalProductsView: React.FC = () => {
                       value={editListPrice ? editListPrice : ''}
                       onChange={(e) => setEditListPrice(e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                       className={`w-full h-8 px-2.5 bg-white border rounded-lg text-xs font-bold font-mono focus:outline-none ${
-                        editListPrice <= 0 ? 'border-rose-500 text-rose-700' : 'border-slate-300 text-slate-600 focus:border-blue-600'
+                        editListPrice <= 0 ? 'border-rose-500 text-rose-700' : 'border-slate-300 text-slate-600 focus:border-primary'
                       }`}
                     />
                     {editListPrice <= 0 && (
@@ -2864,7 +2864,7 @@ export const PortalProductsView: React.FC = () => {
                       type="checkbox"
                       checked={editVariantActive}
                       onChange={(e) => setEditVariantActive(e.target.checked)}
-                      className="w-4 h-4 rounded text-blue-600 accent-blue-600"
+                      className="w-4 h-4 rounded text-primary accent-blue-600"
                     />
                     <span>{editVariantActive? 'Đang mở bán': 'Tạm dừng bán'}</span>
                   </label>
@@ -2882,7 +2882,7 @@ export const PortalProductsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSaveVariantEdit}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-xs transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary-deep text-on-primary font-bold rounded-xl text-xs shadow-xs transition"
                 >
                   Lưu thay đổi biến thể & Ảnh
                 </button>

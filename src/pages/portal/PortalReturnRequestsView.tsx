@@ -467,7 +467,7 @@ export const PortalReturnRequestsView: React.FC = () => {
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
                                 target.onerror = null;
-                                target.src = '/favicon.svg';
+                                target.src = '/techora-symbol.png';
                               }}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
@@ -824,7 +824,7 @@ export const PortalReturnRequestsView: React.FC = () => {
                 onError={(e) => {
                   const target = e.currentTarget as HTMLImageElement;
                   target.onerror = null;
-                  target.src = '/favicon.svg';
+                  target.src = '/techora-symbol.png';
                 }}
                 className="max-h-[75vh] w-auto object-contain"
               />
