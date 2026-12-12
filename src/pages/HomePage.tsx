@@ -18,6 +18,11 @@ import {
 import { ProductCard } from '../components/product/ProductCard';
 import { FlashSaleCountdown } from '../components/common/FlashSaleCountdown';
 import { ProductCardSkeleton } from '../components/product/ProductCardSkeleton';
+import {
+  HomeCategorySection,
+  HomeCategorySectionData,
+  CategoryLayoutVariant,
+} from '../components/home/HomeCategorySection';
 import { useNoelStore } from '../stores/noelStore';
 import { NoelPineTreeSvg } from '../components/common/NoelOverlay';
 import { formatVND } from '../components/common/PriceDisplay';
@@ -252,13 +257,25 @@ export const HomePage: React.FC = () => {
   };
 
   const flashSaleProducts = useMemo(() => products.filter((p) => p.isFlashSale), [products]);
-  // Phân bổ sản phẩm theo toàn bộ danh mục gốc từ DB: Chọn lọc tối đa 4 sản phẩm NỔI BẬT & BÁN CHẠY NHẤT
-  const categorySections = useMemo(() => {
+  // Phân bổ sản phẩm theo toàn bộ danh mục gốc từ DB với bố cục đa dạng theo từng ngành hàng
+  const categorySections = useMemo<HomeCategorySectionData[]>(() => {
     const baseList = selectedBrand === 'all'
       ? products
       : products.filter(p => p.brandName.toLowerCase() === selectedBrand.toLowerCase());
 
     const bestSellerIds = new Set(bestSellers.map(b => b.productId));
+    const seenTitles = new Set<string>();
+
+    const resolveLayout = (cat: CategoryItem, legacyKey: ReturnType<typeof resolveLegacyCategoryKey>): CategoryLayoutVariant => {
+      if (legacyKey === 'phone' || legacyKey === 'laptop') return 'spotlight';
+      if (legacyKey === 'accessory') return 'accessory';
+      const slug = (cat.slug || '').toLowerCase();
+      const name = (cat.name || '').toLowerCase();
+      if (Number(cat.categoryId) === 15 || slug.includes('dong-ho') || name.includes('đồng hồ') || name.includes('watch')) {
+        return 'wearable';
+      }
+      return 'standard';
+    };
 
     return categoriesTree
       .filter(cat => cat.isVisible !== false)
@@ -270,19 +287,29 @@ export const HomePage: React.FC = () => {
         );
         const legacyKey = resolveLegacyCategoryKey(cat);
         const meta = legacyKey ? SECTION_META_BY_KEY[legacyKey] : undefined;
+        const title = meta?.title || cat.name;
 
         return {
           id: String(cat.categoryId),
-          title: meta?.title || `${cat.name} nổi bật & Bán chạy`,
+          categoryId: Number(cat.categoryId),
+          name: cat.name,
+          title,
           subtitle: meta?.subtitle || cat.description || `${cat.name} chính hãng • Bảo hành 12 tháng • Giá tốt mỗi ngày`,
           icon: getCategoryIcon(cat),
           targetUrl: getRootCategoryPath(cat),
           ctaText: meta?.ctaText || `Xem tất cả ${cat.name}`,
-          totalCount: ranked.length,
-          items: ranked.slice(0, 4),
+          layout: resolveLayout(cat, legacyKey),
+          subcategories: (cat.children || []).filter(c => c.isVisible !== false),
+          allItems: ranked,
         };
       })
-      .filter(sec => sec.items.length > 0);
+      .filter(sec => {
+        if (sec.allItems.length === 0) return false;
+        const normalizedTitle = sec.title.trim().toLowerCase();
+        if (seenTitles.has(normalizedTitle)) return false;
+        seenTitles.add(normalizedTitle);
+        return true;
+      });
   }, [products, selectedBrand, bestSellers, categoriesTree]);
 
   // Quan sát khi người dùng cuộn màn hình đến khu vực Flash Sale
@@ -557,36 +584,46 @@ export const HomePage: React.FC = () => {
       {/* 3. KHU VỰC GIỜ VÀNG FLASH SALE */}
       {flashSaleProducts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="border-2 rounded-xl sm:rounded-2xl p-4 sm:p-7 text-white relative overflow-hidden bg-[#171717] border-primary/45">
-            
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white flex-shrink-0">
-                  <Zap size={20} className="fill-white text-white" />
+          <div className="flash-sale-section rounded-2xl p-4 sm:p-6 lg:p-7 text-white relative overflow-hidden bg-gradient-to-br from-[#D71920] via-[#DC1F26] to-[#E3262E] border border-[#B9151B]/50 shadow-[0_12px_32px_-12px_rgba(215,25,32,0.45)]">
+            {/* Subtle geometric tech grid overlay */}
+            <div className="flash-sale-tech-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
+
+            {/* Header: Title, Subtitle, Countdown & View All */}
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/20">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0">
+                  <Zap size={22} className="fill-[#FFC928] text-[#FFC928]" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                      GIỜ VÀNG FLASH SALE
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase">
+                      FLASH SALE
                     </h2>
-                    <span className="text-[11px] bg-primary text-white font-bold px-2.5 py-0.5 rounded-md">
-                      Hôm nay
+                    <span className="text-[11px] bg-[#FFC928] text-[#171717] font-extrabold px-2.5 py-0.5 rounded-md tracking-tight whitespace-nowrap">
+                      Giờ vàng hôm nay
                     </span>
                   </div>
-                  <p className="text-xs text-white/75 mt-0.5">
+                  <p className="text-xs sm:text-[13px] text-white/90 mt-0.5">
                     Số lượng giới hạn, khóa giữ chỗ kho khả dụng 30 phút ngay khi đặt mua
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 self-start sm:self-auto">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start lg:self-auto">
                 <FlashSaleCountdown endAt={flashSaleEndAt} />
+                <Link
+                  to="/products?sale=true"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#D71920] border border-white/30 text-xs font-bold transition-colors whitespace-nowrap"
+                >
+                  <span>Xem tất cả</span>
+                  <ChevronRight size={14} />
+                </Link>
               </div>
             </div>
 
             {/* Flash Sale Horizontal Slider (1 Hàng ngang - Tự động lướt mỗi 3s) */}
             <div 
-              className="relative group/slider"
+              className="relative z-10 group/slider"
               onMouseEnter={() => setIsFlashSalePaused(true)}
               onMouseLeave={() => setIsFlashSalePaused(false)}
               onFocus={() => setIsFlashSaleFocused(true)}
@@ -596,12 +633,12 @@ export const HomePage: React.FC = () => {
                 }
               }}
             >
-              {/* Floating Left Arrow (button-icon-circular) */}
+              {/* Floating Left Arrow */}
               <button
                 type="button"
                 onClick={scrollPrev}
                 aria-label="Trượt sang trái"
-                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas text-ink hover:bg-surface-soft border border-hairline-soft shadow-xs flex items-center justify-center transition-all"
+                className="flash-sale-nav-btn absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors"
               >
                 <ChevronLeft size={18} />
               </button>
@@ -609,25 +646,25 @@ export const HomePage: React.FC = () => {
               {/* Running Cards Row Container */}
               <div
                 ref={flashSaleSliderRef}
-                className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity py-2 px-1"
+                className="flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity py-2 px-1"
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
               >
                 {flashSaleProducts.map((product) => (
                   <div
                     key={product.productId}
-                    className="w-[200px] sm:w-[210px] md:w-[220px] flex-shrink-0 snap-start flex flex-col h-auto self-stretch"
+                    className="w-[210px] sm:w-[224px] md:w-[236px] flex-shrink-0 snap-start flex flex-col h-auto self-stretch"
                   >
-                    <ProductCard product={product} compact={true} />
+                    <ProductCard product={product} compact={true} flashSaleTheme={true} />
                   </div>
                 ))}
               </div>
 
-              {/* Floating Right Arrow (button-icon-circular) */}
+              {/* Floating Right Arrow */}
               <button
                 type="button"
                 onClick={scrollNext}
                 aria-label="Trượt sang phải"
-                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas text-ink hover:bg-surface-soft border border-hairline-soft shadow-xs flex items-center justify-center transition-all"
+                className="flash-sale-nav-btn absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors"
               >
                 <ChevronRight size={18} />
               </button>
@@ -673,56 +710,9 @@ export const HomePage: React.FC = () => {
             </div>
           </section>
         ) : (
-          categorySections.map((sec) => {
-            const Icon = sec.icon;
-            return (
-              <section key={sec.id} className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* Block Header: Tiêu đề + Brand tags + Nút Xem tất cả */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 pb-4 border-b border-hairline-soft">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold uppercase text-ink-deep tracking-tight flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                        <Icon size={20} />
-                      </span>
-                      <span>{sec.title}</span>
-                    </h2>
-                    <p className="text-xs sm:text-sm text-steel mt-1">
-                      {sec.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Nút Xem tất cả */}
-                  <div className="flex items-center justify-end">
-                    <Link
-                      to={sec.targetUrl}
-                      className="text-xs sm:text-sm font-bold text-primary hover:text-primary-deep inline-flex items-center gap-1 group bg-primary/5 hover:bg-primary/10 px-3.5 py-1.5 rounded-full transition-all shrink-0"
-                    >
-                      <span>{sec.ctaText}</span>
-                      <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
-
-                {/* 4 Cards Grid (Chuẩn 4 cột Desktop - 2 cột Mobile) */}
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
-                  {sec.items.map((p) => (
-                    <ProductCard key={p.productId} product={p} />
-                  ))}
-                </div>
-
-                {/* Nút Xem tất cả cho Mobile nằm gọn ở đáy thẻ */}
-                <div className="mt-5 md:hidden text-center">
-                  <Link
-                    to={sec.targetUrl}
-                    className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl border border-hairline-soft bg-surface-soft/60 hover:bg-surface-soft text-ink font-bold text-xs transition-colors"
-                  >
-                    <span>Xem tất cả {sec.totalCount} {sec.title.toLowerCase()}</span>
-                    <ChevronRight size={14} />
-                  </Link>
-                </div>
-              </section>
-            );
-          })
+          categorySections.map((sec, idx) => (
+            <HomeCategorySection key={sec.id} section={sec} index={idx} />
+          ))
         )}
       </div>
 

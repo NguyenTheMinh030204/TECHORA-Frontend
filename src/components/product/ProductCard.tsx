@@ -1,20 +1,41 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../../types/product';
 import { PriceDisplay, formatVND } from '../common/PriceDisplay';
 import { RatingStars } from '../common/RatingStars';
-import { Heart, Gift, ShieldCheck, Zap } from 'lucide-react';
+import { Heart, Gift, ShieldCheck, Zap, Smartphone, Laptop, Tablet, Headphones, Watch, Package } from 'lucide-react';
 import { useWishlistStore } from '../../stores/wishlistStore';
 import { useToastStore } from '../../stores/toastStore';
 import { useNoelStore } from '../../stores/noelStore';
 import { NoelPineTreeSvg } from '../common/NoelOverlay';
 
+function resolveCategoryPlaceholder(categoryName?: string): { Icon: React.ElementType; label: string } {
+  const name = (categoryName || '').toLowerCase();
+  if (name.includes('điện thoại') || name.includes('phone') || name.includes('iphone') || name.includes('galaxy')) {
+    return { Icon: Smartphone, label: 'Điện thoại' };
+  }
+  if (name.includes('laptop') || name.includes('macbook') || name.includes('pc')) {
+    return { Icon: Laptop, label: 'Laptop' };
+  }
+  if (name.includes('máy tính bảng') || name.includes('tablet') || name.includes('ipad')) {
+    return { Icon: Tablet, label: 'Máy tính bảng' };
+  }
+  if (name.includes('đồng hồ') || name.includes('watch') || name.includes('garmin')) {
+    return { Icon: Watch, label: 'Đồng hồ thông minh' };
+  }
+  if (name.includes('phụ kiện') || name.includes('tai nghe') || name.includes('loa') || name.includes('sạc') || name.includes('cáp')) {
+    return { Icon: Headphones, label: 'Phụ kiện công nghệ' };
+  }
+  return { Icon: Package, label: categoryName?.trim() || 'Thiết bị công nghệ' };
+}
+
 interface ProductCardProps {
   product: Product;
   compact?: boolean;
+  flashSaleTheme?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, compact = false }) => {
+export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, compact = false, flashSaleTheme = false }) => {
   const defaultVariant = product.variants[0];
 
   const { minPrice, maxPrice, isMultiPrice, ramOptions, romOptions, displaySpec, chipSpec, secondaryImage } =
@@ -60,7 +81,22 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
 
   const salePrice = defaultVariant?.salePrice || minPrice || 0;
   const listPrice = defaultVariant?.listPrice || 0;
-  const primaryDisplayImage = product.thumbnail || defaultVariant?.imageUrl;
+  const effectiveSalePrice = isMultiPrice ? minPrice : salePrice;
+  const discountPercent =
+    listPrice > effectiveSalePrice && listPrice > 0
+      ? Math.round(((listPrice - effectiveSalePrice) / listPrice) * 100)
+      : 0;
+  const primaryDisplayImage = product.thumbnail || defaultVariant?.imageUrl || '';
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [primaryDisplayImage]);
+
+  const { Icon: PlaceholderIcon, label: placeholderLabel } = useMemo(
+    () => resolveCategoryPlaceholder(product.categoryName),
+    [product.categoryName]
+  );
 
   const isFavorited = useWishlistStore((s) => s.productIds.includes(product.productId));
   const toggleWishlist = useWishlistStore((s) => s.toggleWishlist);
@@ -91,10 +127,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
 
   return (
     <div
-      className={`group ng-card-lift bg-canvas text-ink border border-hairline-soft rounded-2xl flex flex-col justify-between relative h-full w-full shadow-xs hover:shadow-summary ${
-        isNoel ? 'hover:border-rose-500/45' : 'hover:border-primary/40'
-      } ${
-        compact ? 'p-2.5 sm:p-3' : 'p-3.5 sm:p-4'
+      className={`group ng-card-lift rounded-2xl flex flex-col justify-between relative h-full w-full transition-all duration-200 ${
+        flashSaleTheme
+          ? 'flash-sale-card bg-white text-[#171717] border border-[#F3C6C8] hover:border-[#FFC928] shadow-[0_2px_10px_rgba(110,12,17,0.14)] hover:shadow-[0_10px_22px_rgba(110,12,17,0.22)] p-3'
+          : `bg-canvas text-ink border border-hairline-soft shadow-xs hover:shadow-summary ${
+              isNoel ? 'hover:border-rose-500/45' : 'hover:border-primary/40'
+            } ${compact ? 'p-2.5 sm:p-3' : 'p-3.5 sm:p-4'}`
       } ${isInactive ? 'opacity-90' : ''}`}
     >
       {/* Top Badges & Favorite */}
@@ -108,17 +146,25 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             <>
               {product.isFlashSale && (
                 <span
-                  className={`ng-sheen-cta text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                    isNoel
-                      ? 'bg-rose-700 text-white border border-rose-800/30'
-                      : 'bg-amber-400 text-[#0b0f19]'
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                    flashSaleTheme
+                      ? 'bg-[#FFC928] text-[#171717]'
+                      : isNoel
+                      ? 'ng-sheen-cta bg-rose-700 text-white border border-rose-800/30'
+                      : 'ng-sheen-cta bg-amber-400 text-[#0b0f19]'
                   }`}
                 >
                   <Zap
                     size={10}
-                    className={isNoel ? 'fill-amber-300 text-amber-300' : 'fill-[#0b0f19] text-[#0b0f19]'}
+                    className={
+                      flashSaleTheme
+                        ? 'fill-[#171717] text-[#171717]'
+                        : isNoel
+                        ? 'fill-amber-300 text-amber-300'
+                        : 'fill-[#0b0f19] text-[#0b0f19]'
+                    }
                   />
-                  <span>Flash Sale</span>
+                  <span>{flashSaleTheme && discountPercent > 0 ? `-${discountPercent}%` : 'Flash Sale'}</span>
                 </span>
               )}
               {product.isInstallment0 && !compact && (
@@ -161,12 +207,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
       <Link
         to={`/product/${product.productId}`}
         viewTransition
-        className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl p-2 product-image-stage ${
-          isNoel
-            ? 'bg-surface-soft border border-hairline-soft dark:border-neutral-700/60'
-            : ''
-        } ${
-          compact ? 'my-0.5 h-28 sm:h-32' : 'my-1 h-36 sm:h-40'
+        className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl p-2 ${
+          flashSaleTheme
+            ? 'flash-sale-image-stage bg-[#FFF5F5] border border-[#F3C6C8]/60 my-1 h-32 sm:h-36'
+            : `product-image-stage ${
+                isNoel ? 'bg-surface-soft border border-hairline-soft dark:border-neutral-700/60' : ''
+              } ${compact ? 'my-1 h-32 sm:h-36' : 'my-1.5 h-40 sm:h-44'}`
         }`}
       >
         {isNoel && (
@@ -183,23 +229,26 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             />
           </>
         )}
-        <img
-          src={primaryDisplayImage || '/techora-symbol.png'}
-          alt={product.name}
-          width={160}
-          height={160}
-          loading="lazy"
-          decoding="async"
-          className={`relative z-[2] max-h-full max-w-full object-contain mix-blend-multiply transition-all duration-300 ${
-            secondaryImage ? 'group-hover:opacity-0 group-hover:scale-105' : 'group-hover:scale-105'
-          }`}
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.onerror = null;
-            target.src = '/techora-symbol.png';
-          }}
-        />
-        {secondaryImage && (
+        {!primaryDisplayImage || imgFailed ? (
+          <div className="relative z-[2] flex flex-col items-center justify-center gap-1.5 text-steel/70 select-none px-2 text-center">
+            <PlaceholderIcon size={compact ? 30 : 38} strokeWidth={1.5} className="text-steel/60" />
+            <span className="text-[10px] font-medium text-steel/75 line-clamp-1">{placeholderLabel}</span>
+          </div>
+        ) : (
+          <img
+            src={primaryDisplayImage}
+            alt={product.name}
+            width={180}
+            height={180}
+            loading="lazy"
+            decoding="async"
+            className={`relative z-[2] max-h-full max-w-full object-contain mix-blend-multiply transition-all duration-300 ${
+              secondaryImage ? 'group-hover:opacity-0 group-hover:scale-105' : 'group-hover:scale-105'
+            }`}
+            onError={() => setImgFailed(true)}
+          />
+        )}
+        {secondaryImage && !imgFailed && primaryDisplayImage && (
           <img
             src={secondaryImage}
             alt={`${product.name} góc nhìn khác`}
@@ -239,8 +288,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
           {/* Product Title */}
           <Link to={`/product/${product.productId}`} className="block">
             <h3
-              className={`font-bold text-ink-deep line-clamp-2 leading-snug hover:text-primary transition-colors ${
-                compact ? 'text-xs h-8' : 'text-xs sm:text-sm h-9'
+              className={`font-bold line-clamp-2 leading-snug transition-colors ${
+                flashSaleTheme
+                  ? 'text-[#171717] hover:text-[#D71920] text-xs sm:text-[13px] min-h-[2.25rem]'
+                  : `text-ink-deep hover:text-primary ${compact ? 'text-xs h-8' : 'text-xs sm:text-sm h-9'}`
               }`}
             >
               {product.name}
@@ -270,16 +321,46 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         {/* Pricing & Gift */}
         <div className={compact ? 'pt-0.5' : 'pt-1'}>
           <div className={`${compact ? 'min-h-[28px]' : 'min-h-[36px]'} flex flex-col justify-center`}>
-            {isMultiPrice ? (
+            {flashSaleTheme ? (
+              <div className="space-y-0.5">
+                <div className="flex items-baseline gap-1.5 flex-wrap">
+                  {isMultiPrice && <span className="text-[10px] font-semibold text-[#737373]">Từ</span>}
+                  <span className="text-sm sm:text-base font-extrabold text-[#D71920] tabular-nums">
+                    {formatVND(effectiveSalePrice)}
+                  </span>
+                </div>
+                {listPrice > effectiveSalePrice && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-[#737373] line-through tabular-nums">
+                      {formatVND(listPrice)}
+                    </span>
+                    {discountPercent > 0 && (
+                      <span className="text-[10px] font-bold text-[#D71920] bg-[#FFF5F5] border border-[#F3C6C8] px-1.5 py-0.2 rounded">
+                        Tiết kiệm {discountPercent}%
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : isMultiPrice ? (
               <div className="space-y-0.5">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
                   <span className="text-[10px] font-semibold text-steel">Từ</span>
-                  <span className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-bold text-ink-deep tabular-nums`}>
+                  <span
+                    className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-bold tabular-nums ${
+                      listPrice > minPrice ? 'text-primary' : 'text-ink-deep'
+                    }`}
+                  >
                     {formatVND(minPrice)}
                   </span>
                   {listPrice > minPrice && (
                     <span className="text-[11px] text-steel line-through tabular-nums">
                       {formatVND(listPrice)}
+                    </span>
+                  )}
+                  {discountPercent > 0 && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFC928] text-[#171717]">
+                      -{discountPercent}%
                     </span>
                   )}
                 </div>
@@ -289,6 +370,16 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
               <PriceDisplay salePrice={salePrice} listPrice={listPrice > salePrice ? listPrice : undefined} size="sm" />
             )}
           </div>
+
+          {flashSaleTheme && (
+            <Link
+              to={`/product/${product.productId}`}
+              viewTransition
+              className="mt-2.5 w-full inline-flex items-center justify-center py-2 px-3 rounded-lg bg-[#D71920] hover:bg-[#B9151B] active:bg-[#9E1117] text-white text-xs font-bold tracking-tight transition-colors"
+            >
+              Mua ngay
+            </Link>
+          )}
 
           {/* Gift promotion preview */}
           {!compact && (
