@@ -135,7 +135,6 @@ export const PortalAuditLogView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -153,7 +152,6 @@ export const PortalAuditLogView: React.FC = () => {
         </div>
       </div>
 
-      {/* Error Banner */}
       {loadError && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-wrap items-center justify-between gap-3">
           <span>{loadError}</span>
@@ -167,7 +165,6 @@ export const PortalAuditLogView: React.FC = () => {
         </div>
       )}
 
-      {/* Filter Toolbar */}
       <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
@@ -195,7 +192,6 @@ export const PortalAuditLogView: React.FC = () => {
         </div>
       </div>
 
-      {/* Bảng nhật ký hệ thống */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-600">
@@ -257,7 +253,6 @@ export const PortalAuditLogView: React.FC = () => {
           </table>
         </div>
 
-        {/* Phân trang nhật ký kiểm toán */}
         <PortalPagination
           currentPage={currentPage}
           totalItems={totalItems}

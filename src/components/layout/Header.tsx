@@ -42,7 +42,6 @@ export const Header: React.FC = () => {
     setShowSuggestions(false);
   }, [location.pathname, location.search, searchParams]);
 
-  // Đóng dropdown gợi ý khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
@@ -127,15 +126,13 @@ export const Header: React.FC = () => {
     <header className="bg-canvas border-b border-hairline-soft sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
         
-        {/* Biểu trưng thương hiệu */}
         <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 group">
           <BrandLogo />
         </Link>
 
-        {/* Mega Menu Danh mục sản phẩm (CellphoneS style) */}
         <CategoryMegaMenu />
 
-        {/* Search Bar - Modern Rounded Capsule kèm Dropdown Sản phẩm đề xuất */}
+        {/* Thanh tìm kiếm & dropdown gợi ý */}
         <form ref={searchContainerRef} onSubmit={handleSearch} className="flex-1 max-w-xl relative">
           <input
             type="text"
@@ -175,7 +172,6 @@ export const Header: React.FC = () => {
             <span className="hidden sm:inline">Tìm kiếm</span>
           </button>
 
-          {/* Dropdown Gợi ý sản phẩm ("Sản phẩm đề xuất") */}
           {showSuggestions && searchTerm.trim() && (
             <div className="absolute left-0 right-0 top-full mt-2 bg-canvas border border-hairline-soft rounded-2xl shadow-summary p-4 z-50 animate-in fade-in duration-150">
               <div className="flex items-center justify-between mb-3">
@@ -260,10 +256,8 @@ export const Header: React.FC = () => {
           )}
         </form>
 
-        {/* Action icons */}
         <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
           
-          {/* So sánh cấu hình (Hiển thị đầy đủ cả Mobile & Desktop) */}
           <Link
             to="/compare"
             className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas border border-hairline-soft text-ink flex items-center justify-center hover:bg-surface-soft active:bg-hairline-soft transition-colors relative flex-shrink-0"
@@ -278,7 +272,6 @@ export const Header: React.FC = () => {
             )}
           </Link>
 
-          {/* Danh sách yêu thích (Hiển thị đầy đủ cả Mobile & Desktop) */}
           <Link
             to="/wishlist"
             className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas border border-hairline-soft text-ink flex items-center justify-center hover:bg-surface-soft active:bg-hairline-soft transition-colors relative flex-shrink-0"
@@ -293,7 +286,6 @@ export const Header: React.FC = () => {
             )}
           </Link>
 
-          {/* Nút chuyển đổi Giao diện Giáng Sinh & Tối / Sáng */}
           <NoelToggle />
           <ThemeToggle />
 
@@ -302,7 +294,7 @@ export const Header: React.FC = () => {
             <NotificationBell />
           </div>
 
-          {/* User Account Popover (hiện trên màn hình tablet/desktop, mobile dùng thanh MobileBottomNav) */}
+          {/* Menu tài khoản (tablet/desktop; mobile dùng MobileBottomNav) */}
           <div
             ref={accountMenuRef}
             className="relative group hidden md:block"
@@ -337,7 +329,6 @@ export const Header: React.FC = () => {
               <ChevronDown size={12} className="text-steel hidden sm:block" />
             </Link>
 
-            {/* Account Quick Popover Menu */}
             <div
               role="menu"
               aria-label="Menu tài khoản"
@@ -422,7 +413,7 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          {/* Cart Pill Button (Hiện trên tablet/desktop, mobile dùng thanh MobileBottomNav) */}
+          {/* Nút giỏ hàng (tablet/desktop; mobile dùng MobileBottomNav) */}
           <Link
             to="/cart"
             data-cart-target="true"

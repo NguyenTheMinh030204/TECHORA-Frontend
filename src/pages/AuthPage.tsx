@@ -60,15 +60,12 @@ export const AuthPage: React.FC = () => {
   } = useAuthStore();
   const { showToast } = useToastStore();
 
-  // Mode: 'login' | 'register' | 'forgot'
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'forgot'>(urlMode);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [lockReason, setLockReason] = useState<string | null>(null);
 
-  // -------------------------------------------------------------
-  // API 1, 2, 3: Login State
-  // -------------------------------------------------------------
+  // State đăng nhập
   const [loginIdentity, setLoginIdentity] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginOtp, setLoginOtp] = useState('');
@@ -104,9 +101,7 @@ export const AuthPage: React.FC = () => {
     };
   }, []);
 
-  // -------------------------------------------------------------
-  // API 4, 5, 6: Register State
-  // -------------------------------------------------------------
+  // State đăng ký
   const [regFullName, setRegFullName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -131,9 +126,7 @@ export const AuthPage: React.FC = () => {
   const regBoxRefs = useRef<Partial<Record<RegFieldKey, HTMLDivElement | null>>>({});
   const regInputRefs = useRef<Partial<Record<RegFieldKey, HTMLElement | null>>>({});
 
-  // -------------------------------------------------------------
-  // API 7, 8, 9: Forgot & Reset Password State
-  // -------------------------------------------------------------
+  // State quên mật khẩu
   const [forgotStep, setForgotStep] = useState<'REQUEST' | 'OTP_PASSWORD' | 'SUCCESS'>('REQUEST');
   const [forgotIdentity, setForgotIdentity] = useState('');
   const [forgotResetToken, setForgotResetToken] = useState('');
@@ -176,7 +169,7 @@ export const AuthPage: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [forgotStep]);
 
-  // Đồng bộ searchParams URL mode
+  // Đồng bộ tab theo tham số mode trên URL
   useEffect(() => {
     const mode = searchParams.get('mode');
     if (mode === 'register') {
@@ -225,7 +218,7 @@ export const AuthPage: React.FC = () => {
     setSearchParams(params);
   };
 
-  // Nếu người dùng đã đăng nhập (chờ nhịp tick xanh #403 / merge #406 hoàn tất trước khi chuyển trang)
+  // Đã đăng nhập thì chờ hiệu ứng hoàn tất rồi mới chuyển trang
   if (isAuthenticated && user && loginPhase !== 'ok' && loginOtpStatus !== 'success' && regOtpStatus !== 'success') {
     return (
       <AuthSplitLayout
@@ -266,9 +259,6 @@ export const AuthPage: React.FC = () => {
     window.requestAnimationFrame(() => target?.focus({ preventScroll: true }));
   };
 
-  // --------------------------------------------------------------------------
-  // API 1: POST /api/v1/auth/login-initiate
-  // --------------------------------------------------------------------------
   const handleInitiateLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || loginPhase !== 'idle') return;
@@ -338,9 +328,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 2: POST /api/v1/auth/login-verify-otp
-  // --------------------------------------------------------------------------
   const handleVerifyLoginOtp = async (e?: React.FormEvent, directOtp?: string) => {
     if (e) e.preventDefault();
     if (loading || loginOtpStatus === 'busy' || loginOtpStatus === 'success') return;
@@ -379,9 +366,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 3: POST /api/v1/auth/login-resend-otp
-  // --------------------------------------------------------------------------
   const handleResendLoginOtp = async () => {
     if (loginCountdown > 0 || loginOtpStatus === 'success') return;
     setErrorMsg('');
@@ -440,9 +424,6 @@ export const AuthPage: React.FC = () => {
     );
   };
 
-  // --------------------------------------------------------------------------
-  // API 4: POST /api/v1/auth/register-initiate
-  // --------------------------------------------------------------------------
   const handleInitiateRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || regSubmitDone) return;
@@ -499,9 +480,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 5: POST /api/v1/auth/register-verify-otp
-  // --------------------------------------------------------------------------
   const handleConfirmRegister = async (e?: React.FormEvent, directOtp?: string) => {
     if (e) e.preventDefault();
     if (loading || regOtpStatus === 'busy' || regOtpStatus === 'success') return;
@@ -535,9 +513,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 6: POST /api/v1/auth/register-resend-otp
-  // --------------------------------------------------------------------------
   const handleResendRegOtp = async () => {
     if (regCountdown > 0 || regOtpStatus === 'success') return;
     setErrorMsg('');
@@ -556,9 +531,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 7: POST /api/v1/auth/forgot-password
-  // --------------------------------------------------------------------------
   const handleRequestForgotOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -593,9 +565,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 8: POST /api/v1/auth/reset-password
-  // --------------------------------------------------------------------------
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || forgotOtpStatus === 'busy' || forgotOtpStatus === 'success') return;
@@ -650,9 +619,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // API 9: POST /api/v1/auth/forgot-resend-otp
-  // --------------------------------------------------------------------------
   const handleResendForgotOtp = async () => {
     if (forgotCountdown > 0 || forgotOtpStatus === 'success') return;
     setErrorMsg('');
@@ -698,7 +664,6 @@ export const AuthPage: React.FC = () => {
           </div>
         )}
 
-        {/* Primary Switcher: Đăng nhập vs Đăng ký vs Quên mật khẩu */}
         {activeTab !== 'forgot' ? (
           <div
             role="tablist"
@@ -749,7 +714,6 @@ export const AuthPage: React.FC = () => {
           </div>
         )}
 
-        {/* Cảnh báo lỗi */}
         {errorMsg && (
           <div
             role="alert"
@@ -768,13 +732,11 @@ export const AuthPage: React.FC = () => {
           </div>
         )}
 
-        {/* ========================================================= */}
-        {/* TAB 1: ĐĂNG NHẬP (API 1, 2, 3)                             */}
-        {/* ========================================================= */}
+        {/* Tab đăng nhập */}
         {activeTab === 'login' && (
           <div className="space-y-5">
             {!isOtpSent ? (
-              /* Bước 1: API 1 - login-initiate (Lucian UX/UI #403 floating-field & morph button) */
+              /* Bước 1: Nhập thông tin đăng nhập */
               <div className="u403">
                 <form onSubmit={handleInitiateLogin} className="u403-form" noValidate>
                   <div
@@ -903,7 +865,7 @@ export const AuthPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              /* Bước 2: API 2 & 3 - login-verify-otp & login-resend-otp */
+              /* Bước 2: Xác thực OTP đăng nhập */
               <form onSubmit={handleVerifyLoginOtp} className="space-y-5 text-xs text-center">
                 <div className="space-y-2 pt-1">
                   <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20 shadow-xs">
@@ -923,7 +885,6 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 6 Ô nhập OTP rời rạc */}
                 <OtpInput
                   value={loginOtp}
                   onChange={(val) => {
@@ -937,7 +898,6 @@ export const AuthPage: React.FC = () => {
                   onComplete={(val) => handleVerifyLoginOtp(undefined, val)}
                 />
 
-                {/* Thời hạn hiệu lực và cooldown */}
                 <div className="space-y-1 text-xs">
                   {loginExpiresIn > 0 && (
                     <div className="text-[11px] text-steel">
@@ -1006,9 +966,7 @@ export const AuthPage: React.FC = () => {
           </div>
         )}
 
-        {/* ========================================================= */}
-        {/* TAB 2: ĐĂNG KÝ TÀI KHOẢN (API 4, 5, 6)                     */}
-        {/* ========================================================= */}
+        {/* Tab đăng ký */}
         {activeTab === 'register' && (
           <div className="space-y-5">
             {!isRegOtpStep ? (() => {
@@ -1018,7 +976,7 @@ export const AuthPage: React.FC = () => {
               const shakeClass = regShakeCount > 0 ? (regShakeCount % 2 === 1 ? ' is-shake-a' : ' is-shake-b') : '';
 
               return (
-                /* Bước 1: API 4 - register-initiate (Lucian UX/UI #244 smart validation & summary card) */
+                /* Bước 1: Nhập thông tin đăng ký */
                 <div className={`u244${hasActiveSummary ? ' is-err' : ''}`}>
                   <form onSubmit={handleInitiateRegister} noValidate aria-label="Biểu mẫu đăng ký tài khoản">
                     <div className="u244-sm" role="alert" aria-live="polite">
@@ -1305,7 +1263,7 @@ export const AuthPage: React.FC = () => {
                 </div>
               );
             })() : (
-              /* Bước 2: API 5 & 6 - register-verify-otp & register-resend-otp */
+              /* Bước 2: Xác thực OTP kích hoạt tài khoản */
               <form onSubmit={handleConfirmRegister} className="space-y-5 text-xs text-center">
                 <div className="space-y-2 pt-1">
                   <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20 shadow-xs">
@@ -1325,7 +1283,6 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 6 Ô nhập OTP rời rạc */}
                 <OtpInput
                   value={regOtpCode}
                   onChange={(val) => {
@@ -1407,13 +1364,11 @@ export const AuthPage: React.FC = () => {
           </div>
         )}
 
-        {/* ========================================================= */}
-        {/* TAB 3: QUÊN MẬT KHẨU (API 7, 8, 9)                         */}
-        {/* ========================================================= */}
+        {/* Tab quên mật khẩu */}
         {activeTab === 'forgot' && (
           <div className="space-y-5">
             {forgotStep === 'REQUEST' && (
-              /* Bước 1: API 7 - forgot-password */
+              /* Bước 1: Nhập SĐT/Email nhận OTP */
               <form onSubmit={handleRequestForgotOtp} className="space-y-4 text-xs">
                 <div className="p-3.5 bg-surface-soft border border-hairline-soft rounded-xl text-charcoal text-xs space-y-1">
                   <div className="flex items-center gap-1.5 font-bold text-ink-deep">
@@ -1464,7 +1419,7 @@ export const AuthPage: React.FC = () => {
             )}
 
             {forgotStep === 'OTP_PASSWORD' && (
-              /* Bước 2: API 8 & 9 - reset-password & forgot-resend-otp */
+              /* Bước 2: Nhập OTP và mật khẩu mới */
               <form onSubmit={handleResetPasswordSubmit} className="space-y-4 text-xs">
                 <div className="space-y-2 text-center pb-1">
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20 shadow-xs">
@@ -1484,7 +1439,6 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 6 Ô nhập OTP rời rạc */}
                 <OtpInput
                   value={forgotOtp}
                   onChange={(val) => {

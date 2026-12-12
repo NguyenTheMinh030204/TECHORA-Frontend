@@ -43,7 +43,7 @@ export function useStorefrontRevalidate({
     try {
       await onRevalidateRef.current();
     } catch {
-      // ignore transient background refresh errors
+      // Bỏ qua lỗi tạm thời khi đồng bộ ngầm
     } finally {
       inFlightRef.current = false;
     }

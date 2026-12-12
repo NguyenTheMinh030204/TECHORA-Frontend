@@ -114,7 +114,6 @@ export const ProductImagesManager: React.FC<ProductImagesManagerProps> = ({
         <span className="text-[11px] text-steel">Tổng: {gallery.length} ảnh</span>
       </div>
 
-      {/* Tải ảnh từ thiết bị */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-steel">
           Chọn tệp hình ảnh từ máy tính để tải lên máy chủ lưu trữ (PNG, JPG, WEBP, GIF, SVG - tối đa 10MB).
@@ -170,7 +169,6 @@ export const ProductImagesManager: React.FC<ProductImagesManagerProps> = ({
                 />
               </div>
 
-              {/* Badges & Actions */}
               <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"

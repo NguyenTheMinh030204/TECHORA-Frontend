@@ -16,7 +16,7 @@ const MINIO_BRAND_LOGOS: Record<string, string> = {
 };
 
 /**
- * Resolve MinIO logo URL from DB or fallback mapping
+ * Chuẩn hóa URL logo hãng từ MinIO/DB hoặc dùng map dự phòng theo tên hãng.
  */
 export const resolveBrandLogo = (logoUrl?: string, brandName?: string): string | undefined => {
   if (logoUrl && logoUrl.trim() !== '') {

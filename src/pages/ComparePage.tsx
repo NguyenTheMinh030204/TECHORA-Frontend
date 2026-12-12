@@ -53,7 +53,6 @@ export const ComparePage: React.FC = () => {
   const [compareError, setCompareError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Modal thêm sản phẩm cùng danh mục
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showStickyCompare, setShowStickyCompare] = useState(false);
@@ -295,7 +294,6 @@ export const ComparePage: React.FC = () => {
         return false;
       }
 
-      // Kiểm tra cùng rootCategoryId
       if (currentRootId !== null && p.rootCategoryId !== undefined && p.rootCategoryId !== null) {
         if (Number(p.rootCategoryId) !== Number(currentRootId)) return false;
       } else if (currentRootName) {
@@ -392,7 +390,6 @@ export const ComparePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <div className="flex items-center gap-2">
@@ -432,7 +429,7 @@ export const ComparePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Sticky Compare Header Bar */}
+      {/* Thanh so sánh ghim phía trên khi cuộn */}
       <div
         className={`fixed top-16 inset-x-0 z-30 bg-canvas/90 backdrop-blur-lg border-b border-hairline-soft shadow-summary transition-all duration-200 ${
           showStickyCompare
@@ -474,11 +471,10 @@ export const ComparePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Compare Matrix */}
+      {/* Bảng so sánh chi tiết */}
       <div className="bg-canvas border border-hairline-soft rounded-xxl shadow-sticky overflow-hidden overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse min-w-[720px]">
           <tbody>
-            {/* Row 1: Header / Product Cards & Variant Selector */}
             <tr ref={compareHeaderRowRef} className="border-b border-hairline-soft bg-surface-soft/40">
               <td className="p-5 w-56 font-bold text-steel uppercase tracking-wider text-[11px] align-top">
                 Sản phẩm so sánh
@@ -502,7 +498,6 @@ export const ComparePage: React.FC = () => {
                       <X size={16} />
                     </button>
 
-                    {/* Thumbnail */}
                     <div className="w-32 h-32 mx-auto mb-3 bg-surface-soft rounded-xl p-2 border border-hairline-soft flex items-center justify-center">
                       <img
                         src={displayImg}
@@ -515,7 +510,6 @@ export const ComparePage: React.FC = () => {
                       />
                     </div>
 
-                    {/* Product Name */}
                     <Link
                       to={`/product/${p.productId}`}
                       className="font-bold text-ink-deep hover:text-primary block leading-snug text-sm min-h-[38px]"
@@ -523,12 +517,10 @@ export const ComparePage: React.FC = () => {
                       {p.name}
                     </Link>
 
-                    {/* Star Rating */}
                     <div className="mt-1 mb-2">
                       <RatingStars rating={p.rating} reviewCount={p.reviewCount} size={11} />
                     </div>
 
-                    {/* Variant Selector Dropdown */}
                     {p.variants && p.variants.length > 0 && (
                       <div className="mt-2 mb-3 bg-surface-soft/60 rounded-xl p-2 border border-hairline-soft/80">
                         <label className="text-[10px] font-bold text-steel uppercase tracking-wider block mb-1">
@@ -556,7 +548,6 @@ export const ComparePage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Price */}
                     <div className="flex items-baseline gap-2 mb-3">
                       <span className="text-base font-bold text-ink-deep">
                         {formatVND(effectiveSale)}
@@ -568,7 +559,6 @@ export const ComparePage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Action Button */}
                     <Link
                       to={`/product/${p.productId}`}
                       className="btn-marketing block w-full py-2 text-center text-xs font-bold rounded-full shadow-xs"
@@ -602,9 +592,7 @@ export const ComparePage: React.FC = () => {
               )}
             </tr>
 
-            {/* ========================================================================= */}
-            {/* SECTION 1: THÔNG SỐ RIÊNG CỦA BIẾN THỂ ĐƯỢC CHỌN */}
-            {/* ========================================================================= */}
+            {/* Thông số riêng của biến thể đang chọn */}
             <tr className="bg-primary/5 text-primary font-bold uppercase tracking-wider text-[11px] border-y border-primary/20">
               <td colSpan={products.length + (products.length < 3 ? 2 : 1)} className="py-3 px-5 flex items-center gap-2">
                 <Layers size={14} className="text-primary" />
@@ -612,7 +600,6 @@ export const ComparePage: React.FC = () => {
               </td>
             </tr>
 
-            {/* Tên / Phiên bản biến thể */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-bold text-steel bg-surface-soft/20">
                 Tên biến thể / SKU
@@ -629,7 +616,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Giá bán hiện hành */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-bold text-steel bg-surface-soft/20">
                 Giá bán hiện hành
@@ -654,7 +640,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Giá gốc niêm yết */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-bold text-steel bg-surface-soft/20">
                 Giá niêm yết gốc
@@ -671,7 +656,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Tình trạng tồn kho */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-bold text-steel bg-surface-soft/20">
                 Tình trạng hàng
@@ -703,7 +687,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Màu sắc */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-bold text-steel bg-surface-soft/20">
                 Màu sắc biến thể
@@ -719,7 +702,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* RAM (nếu danh mục có thông số RAM) */}
             {hasRam && (
               <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
                 <td className="p-4 font-bold text-steel bg-surface-soft/20">
@@ -737,7 +719,6 @@ export const ComparePage: React.FC = () => {
               </tr>
             )}
 
-            {/* ROM / Dung lượng lưu trữ */}
             {hasRom && (
               <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
                 <td className="p-4 font-bold text-steel bg-surface-soft/20">
@@ -756,7 +737,6 @@ export const ComparePage: React.FC = () => {
               </tr>
             )}
 
-            {/* Chuẩn kết nối */}
             {hasConnectionType && (
               <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
                 <td className="p-4 font-bold text-steel bg-surface-soft/20">
@@ -774,7 +754,6 @@ export const ComparePage: React.FC = () => {
               </tr>
             )}
 
-            {/* Thuộc tính riêng mở rộng từ attributes JSON */}
             {variantAttributeKeys.map((attrKey) => {
               const schemaField = schemaFieldMap.get(attrKey);
               const label = schemaField?.label || ATTRIBUTE_LABELS[attrKey] || attrKey;
@@ -804,9 +783,7 @@ export const ComparePage: React.FC = () => {
               );
             })}
 
-            {/* ========================================================================= */}
-            {/* SECTION 2: THÔNG SỐ CHUNG CỦA CẤP CHA / SẢN PHẨM */}
-            {/* ========================================================================= */}
+            {/* Thông số chung của sản phẩm */}
             <tr className="bg-surface-soft text-ink-deep font-bold uppercase tracking-wider text-[11px] border-y border-hairline-soft">
               <td colSpan={products.length + (products.length < 3 ? 2 : 1)} className="py-3 px-5 flex items-center gap-2">
                 <Cpu size={14} className="text-steel" />
@@ -814,7 +791,6 @@ export const ComparePage: React.FC = () => {
               </td>
             </tr>
 
-            {/* Thông số kỹ thuật động theo nhóm specGroups */}
             {dynamicSpecGroups.length > 0 ? (
               dynamicSpecGroups.map((group, gIdx) => (
                 <React.Fragment key={gIdx}>
@@ -849,9 +825,7 @@ export const ComparePage: React.FC = () => {
               </tr>
             )}
 
-            {/* ========================================================================= */}
-            {/* SECTION 3: THÔNG TIN HẬU MÃI & THƯƠNG HIỆU */}
-            {/* ========================================================================= */}
+            {/* Thông tin hãng & bảo hành */}
             <tr className="bg-surface-soft text-ink-deep font-bold uppercase tracking-wider text-[11px] border-y border-hairline-soft">
               <td colSpan={products.length + (products.length < 3 ? 2 : 1)} className="py-3 px-5 flex items-center gap-2">
                 <Info size={14} className="text-steel" />
@@ -859,7 +833,6 @@ export const ComparePage: React.FC = () => {
               </td>
             </tr>
 
-            {/* Thương hiệu */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-medium text-steel bg-surface-soft/20">
                 Thương hiệu (Hãng SX)
@@ -872,7 +845,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Danh mục chi tiết */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-medium text-steel bg-surface-soft/20">
                 Danh mục phân loại
@@ -885,7 +857,6 @@ export const ComparePage: React.FC = () => {
               {products.length < 3 && <td className="p-4 border-l border-hairline-soft bg-surface-soft/10" />}
             </tr>
 
-            {/* Chính sách bảo hành */}
             <tr className="border-b border-hairline-soft hover:bg-surface-soft/30 transition-colors">
               <td className="p-4 font-medium text-steel bg-surface-soft/20">
                 Chính sách bảo hành
@@ -902,9 +873,7 @@ export const ComparePage: React.FC = () => {
         </table>
       </div>
 
-      {/* ========================================================================= */}
-      {/* MODAL THÊM SẢN PHẨM CÙNG DANH MỤC CHA */}
-      {/* ========================================================================= */}
+      {/* Modal thêm sản phẩm cùng danh mục */}
       <AccessibleModal
         isOpen={showAddModal}
         onClose={() => {
@@ -914,7 +883,6 @@ export const ComparePage: React.FC = () => {
         labelledBy="compare-add-modal-title"
         className="bg-canvas border border-hairline-soft rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
       >
-            {/* Modal Header */}
             <div className="p-5 border-b border-hairline-soft flex items-center justify-between">
               <div>
                 <h3 id="compare-add-modal-title" className="text-base font-bold text-ink-deep flex items-center gap-2">
@@ -939,7 +907,6 @@ export const ComparePage: React.FC = () => {
               </button>
             </div>
 
-            {/* Modal Search */}
             <div className="p-4 border-b border-hairline-soft bg-surface-soft/30">
               <div className="relative">
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
@@ -954,7 +921,6 @@ export const ComparePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Modal List */}
             <div className="flex-1 overflow-y-auto p-4 divide-y divide-hairline-soft/60">
               {candidateProducts.length === 0 ? (
                 <div className="py-12 text-center space-y-2">
@@ -1003,7 +969,6 @@ export const ComparePage: React.FC = () => {
               )}
             </div>
 
-            {/* Modal Footer */}
             <div className="p-3 bg-surface-soft/50 border-t border-hairline-soft text-right">
               <button
                 type="button"

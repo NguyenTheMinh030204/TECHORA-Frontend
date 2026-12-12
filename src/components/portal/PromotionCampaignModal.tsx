@@ -43,7 +43,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
   const [brandFilter, setBrandFilter] = useState('ALL');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Danh sách sản phẩm thực tế từ Database
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [existingPromotions, setExistingPromotions] = useState<AdminPromotionItem[]>([]);
 
@@ -95,7 +94,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
     return map;
   }, [existingPromotions, startAt, endAt]);
 
-  // Lấy danh sách toàn bộ biến thể SKU thực tế với ID và giá niêm yết chuẩn
   const allVariants = useMemo(() => {
     return productsList.flatMap(p => 
       (p.variants || []).map(v => {
@@ -122,7 +120,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Lọc biến thể theo danh mục, thương hiệu và từ khóa
   const filteredVariants = allVariants.filter(v => {
     if (categoryFilter !== 'ALL' && v.categoryName !== categoryFilter) return false;
     if (brandFilter !== 'ALL' && v.brandName !== brandFilter) return false;
@@ -172,8 +169,7 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
   };
 
   const setDiscountPercent = (variantId: number, basePrice: number, percent: number) => {
-    // Giá sau khi giảm: basePrice * (1 - percent / 100)
-    // Làm tròn đến 10.000đ gần nhất (chuẩn tiền tệ VNĐ)
+    // Làm tròn giá sau giảm đến 10.000đ gần nhất
     const rawDiscount = (basePrice * percent) / 100;
     let promoPrice = Math.round((basePrice - rawDiscount) / 10000) * 10000;
     // Ràng buộc nghiệp vụ bắt buộc: promoPrice luôn phải nhỏ hơn listPrice ít nhất 10.000đ
@@ -217,7 +213,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
       return;
     }
 
-    // Kiểm tra tính hợp lệ của từng mức giá promo
     for (const vId of selectedIds) {
       const variantInfo = allVariants.find(v => v.variantId === vId);
       if (!variantInfo) continue;
@@ -233,7 +228,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
       }
     }
 
-    // Gọi API 6.3: POST /api/v1/admin/promotions
     const apiVariants = selectedIds.map(vId => ({
       variantId: Number(vId),
       promoPrice: Number(selectedVariantsMap[vId])
@@ -269,7 +263,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
       backdropClassName="bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
       className="bg-canvas border border-hairline-soft rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-5 text-xs my-8 animate-in fade-in duration-150"
     >
-        {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-hairline-soft">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-primary/10 text-primary">
@@ -361,7 +354,7 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
             </div>
           </div>
 
-          {/* Chọn danh sách SKU biến thể (Bảng 12: Promotion_Variants) */}
+          {/* Chọn danh sách SKU biến thể áp dụng */}
           <div className="space-y-2 pt-2 border-t border-hairline-soft">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -374,7 +367,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
                 </p>
               </div>
 
-              {/* Tìm kiếm nhanh */}
               <div className="relative w-full sm:w-60">
                 <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel" />
                 <input
@@ -435,7 +427,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
               </div>
             </div>
 
-            {/* Danh sách cuộn các biến thể */}
             <div className="max-h-60 overflow-y-auto border border-hairline-soft rounded-xl divide-y divide-hairline-soft bg-canvas">
               {filteredVariants.map(v => {
                 const conflict = conflictByProductId[v.productId];
@@ -452,7 +443,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       
-                      {/* Checkbox & Thông tin SKU */}
                       <label className={`flex items-center gap-3 flex-1 ${conflict ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
                         <input
                           type="checkbox"
@@ -484,10 +474,8 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
                         </div>
                       </label>
 
-                      {/* Giá khuyến mãi & Quick actions */}
                       {isSelected && (
                         <div className="flex items-center gap-2 pl-7 sm:pl-0">
-                          {/* Quick % buttons */}
                           <div className="flex gap-1 text-[10px] font-bold">
                             {[5, 10, 15, 20].map(pct => (
                               <button
@@ -505,7 +493,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
                             ))}
                           </div>
 
-                          {/* Ô nhập giá khuyến mãi */}
                           <div className="relative w-36">
                             <input
                               type="number"
@@ -530,7 +517,6 @@ export const PromotionCampaignModal: React.FC<PromotionCampaignModalProps> = ({
             </div>
           </div>
 
-          {/* Footer actions */}
           <div className="flex items-center justify-between pt-3 border-t border-hairline-soft">
             <span className="text-[11px] text-steel">
               Đã chọn <strong>{Object.keys(selectedVariantsMap).length}</strong> biến thể tham gia Flash Sale

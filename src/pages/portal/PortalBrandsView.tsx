@@ -22,7 +22,6 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-// Chuyển đổi tên sang slug
 function generateSlug(str: string): string {
   return str
     .toLowerCase()
@@ -70,7 +69,6 @@ export const PortalBrandsView: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingBrand, setEditingBrand] = useState<BrandItem | null>(null);
   const [name, setName] = useState('');
@@ -102,7 +100,6 @@ export const PortalBrandsView: React.FC = () => {
     }
   }, []);
 
-  // Tải danh sách thương hiệu (API 3.6: GET /api/v1/brands?includeHidden=true)
   const loadBrands = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
@@ -272,7 +269,6 @@ export const PortalBrandsView: React.FC = () => {
     }
   };
 
-  // Lưu thương hiệu (API 3.8 POST /admin/brands hoặc API 3.9 PUT /admin/brands/{id})
   const handleSaveBrand = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -305,12 +301,10 @@ export const PortalBrandsView: React.FC = () => {
 
     try {
       if (editingBrand) {
-        // API 3.9: PUT /api/v1/admin/brands/{id}
         const res = await brandService.updateBrand(editingBrand.brandId, payload);
         const isWarning = editingBrand.isVisible && !isVisible && (editingBrand.totalProducts || 0) > 0;
         showToast(res.message || `Cập nhật thương hiệu "${name}" thành công!`, isWarning ? 'warning' : 'success');
       } else {
-        // API 3.8: POST /api/v1/admin/brands
         const res = await brandService.createBrand(payload);
         showToast(res.message || `Thêm mới thương hiệu "${name}" thành công!`, 'success');
       }
@@ -360,7 +354,6 @@ export const PortalBrandsView: React.FC = () => {
     }
   };
 
-  // Xóa riêng logo thương hiệu (API DELETE /api/v1/admin/brands/{id}/logo)
   const handleQuickDeleteLogo = async (b: BrandItem) => {
     if (!isAdmin) {
       showToast('Chỉ tài khoản Quản trị viên (ADMIN) mới có quyền xóa logo thương hiệu!', 'error');
@@ -385,7 +378,7 @@ export const PortalBrandsView: React.FC = () => {
     }
   };
 
-  // Xóa thương hiệu (API 3.10: DELETE /api/v1/admin/brands/{id} - Kiểm tra ràng buộc và cảnh báo khi có sản phẩm)
+  // Xóa thương hiệu (kiểm tra ràng buộc và cảnh báo khi đang có sản phẩm)
   const handleDeleteBrand = async (b: BrandItem) => {
     if (!isAdmin) {
       showToast('Chỉ tài khoản Quản trị viên (ADMIN) mới có quyền xóa thương hiệu đối tác!', 'error');
@@ -421,14 +414,12 @@ export const PortalBrandsView: React.FC = () => {
     }
   };
 
-  // Lọc thương hiệu theo từ khóa
   const filtered = brands.filter(b => 
     b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (b.slug && b.slug.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (b.description && b.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  // Thống kê nhanh
   const totalActive = brands.filter(b => b.isVisible).length;
   const totalHidden = brands.filter(b => !b.isVisible).length;
   const totalProducts = brands.reduce((acc, cur) => acc + (cur.totalProducts || 0), 0);
@@ -436,7 +427,6 @@ export const PortalBrandsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       
-      {/* Header & Metric Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -474,7 +464,6 @@ export const PortalBrandsView: React.FC = () => {
         </div>
       )}
 
-      {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Tổng thương hiệu</div>
@@ -501,7 +490,6 @@ export const PortalBrandsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Toolbar Search */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
           <div className="relative w-full md:w-96">
@@ -521,7 +509,6 @@ export const PortalBrandsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Brands Table */}
       <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -554,7 +541,6 @@ export const PortalBrandsView: React.FC = () => {
               ) : (
                 filtered.map((b) => (
                   <tr key={b.brandId} className="hover:bg-slate-50/70 transition-colors">
-                    {/* Logo & Tên */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs brand-logo-plate">
@@ -592,17 +578,14 @@ export const PortalBrandsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Slug */}
                     <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-500">
                       /{b.slug || generateSlug(b.name)}
                     </td>
 
-                    {/* Mô tả */}
                     <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate" title={b.description}>
                       {b.description || '—'}
                     </td>
 
-                    {/* Số sản phẩm */}
                     <td className="py-3.5 px-4 text-center whitespace-nowrap font-mono font-bold text-slate-800">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs">
                         <Package size={12} className="text-slate-400" />
@@ -610,7 +593,6 @@ export const PortalBrandsView: React.FC = () => {
                       </span>
                     </td>
 
-                    {/* Trạng thái */}
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <button
                         onClick={() => handleToggleVisibility(b)}
@@ -626,7 +608,6 @@ export const PortalBrandsView: React.FC = () => {
                       </button>
                     </td>
 
-                    {/* Thao tác */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         {isAdmin && b.logoUrl && (
@@ -672,7 +653,7 @@ export const PortalBrandsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal Add / Edit Brand */}
+      {/* Modal thêm / sửa thương hiệu */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form 
@@ -739,7 +720,6 @@ export const PortalBrandsView: React.FC = () => {
                   <span className="text-[10px] text-slate-400 font-normal">PNG, JPG, WEBP, SVG (tối đa 10MB)</span>
                 </label>
 
-                {/* Khung tải file */}
                 <div className="mt-1 border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl p-4 transition-colors bg-slate-50/50">
                   <div className="flex flex-col items-center justify-center text-center">
                     {isUploadingLogo ? (
@@ -773,7 +753,6 @@ export const PortalBrandsView: React.FC = () => {
                   </p>
                 )}
 
-                {/* Xem trước Logo & Tùy chọn Xóa */}
                 {logoUrl && (
                   <div className="mt-3 p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between shadow-xs">
                     <div className="flex items-center gap-3 overflow-hidden">

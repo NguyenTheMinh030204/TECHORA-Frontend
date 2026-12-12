@@ -113,7 +113,6 @@ export const AccountPage: React.FC = () => {
     setSearchParams({ tab });
   };
 
-  // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -121,14 +120,12 @@ export const AccountPage: React.FC = () => {
   const [isSubmittingPassword, setIsSubmittingPassword] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  // Edit profile state
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [profileSaved, setProfileSaved] = useState(false);
   const [profileError, setProfileError] = useState('');
 
-  // Profile OTP Verification Modal state
   const [showProfileOtpModal, setShowProfileOtpModal] = useState(false);
   const [profileOtp, setProfileOtp] = useState('');
   const [profileOtpCountdown, setProfileOtpCountdown] = useState(0);
@@ -186,7 +183,7 @@ export const AccountPage: React.FC = () => {
     fetchAddresses();
   }, [isAuthenticated, user?.userId, fetchProfile, fetchAddresses]);
 
-  // New address state (2-tier: Tỉnh/Thành phố -> Xã/Phường)
+  // State thêm địa chỉ mới (2 cấp: Tỉnh/Thành -> Xã/Phường)
   const [showAddAddr, setShowAddAddr] = useState(false);
   const [newRecipient, setNewRecipient] = useState('');
   const [newPhone, setNewPhone] = useState('');
@@ -199,7 +196,6 @@ export const AccountPage: React.FC = () => {
   });
   const [newIsDefault, setNewIsDefault] = useState(false);
 
-  // Edit address state (2-tier)
   const [editingAddr, setEditingAddr] = useState<UserAddress | null>(null);
   const [editRecipient, setEditRecipient] = useState('');
   const [editPhone, setEditPhone] = useState('');
@@ -220,7 +216,7 @@ export const AccountPage: React.FC = () => {
     return <Navigate to={`/auth?redirect=${encodeURIComponent(currentPath)}`} replace />;
   }
 
-  // Luồng Bước 1: API 2.2 POST /api/v1/users/profile/update-request
+  // Bước 1: Gửi yêu cầu cập nhật profile để nhận OTP
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileError('');
@@ -295,7 +291,7 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // Luồng Bước 3: API 2.2 POST /api/v1/users/profile/resend-otp
+  // Gửi lại mã OTP cập nhật profile
   const handleResendProfileOtp = async () => {
     if (profileOtpCountdown > 0 || profileOtpStatus === 'success') return;
     setProfileOtpError('');
@@ -325,7 +321,7 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // Luồng Bước 2: API 2.2 POST /api/v1/users/profile/update-confirm
+  // Bước 2: Xác nhận OTP để lưu thông tin profile mới
   const handleConfirmProfileOtp = async (directCode?: string) => {
     if (isVerifyingProfileOtp || profileOtpStatus === 'success') return;
     const code = directCode || profileOtp;
@@ -387,7 +383,6 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // API 13: PUT /api/v1/auth/change-password
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordFeedback(null);
@@ -433,7 +428,6 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // API 2.4: POST /api/v1/users/addresses
   const handleAddNewAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedStreet = normalizeStreetDetail(newAddressVal.streetDetail);
@@ -537,7 +531,6 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // API 2.5: PUT /api/v1/users/addresses/{addressId}
   const handleSaveEditAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedStreet = normalizeStreetDetail(editAddressVal.streetDetail);
@@ -594,7 +587,6 @@ export const AccountPage: React.FC = () => {
     setEditLegacyWarning(false);
   };
 
-  // API 2.6: PATCH /api/v1/users/addresses/{addressId}/default
   const handleSetDefaultAddress = async (addressId: number) => {
     try {
       await userService.setDefaultAddress(addressId);
@@ -607,7 +599,6 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  // API 2.7: DELETE /api/v1/users/addresses/{addressId}
   const handleDeleteAddress = async (addressId: number) => {
     const target = user.addresses.find((a) => a.addressId === addressId);
     if (target?.isDefault && user.addresses.length > 1) {
@@ -630,7 +621,6 @@ export const AccountPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
-      {/* Top Banner Profile Summary */}
       <div className="bg-canvas border border-hairline-soft rounded-xxl p-6 shadow-sticky flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-14 h-14 rounded-full bg-surface-soft border border-hairline-soft flex items-center justify-center font-bold text-ink-deep text-xl">
@@ -653,10 +643,8 @@ export const AccountPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Grid Tabs and Content */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         
-        {/* Nav Sidebar (4 cols) */}
         <div className="md:col-span-4 bg-canvas border border-hairline-soft rounded-xxl p-2.5 shadow-none space-y-1.5 text-xs">
           <button
             onClick={() => handleSelectTab('profile')}
@@ -717,10 +705,9 @@ export const AccountPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Tab Content (8 cols) */}
         <div className="md:col-span-8 bg-canvas border border-hairline-soft rounded-xxl p-6 sm:p-8 shadow-sticky">
           
-          {/* TAB 1: PROFILE */}
+          {/* Tab thông tin cá nhân */}
           {activeTab === 'profile' && (
             <div className="space-y-6">
               <h3 className="text-sm font-bold text-ink-deep uppercase tracking-wider pb-3 border-b border-hairline-soft">
@@ -795,7 +782,7 @@ export const AccountPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: ADDRESSES */}
+          {/* Tab sổ địa chỉ */}
           {activeTab === 'addresses' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between pb-3 border-b border-hairline-soft">
@@ -811,7 +798,6 @@ export const AccountPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Add form */}
               {showAddAddr && (
                 <form onSubmit={handleAddNewAddress} className="p-5 bg-surface-soft border border-hairline-soft rounded-xl space-y-3.5 text-xs">
                   <h4 className="font-bold text-ink-deep">Thêm địa chỉ nhận hàng mới</h4>
@@ -874,7 +860,7 @@ export const AccountPage: React.FC = () => {
                 </form>
               )}
 
-              {/* Edit Address Modal */}
+              {/* Modal sửa địa chỉ */}
               <AccessibleModal
                 isOpen={Boolean(editingAddr)}
                 onClose={() => setEditingAddr(null)}
@@ -955,7 +941,6 @@ export const AccountPage: React.FC = () => {
                   </form>
               </AccessibleModal>
 
-              {/* Address list */}
               <div className="space-y-3">
                 {user.addresses.map((addr) => (
                   <div
@@ -1019,7 +1004,7 @@ export const AccountPage: React.FC = () => {
 
 
 
-          {/* TAB 4: PASSWORD (ĐỔI MẬT KHẨU) */}
+          {/* Tab đổi mật khẩu */}
           {activeTab === 'password' && (
             <div className="space-y-6">
               <div className="pb-3 border-b border-hairline-soft flex items-center justify-between">
@@ -1094,7 +1079,7 @@ export const AccountPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 4: SUPPORT HISTORY */}
+          {/* Tab lịch sử hỗ trợ */}
           {activeTab === 'support' && (
             <SupportHistoryView />
           )}
@@ -1151,7 +1136,7 @@ export const AccountPage: React.FC = () => {
             </div>
       </AccessibleModal>
 
-      {/* Modal Xác thực OTP Cập nhật Thông tin Cá nhân */}
+      {/* Modal xác thực OTP cập nhật thông tin */}
       <AccessibleModal
         isOpen={Boolean(showProfileOtpModal && pendingProfileData)}
         onClose={() => {

@@ -6,7 +6,7 @@ interface WishlistStore {
   productIds: number[];
   currentUserId: number | null;
   switchUser: (userId: number | null) => void;
-  toggleWishlist: (productId: number) => boolean; // returns true if added, false if removed
+  toggleWishlist: (productId: number) => boolean; // true nếu thêm mới, false nếu bỏ yêu thích
   isInWishlist: (productId: number) => boolean;
   getCount: () => number;
   syncWithBackend: () => Promise<void>;

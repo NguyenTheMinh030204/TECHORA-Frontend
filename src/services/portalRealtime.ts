@@ -59,7 +59,7 @@ class PortalRealtimeClient {
       try {
         fn();
       } catch {
-        // ignore listener error
+        // Bỏ qua lỗi từ listener
       }
     });
   }
@@ -101,7 +101,7 @@ class PortalRealtimeClient {
       try {
         fn(next);
       } catch {
-        // ignore
+        // Bỏ qua lỗi từ listener
       }
     });
   }
@@ -111,7 +111,7 @@ class PortalRealtimeClient {
       try {
         fn(event);
       } catch {
-        // ignore
+        // Bỏ qua lỗi từ listener
       }
     });
   }
@@ -212,7 +212,7 @@ class PortalRealtimeClient {
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
-        // SSE events are separated by blank lines (\n\n or \r\n\r\n)
+        // Các event SSE phân tách bằng dòng trống (\n\n hoặc \r\n\r\n)
         const parts = buffer.split(/\r?\n\r?\n/);
         buffer = parts.pop() || '';
 
@@ -255,7 +255,7 @@ class PortalRealtimeClient {
           this.emitEvent(parsed);
         }
       } catch {
-        // ignore malformed json
+        // Bỏ qua JSON lỗi định dạng
       }
     }
   }

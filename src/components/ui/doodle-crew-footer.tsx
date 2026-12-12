@@ -3,31 +3,15 @@
 import * as React from "react"
 
 /**
- * Doodle Crew Footer — a site footer drawn like the last page of a sketchbook.
- * The brand's name is stamped across it in giant dry-brush ink, and a crew of
- * hand-drawn characters lives on the letters: one leans against the first
- * letter, one sits on top with its legs dangling, one peeks over the edge.
- * Little ink doodles (flames, snacks, stars) drift down around them.
- *
- * Scroll it into view and it plays out like a short storyboard: the ground line
- * draws itself, the letters stamp down one by one with a puff of ink, the crew
- * pops up, plops down or rises from behind their letters, the doodles start to
- * fall, and the line and buttons rise in last.
- *
- * Then it stays alive: every eye follows your pointer (and blinks), the lines
- * boil like hand-drawn animation, letters wobble when you hover them, a click
- * on any character makes it hop and say its line, and doodles scatter from the
- * pointer and pop when you catch one.
- *
- * No dependencies and nothing fetched: React is the only import, every drawing
- * is inline SVG, and the ink texture is an SVG filter.
+ * Footer phong cách vẽ tay (sketchbook): wordmark mực khô kèm dàn nhân vật tương tác
+ * (mắt dõi theo chuột, nháy mắt, click để nhảy & thoại) và các doodle rơi xung quanh.
+ * Thuần React + SVG inline, không phụ thuộc thư viện ngoài.
  */
 
 // #region crew
-// Pure: wordmark layout, seats, gaze, the doodle drift and the storyboard timing.
-// Lifted out and run by the test.
+// Các hàm thuần tính layout wordmark, vị trí nhân vật, hướng nhìn, doodle và timeline (tách riêng để dễ test).
 
-/** A small deterministic hash → [0, 1), so every render lays the scene out the same way. */
+/** Hash tất định trả về [0, 1) để mỗi lần render ra bố cục giống hệt nhau. */
 export const hash = (n: number): number => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
   return s - Math.floor(s)
@@ -35,12 +19,7 @@ export const hash = (n: number): number => {
 
 export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v)
 
-/**
- * Lays the wordmark out from per-letter advances (in font units): the left edge
- * of each letter, with `tracking` (in em) added between letters, and the total
- * width. A non-finite or negative advance counts as zero so one bad glyph can't
- * throw the whole word off the page.
- */
+/** Tính tọa độ x, độ rộng từng ký tự và tổng chiều rộng wordmark theo advance + tracking. */
 export const layoutWord = (advances: number[], tracking: number, fontSize: number): { x: number[]; w: number[]; width: number } => {
   const x: number[] = []
   const w: number[] = []
@@ -57,12 +36,7 @@ export const layoutWord = (advances: number[], tracking: number, fontSize: numbe
 
 export type Seat = "front" | "top" | "behind"
 
-/**
- * Where a crew member stands, in wordmark units (baseline at y = 0, up is
- * negative). `front` stands on the ground in front of the letter, `top` sits on
- * the letter's top edge, `behind` rises from behind the letter so only its top
- * shows above the edge. `offset` slides it along the letter, in letter widths.
- */
+/** Tính vị trí đứng/ngồi của nhân vật theo tọa độ wordmark (baseline y = 0, hướng lên là âm). */
 export const seatPoint = (seat: Seat, letterX: number, letterW: number, cap: number, offset: number, scale: number): { x: number; y: number } => {
   const x = letterX + letterW * (0.5 + (Number.isFinite(offset) ? offset : 0))
   if (seat === "top") return { x, y: -cap }
@@ -70,11 +44,7 @@ export const seatPoint = (seat: Seat, letterX: number, letterW: number, cap: num
   return { x, y: 0 }
 }
 
-/**
- * Where a pupil sits inside its eye: pointed at the target, never further than
- * `max` from the centre, and easing off as the target comes close so the eye
- * doesn't snap when the pointer sits right on the face.
- */
+/** Tính độ lệch con ngươi trong mắt hướng về mục tiêu, giảm dần khi chuột lại gần để tránh giật. */
 export const lookAt = (ex: number, ey: number, tx: number, ty: number, max: number, reach: number): { x: number; y: number } => {
   const dx = tx - ex
   const dy = ty - ey
@@ -93,17 +63,11 @@ export type Floater = {
   vr: number
   fall: number
   phase: number
-  /** Seconds left in a pop; 0 means alive. */
+  /** Số giây còn lại sau khi bị click nổ; 0 là đang rơi bình thường. */
   pop: number
 }
 
-/**
- * One step of a doodle's drift: it falls at its own speed and sways, the
- * pointer pushes it away within `radius`, it eases back to its drift when let
- * go, and it wraps round the box so the sky never empties. A popped doodle
- * waits out its timer and comes back in from the top. `rand` supplies the new
- * x on a wrap.
- */
+/** Cập nhật một bước chuyển động cho doodle (rơi, lắc lư, né chuột trong bán kính radius và quay vòng khi ra khỏi khung). */
 export const stepFloater = (
   f: Floater,
   dt: number,
@@ -158,11 +122,7 @@ export const stepFloater = (
   return f
 }
 
-/**
- * The storyboard, in ms from the moment the footer comes into view: the ground
- * line draws, letters stamp left to right, the crew arrives once the word is
- * down, then the doodles, the line of copy word by word, and the buttons.
- */
+/** Tính mốc thời gian (ms) cho chuỗi hiệu ứng xuất hiện: mặt đất -> chữ -> nhân vật -> doodle -> tagline -> nút. */
 export const timeline = (letters: number, crew: number, words: number, actions: number) => {
   const L = Math.max(0, Math.floor(letters) || 0)
   const C = Math.max(0, Math.floor(crew) || 0)
@@ -203,19 +163,18 @@ export type DoodleCrewPreset = "auto" | "paper" | "night" | "riso" | "sunny"
 
 export interface CrewMember {
   kind: CrewKind
-  /** Index of the wordmark letter it lives on. */
+  /** Vị trí chữ cái trong wordmark mà nhân vật bám vào. */
   letter: number
-  /** `front` stands before the letter, `top` sits on it, `behind` peeks over it. Defaults per kind. */
+  /** Vị trí đứng: trước chữ (`front`), ngồi trên (`top`), hoặc ló sau (`behind`). */
   seat?: Seat
-  /** Slides it along the letter, in letter widths. 0 is centred. */
+  /** Dịch ngang theo chiều rộng chữ cái (0 là giữa chữ). */
   offset?: number
-  /** Size relative to the letter. Defaults to 1. */
+  /** Tỉ lệ kích thước so với chữ (mặc định 1). */
   scale?: number
-  /** Faces the other way. */
+  /** Lật ngang hướng nhìn của nhân vật. */
   flip?: boolean
-  /** Used in its accessible label. */
   name?: string
-  /** What it says when clicked. */
+  /** Câu thoại hiện ra khi click vào nhân vật. */
   says?: string
 }
 
@@ -239,52 +198,38 @@ export interface FooterAction {
 }
 
 export interface DoodleCrewFooterProps {
-  /** The giant word. Short, upper case, 4–9 letters reads best. */
+  /** Chữ cỡ lớn ở trung tâm (ngắn gọn, in hoa 4–9 ký tự sẽ đẹp nhất). */
   wordmark?: string
-  /** Brand name, top left. */
   brand?: string
-  /** One or two sentences under the brand. */
   blurb?: string
-  /** The line under the wordmark. */
   tagline?: string
   columns?: FooterColumn[]
-  /** The pill buttons under the tagline. */
   actions?: FooterAction[]
-  /** Bottom bar, left. */
   copyright?: string
   legal?: FooterLink[]
   socials?: FooterLink[]
-  /** Shows a back-to-top button in the bottom bar. Defaults to true. */
   backToTop?: boolean
-  /** Custom label for the back-to-top button. */
   backToTopLabel?: string
   crew?: CrewMember[]
-  /** Which doodles drift around the word. An empty list turns them off. */
+  /** Danh sách loại doodle rơi quanh chữ (truyền mảng rỗng để tắt). */
   doodles?: DoodleKind[]
-  /** How many doodles at a time. Defaults to 12. */
+  /** Số lượng doodle hiển thị cùng lúc (mặc định 12). */
   doodleCount?: number
-  /** `auto` follows the page's --color-background / --color-foreground tokens. */
+  /** `auto` dùng theo token --color-background / --color-foreground của trang. */
   preset?: DoodleCrewPreset
   palette?: { background?: string; ink?: string; accent?: string }
-  /** Display face for the wordmark. Heavy grotesks stamp best. */
   fontFamily?: string
-  /** Face for the tagline and blurb. */
   serifFamily?: string
-  /** Letter spacing of the wordmark, in em. Defaults to -0.02. */
+  /** Giãn chữ của wordmark tính theo em (mặc định -0.02). */
   tracking?: number
-  /** Pointer, hover and click play. Defaults to true. */
+  /** Bật/tắt tương tác chuột, hover và click (mặc định true). */
   interactive?: boolean
-  /** Minimum height, a definite length. The footer grows past it if its content needs to. */
   height?: string
-  /** Hide the top brand & links band (e.g. when used as a standalone Welcome Screen). */
+  /** Ẩn dải thương hiệu & cột link phía trên (vd: khi dùng làm màn hình chào). */
   hideTop?: boolean
-  /** Hide the bottom copyright/legal bar. */
   hideBar?: boolean
-  /** Optional content rendered behind the stage. */
   backgroundSlot?: React.ReactNode
-  /** Optional content rendered above the wordmark stage. */
   topSlot?: React.ReactNode
-  /** Optional custom CTA block rendered below the tagline. */
   bottomSlot?: React.ReactNode
   className?: string
 }
@@ -322,14 +267,11 @@ const DEFAULT_DOODLES: DoodleKind[] = ["flame", "sandwich", "star", "flame", "he
 
 const ACCENT = { flame: "#ff7a1a", flameCore: "#ffd23f", gold: "#ffd23f", heart: "#ff5c7a", bread: "#f2c48d", crumb: "#fff1d6", leaf: "#5fb247", beak: "#ff9f1c", cap: "#ff4d4d" }
 
-// ---- the crew's drawings --------------------------------------------------------
-// Each kind is drawn in its own units: base centre at (0, 0), up is negative,
-// about 144 units to a letter's cap height. Eyes are listed separately so the
-// renderer can aim and blink them.
+// Vector nhân vật: tâm chân ở (0, 0), hướng lên là âm; tách riêng tọa độ mắt để điều khiển hướng nhìn & nháy mắt.
 
 type Eye = { x: number; y: number; r: number; pupil: number; max: number }
 type Art = {
-  /** Size against the letters, before the member's own scale. */
+  /** Tỉ lệ gốc so với chiều cao chữ trước khi nhân với scale riêng. */
   k: number
   box: { l: number; r: number; t: number; b: number }
   eyes: Eye[]
@@ -510,7 +452,7 @@ const ART: { [k: string]: Art } = {
   },
 }
 
-/** Each doodle in a 32-unit box centred on (0, 0). */
+/** Mỗi doodle nằm trong khung 32x32, tâm tại (0, 0). */
 const Doodle = ({ kind }: { kind: DoodleKind }) => {
   switch (kind) {
     case "flame":
@@ -709,7 +651,7 @@ export default function DoodleCrewFooter({
   const [hopping, setHopping] = React.useState(-1)
   const talkTimer = React.useRef(0)
 
-  // ---- measure the real face, again once late web fonts land ----
+  // Đo lại kích thước font thực tế sau khi web font tải xong
   useIso(() => {
     const run = () => {
       const m = measure(word, fontFamily)
@@ -746,7 +688,7 @@ export default function DoodleCrewFooter({
     [crew, chars.length, layout, cap],
   )
 
-  // The viewBox hugs the word, the crew and the ground.
+  // Tính viewBox ôm sát toàn bộ chữ, nhân vật và mặt đất
   const view = React.useMemo(() => {
     let l = 0
     let r = layout.width
@@ -785,7 +727,6 @@ export default function DoodleCrewFooter({
     return { d, tufts, pebbles }
   }, [view])
 
-  // ---- doodles ----
   const doodleList = React.useMemo(() => {
     const kinds = doodles.length ? doodles : []
     const n = kinds.length ? clamp(Math.floor(doodleCount) || 0, 0, 40) : 0
@@ -809,7 +750,7 @@ export default function DoodleCrewFooter({
     start: 0,
   })
 
-  // Lay the doodles out once the world has a size; keep them when it resizes.
+  // Khởi tạo vị trí doodle theo kích thước khung và scale lại khi resize
   useIso(() => {
     const el = worldRef.current
     if (!el) return
@@ -867,7 +808,6 @@ export default function DoodleCrewFooter({
     }
   }
 
-  // ---- reduced motion ----
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -877,7 +817,7 @@ export default function DoodleCrewFooter({
     return () => mq.removeEventListener?.("change", on)
   }, [])
 
-  // ---- the storyboard starts when the footer comes into view; the loop sleeps off-screen ----
+  // Chỉ chạy animation khi footer vào vùng nhìn thấy và tạm dừng khi cuộn khuất
   React.useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -904,7 +844,7 @@ export default function DoodleCrewFooter({
     if (play && !sim.current.start) sim.current.start = performance.now()
   }, [play])
 
-  // ---- the living loop: eyes, blinks, doodles, line boil ----
+  // Vòng lặp chính: mắt dõi chuột, nháy mắt, doodle rơi và hiệu ứng nét vẽ rung (line boil)
   React.useEffect(() => {
     if (typeof window === "undefined") return
     const s = sim.current
@@ -934,14 +874,13 @@ export default function DoodleCrewFooter({
       const svg = svgRef.current
       const world = worldRef.current
 
-      // eyes
       let target = null as null | { x: number; y: number }
       if (svg && s.inside && interactive) target = svgPoint(svg, s.px, s.py)
       for (let c = 0; c < placed.length; c++) {
         const p = placed[c]
         const g = (s.gaze[c] ||= { x: 0, y: 0, tx: 0, ty: 0, next: 0, blinkAt: t + 1 + hash(c * 3.7) * 3, blink: 0 })
         if (!target && t > g.next) {
-          // idle: glance somewhere, now and then at a neighbour
+          // Khi rảnh thì thỉnh thoảng liếc sang nhân vật bên cạnh hoặc nhìn ngẫu nhiên
           const other = placed[(c + 1 + Math.floor(rand() * Math.max(1, placed.length - 1))) % placed.length]
           if (other && rand() < 0.45) {
             g.tx = other.x
@@ -979,7 +918,6 @@ export default function DoodleCrewFooter({
         }
       }
 
-      // doodles
       if (world && s.floaters.length) {
         const started = play && s.start ? now - s.start > tl.doodles || reduced : false
         if (started) {
@@ -991,7 +929,7 @@ export default function DoodleCrewFooter({
         }
       }
 
-      // line boil: three hand-drawn takes swapped at 8 fps
+      // Đổi lần lượt 3 bộ lọc nét vẽ ở 8 fps để tạo cảm giác vẽ tay sống động
       if (!reduced && now - boilAt > 125) {
         boilAt = now
         boil = (boil + 1) % 3
@@ -1373,7 +1311,6 @@ const CSS =
   ".dcf svg{max-width:none;overflow:visible}" +
   ".dcf :focus-visible{outline:2px dashed var(--dcf-ink);outline-offset:4px;border-radius:6px}" +
   ".dcf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  // top band
   ".dcf-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,80px);row-gap:14px;padding:clamp(28px,4.5vw,56px) var(--dcf-pad) 0;max-width:1360px;width:100%;margin:0 auto;position:relative;z-index:3}" +
   ".dcf-brand{display:flex;align-items:center;gap:10px;grid-column:1;grid-row:1}" +
   ".dcf-logo{display:grid;place-items:center;width:48px;height:48px;overflow:hidden;border-radius:999px;border:2px solid var(--dcf-ink);background:var(--dcf-bg);transform:rotate(-6deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}" +
@@ -1388,7 +1325,6 @@ const CSS =
   ".dcf-squiggle{position:absolute;left:-2px;right:-2px;bottom:-4px;width:calc(100% + 4px);height:7px;pointer-events:none}" +
   ".dcf-squiggle path{fill:none;stroke:var(--dcf-accent);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s cubic-bezier(.4,0,.2,1)}" +
   ".dcf-link:hover .dcf-squiggle path,.dcf-link:focus-visible .dcf-squiggle path{stroke-dashoffset:0}" +
-  // world
   ".dcf-world{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,4vw,48px) var(--dcf-pad) 0;max-width:1360px;width:100%;margin:0 auto}" +
   ".dcf-stage{position:relative;z-index:1}" +
   ".dcf-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}" +
@@ -1413,13 +1349,11 @@ const CSS =
   ".dcf-hopper{transform-box:fill-box;transform-origin:50% 100%}" +
   ".dcf-hopper.is-hop{animation:dcf-hop .62s cubic-bezier(.3,.7,.4,1)}" +
   ".dcf-arrive{transform-box:fill-box;transform-origin:50% 100%}" +
-  // bubbles
   ".dcf-bubbles{position:absolute;inset:0;pointer-events:none;z-index:2}" +
   ".dcf-bubble{position:absolute;transform:translate(-50%,-100%) rotate(-2deg);transform-origin:50% 100%;background:var(--dcf-bg);color:var(--dcf-ink);border:2px solid var(--dcf-ink);border-radius:16px;padding:7px 12px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:3px 3px 0 var(--dcf-ink);animation:dcf-bubble .32s cubic-bezier(.3,1.6,.5,1) both;margin-top:-4px}" +
   ".dcf-bubble::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--dcf-bg);border-right:2px solid var(--dcf-ink);border-bottom:2px solid var(--dcf-ink);transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}" +
   ".dcf-bubble.is-left{transform:translate(-88%,-100%) rotate(2deg);transform-origin:88% 100%}" +
   ".dcf-bubble.is-left::after{left:88%}" +
-  // doodles
   ".dcf-doodles{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}" +
   ".dcf-doodle{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;will-change:transform;touch-action:manipulation}" +
   ".dcf-doodle-in{display:block;width:100%;height:100%}" +
@@ -1427,7 +1361,6 @@ const CSS =
   ".dcf-doodle svg,.dcf-icon{display:block;stroke:var(--dcf-ink);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}" +
   ".dcf-doodle svg{width:100%;height:100%;filter:drop-shadow(2px 2px 0 color-mix(in oklab,var(--dcf-ink) 18%,transparent))}" +
   ".dcf-paperfill{fill:var(--dcf-bg)}" +
-  // cta
   ".dcf-cta{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:20px;padding:clamp(20px,3vw,34px) 0 clamp(30px,4vw,48px);text-align:center}" +
   ".dcf-tagline{font-family:var(--dcf-serif);font-size:clamp(17px,1.9vw,22px);line-height:1.4;letter-spacing:-.005em;max-width:44ch;text-wrap:balance}" +
   ".dcf-word{display:inline-block;white-space:pre}" +
@@ -1441,7 +1374,6 @@ const CSS =
   ".dcf-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--dcf-ink);transition-duration:.06s}" +
   ".dcf-btn.is-solid:active{box-shadow:0 1px 0 var(--dcf-accent)}" +
   ".dcf-btn:hover .dcf-icon{animation:dcf-wiggle .5s ease-in-out}" +
-  // bar
   ".dcf-bar{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding:18px var(--dcf-pad) 22px;max-width:1360px;width:100%;margin:0 auto;border-top:1.5px dashed var(--dcf-line);font-size:13px}" +
   ".dcf-copy{color:var(--dcf-soft);margin-right:auto}" +
   ".dcf-inline{display:flex;flex-wrap:wrap;gap:4px 18px}" +
@@ -1451,7 +1383,7 @@ const CSS =
   ".dcf-totop svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
   ".dcf-totop:hover{transform:translateY(-2px)}" +
   ".dcf-totop:hover svg{animation:dcf-up .6s ease-in-out infinite}" +
-  // storyboard: hidden until play, then each piece runs at its own --d
+  // Ẩn các phần tử cho đến khi data-play='1', sau đó chạy lần lượt theo delay --d
   ".dcf[data-play='0'] .dcf-letter,.dcf[data-play='0'] .dcf-arrive,.dcf[data-play='0'] .dcf-word,.dcf[data-play='0'] .dcf-pop,.dcf[data-play='0'] .dcf-rise,.dcf[data-play='0'] .dcf-fade,.dcf[data-play='0'] .dcf-doodle-in{opacity:0}" +
   ".dcf[data-play='0'] .dcf-draw{stroke-dasharray:1;stroke-dashoffset:1}" +
   ".dcf-letter{transform-box:fill-box;transform-origin:50% 100%}" +

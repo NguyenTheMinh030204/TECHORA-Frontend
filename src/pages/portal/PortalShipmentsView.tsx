@@ -49,7 +49,7 @@ export const PortalShipmentsView: React.FC = () => {
   const [bulkFailReason, setBulkFailReason] = useState('');
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
 
-  // API 9.2 + 9.2b: Tải danh sách vận đơn phân trang & thống kê toàn cục, giữ nguyên vị trí cuộn
+  // Tải danh sách vận đơn phân trang và thống kê tổng, giữ nguyên vị trí cuộn
   const loadBackendShipments = useCallback(async () => {
     const savedScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
     try {
@@ -408,7 +408,6 @@ export const PortalShipmentsView: React.FC = () => {
   return (
     <div className="space-y-5 animate-in fade-in duration-150">
       
-      {/* 1. Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
@@ -444,7 +443,6 @@ export const PortalShipmentsView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Thẻ chỉ số tổng quan KPI vận đơn (Tiến trình: Đang chuẩn bị -> Đã lấy hàng -> Đang giao -> Giao thành công -> Giao thất bại) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div 
           onClick={() => setStatusFilter('ALL')}
@@ -513,7 +511,6 @@ export const PortalShipmentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Thanh tìm kiếm và bộ lọc */}
       <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative max-w-md w-full">
           <input
@@ -566,7 +563,6 @@ export const PortalShipmentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Bảng danh sách vận đơn */}
       {selectedShipmentIds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#DBEAFE]/50 border border-[#BFDBFE] rounded-xl text-xs">
           <div className="font-bold text-[#243247]">
@@ -666,7 +662,6 @@ export const PortalShipmentsView: React.FC = () => {
                       />
                     </td>
                     
-                    {/* Cột 1: Mã vận đơn & Mã đơn hàng */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="space-y-0.5">
                         <div className="font-mono font-black text-primary text-xs flex items-center gap-1.5">
@@ -678,7 +673,6 @@ export const PortalShipmentsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Cột 2: Hãng vận chuyển */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div>
                         <span className="font-bold text-slate-800 block">{ship.carrier}</span>
@@ -688,7 +682,6 @@ export const PortalShipmentsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Cột 3: Người nhận & Địa chỉ */}
                     <td className="py-3.5 px-4 max-w-xs">
                       <div className="space-y-0.5">
                         <div className="font-bold text-slate-900">
@@ -700,7 +693,6 @@ export const PortalShipmentsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Cột 4: Thu hộ COD */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       {Number(ship.codAmount) > 0 ? (
                         <div>
@@ -719,7 +711,6 @@ export const PortalShipmentsView: React.FC = () => {
                       )}
                     </td>
 
-                    {/* Cột 5: Trạng thái Vận đơn */}
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="space-y-1 inline-block">
                         {getStatusBadge(ship.status)}
@@ -731,7 +722,6 @@ export const PortalShipmentsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Cột 6: Đơn hàng đồng bộ */}
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="space-y-0.5 inline-block">
                         {getOrderStatusBadge(ship.orderCode, ship.orderStatus)}
@@ -739,7 +729,6 @@ export const PortalShipmentsView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Cột 7: Nút thao tác trực tiếp theo đúng bước kế tiếp (+1) */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       {isTerminalShipment(ship.status) ? (
                         <span className="px-3 py-1.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-xl font-bold text-xs inline-flex items-center gap-1.5">
@@ -820,7 +809,6 @@ export const PortalShipmentsView: React.FC = () => {
           </table>
         </div>
 
-        {/* Phân trang vận đơn */}
         <PortalPagination
           currentPage={currentPage}
           totalItems={totalElements}
@@ -831,14 +819,13 @@ export const PortalShipmentsView: React.FC = () => {
         />
       </div>
 
-      {/* 5. Modal xác nhận lý do Giao hàng thất bại (chỉ mở khi bấm nút Giao thất bại) */}
+      {/* Modal nhập lý do giao hàng thất bại */}
       {failingShipment && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form 
             onSubmit={handleConfirmFailDelivery} 
             className="max-w-lg w-full bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 text-xs animate-in zoom-in-95 duration-150"
           >
-            {/* Modal Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
@@ -862,7 +849,6 @@ export const PortalShipmentsView: React.FC = () => {
               </button>
             </div>
 
-            {/* Thông tin nhanh đơn hàng & bưu kiện */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/90 grid grid-cols-2 gap-2 text-[11px]">
               <div>
                 <span className="text-slate-400 block">Người nhận:</span>
@@ -878,13 +864,11 @@ export const PortalShipmentsView: React.FC = () => {
               </div>
             </div>
 
-            {/* Nhập lý do thất bại */}
             <div className="space-y-2 bg-rose-50/60 p-3.5 rounded-xl border border-rose-200">
               <label className="block text-rose-900 font-bold">
                 Lý do giao thất bại (*):
               </label>
               
-              {/* Gợi ý lý do nhanh */}
               <div className="flex flex-wrap gap-1.5 pb-1">
                 <button
                   type="button"
@@ -926,7 +910,6 @@ export const PortalShipmentsView: React.FC = () => {
               />
             </div>
 
-            {/* Modal Actions */}
             <div className="flex gap-2 justify-end pt-3 border-t border-slate-200">
               <button 
                 type="button" 

@@ -55,7 +55,6 @@ export const ProductDetailPage: React.FC = () => {
   const [activeImage, setActiveImage] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Stores
   const addItemToCart = useCartStore((state) => state.addItem);
   const setBuyNowItem = useCartStore((state) => state.setBuyNowItem);
   const { isInWishlist, toggleWishlist } = useWishlistStore();
@@ -63,7 +62,6 @@ export const ProductDetailPage: React.FC = () => {
   const { showToast } = useToastStore();
   const { user } = useAuthStore();
 
-  // Review form state
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewerName, setReviewerName] = useState('');
   const [reviewerPhone, setReviewerPhone] = useState('');
@@ -71,14 +69,14 @@ export const ProductDetailPage: React.FC = () => {
   const [reviewComment, setReviewComment] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [selectedReviewStar, setSelectedReviewStar] = useState<number | null>(null);
-  // shortcut: client-only helpful toggle, persist via backend vote endpoint when review voting is added
+  // Tạm lưu nút hữu ích ở client, sẽ nối API vote khi backend hỗ trợ
   const [helpfulReviewIds, setHelpfulReviewIds] = useState<Record<number, boolean>>({});
 
   const [flashSaleEndAt, setFlashSaleEndAt] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [isAddingToCart, setIsAddingToCart] = useState(false);
 
-  // Cursor-follow zoom & Sticky bottom quick-buy bar
+  // State zoom ảnh theo chuột & thanh mua nhanh cố định dưới màn hình
   const [zoomState, setZoomState] = useState({ active: false, x: 50, y: 50 });
   const [showStickyBuyBar, setShowStickyBuyBar] = useState(false);
   const actionBarRef = useRef<HTMLDivElement>(null);
@@ -216,7 +214,6 @@ export const ProductDetailPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 animate-pulse" aria-hidden="true">
-        {/* Breadcrumb skeleton */}
         <div className="flex items-center gap-2">
           <div className="h-4 w-16 bg-surface-soft rounded" />
           <span className="text-hairline">/</span>
@@ -225,7 +222,6 @@ export const ProductDetailPage: React.FC = () => {
           <div className="h-4 w-32 bg-surface-soft rounded" />
         </div>
 
-        {/* Header Title skeleton */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
           <div className="space-y-2">
             <div className="h-8 w-72 sm:w-96 bg-surface-soft rounded-lg" />
@@ -237,9 +233,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Grid skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Gallery (5 cols) */}
           <div className="lg:col-span-5 bg-canvas border border-hairline-soft rounded-xxl p-4 sm:p-6 space-y-4">
             <div className="h-80 sm:h-96 bg-surface-soft rounded-xl" />
             <div className="flex gap-2.5 justify-center">
@@ -254,7 +248,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="h-28 bg-surface-soft rounded-xl border border-hairline-soft" />
             <div className="bg-canvas border border-hairline-soft rounded-xl p-5 space-y-4">
@@ -337,7 +330,7 @@ export const ProductDetailPage: React.FC = () => {
         availableQty: effectiveAvailableQty,
       });
 
-      // Nếu là người dùng vãng lai (chưa đăng nhập): lập tức chuyển hướng sang đăng nhập / đăng ký
+      // Chưa đăng nhập thì chuyển sang trang auth
       const token = localStorage.getItem('access_token');
       if (!token) {
         showToast('Đã lưu vào giỏ hàng! Vui lòng đăng nhập hoặc đăng ký để tiếp tục mua hàng.', 'info');
@@ -388,7 +381,7 @@ export const ProductDetailPage: React.FC = () => {
 
     setBuyNowItem(buyItem);
 
-    // Chặn người dùng vãng lai khi Mua ngay -> chuyển sang trang đăng nhập/đăng ký
+    // Chưa đăng nhập khi bấm Mua ngay -> chuyển sang trang auth
     const token = localStorage.getItem('access_token');
     if (!token) {
       showToast('Vui lòng đăng nhập hoặc đăng ký tài khoản để tiến hành đặt hàng!', 'info');
@@ -475,7 +468,6 @@ export const ProductDetailPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
       
-      {/* 1. BREADCRUMB */}
       <nav className="text-xs text-steel flex items-center gap-2 flex-wrap">
         <Link to="/" className="hover:text-primary transition-colors">Trang chủ</Link>
         <span>/</span>
@@ -489,7 +481,6 @@ export const ProductDetailPage: React.FC = () => {
         <span className="text-ink font-semibold">{product.name}</span>
       </nav>
 
-      {/* 2. PRODUCT HEADER TITLE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <h1 className="text-2xl sm:text-3xl font-medium text-ink-deep tracking-tight">
@@ -520,7 +511,6 @@ export const ProductDetailPage: React.FC = () => {
             </button>
           )}
 
-          {/* Nút yêu thích */}
           <button
             onClick={() => toggleWishlist(product.productId)}
             className={`px-4 py-2 rounded-full border text-xs font-bold transition-all flex items-center gap-2 ${
@@ -533,10 +523,9 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. MAIN PRODUCT INTERACTION GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Left Gallery (5 cols) - Chỉ sticky trên desktop lg, mobile cuộn tự nhiên tránh bị đè */}
+      {/* Gallery ảnh (chỉ sticky trên desktop để mobile cuộn tự nhiên) */}
         <div className="lg:col-span-5 bg-canvas border border-hairline-soft rounded-xxl p-4 sm:p-6 lg:sticky lg:top-24">
           <div
             onMouseMove={(e) => {
@@ -623,7 +612,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Product Configuration & Action (7 cols) */}
+        {/* Thông tin cấu hình & mua hàng */}
         <div className="lg:col-span-7 space-y-6">
           
           <div className="rounded-xl border border-hairline-soft overflow-hidden">
@@ -654,7 +643,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Variant Selector */}
           <div className="bg-canvas border border-hairline-soft rounded-xl p-5">
             <VariantSelector
               variants={product.variants}
@@ -666,7 +654,7 @@ export const ProductDetailPage: React.FC = () => {
             />
           </div>
 
-          {/* Banner Trạng thái Ngừng kinh doanh (Sản phẩm hoặc Biến thể) */}
+          {/* Thông báo sản phẩm/biến thể ngừng kinh doanh */}
           {isProductInactive ? (
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-3 text-rose-800 text-xs">
               <Ban className="w-5 h-5 text-rose-600 shrink-0" />
@@ -693,7 +681,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           ) : null}
 
-          {/* Promotion / Gift Box */}
           {product.giftDescription && (
             <div className="border border-hairline-soft bg-surface-soft rounded-xl p-4 text-xs">
               <div className="flex items-center gap-2 font-bold text-ink-deep uppercase tracking-wide mb-2">
@@ -708,7 +695,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Action Buy Buttons: Tình trạng tồn kho + 2 nút MUA NGAY & THÊM VÀO GIỎ HÀNG */}
           <div ref={actionBarRef} className="space-y-3 pt-2">
             <div className="flex items-center justify-between gap-2 flex-wrap px-3.5 py-2 rounded-xl bg-surface-soft border border-hairline-soft text-xs">
               <div className="flex items-center gap-2">
@@ -782,7 +768,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Mô tả sản phẩm */}
           <div className="bg-canvas border border-hairline-soft rounded-xl p-5">
             <h4 className="font-bold text-xs text-ink-deep uppercase tracking-wider mb-2.5">Mô tả sản phẩm:</h4>
             {product.description && product.description.trim() ? (
@@ -796,7 +781,6 @@ export const ProductDetailPage: React.FC = () => {
             )}
           </div>
 
-          {/* Highlights */}
           <div className="bg-canvas border border-hairline-soft rounded-xl p-5">
             <h4 className="font-bold text-xs text-ink-deep uppercase tracking-wider mb-3">Đặc điểm nổi bật:</h4>
             <ul className="space-y-2 text-xs text-charcoal">
@@ -809,14 +793,13 @@ export const ProductDetailPage: React.FC = () => {
             </ul>
           </div>
 
-          {/* Specs Table */}
           <ProductSpecsTable specGroups={product.specGroups} />
 
         </div>
 
       </div>
 
-      {/* 4. CUSTOMER REVIEWS & RATINGS SECTION */}
+      {/* Khu vực đánh giá & nhận xét */}
       <section className="bg-canvas border border-hairline-soft rounded-xxl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-hairline-soft">
           <div>
@@ -843,7 +826,6 @@ export const ProductDetailPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Rating Overview Summary Box */}
         {currentReviewCount > 0 ? (
           <RatingDistributionCard
             averageRating={currentAverageRating}
@@ -867,12 +849,10 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         )}
 
-        {/* Review Form Drawer/Collapse */}
         {showReviewForm && (
           <form onSubmit={handleSubmitReview} className="bg-surface-soft border border-hairline-soft rounded-xl p-5 space-y-4 text-xs">
             <h4 className="font-bold text-ink-deep text-sm">Đánh giá sản phẩm {product.name}</h4>
             
-            {/* Star selector */}
             <AnimatedStarPicker
               label="Chọn số sao:"
               value={ratingScore}
@@ -944,7 +924,6 @@ export const ProductDetailPage: React.FC = () => {
           </form>
         )}
 
-        {/* Filter status bar for reviews */}
         {currentReviewCount > 0 && (
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-bold text-ink-deep">
@@ -964,7 +943,6 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         )}
 
-        {/* Reviews List */}
         <div className="space-y-3" aria-live="polite">
           {(() => {
             const visibleReviews = selectedReviewStar
@@ -1032,7 +1010,6 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Star rating */}
                   <div className="flex items-center text-warning">
                     {[1, 2, 3, 4, 5].map((s) => (
                       <Star
@@ -1045,7 +1022,6 @@ export const ProductDetailPage: React.FC = () => {
 
                   <p className="text-charcoal leading-relaxed">{rev.comment}</p>
 
-                  {/* Real attached images */}
                   {rev.images && rev.images.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
                       {rev.images.map((img, i) => (
@@ -1067,7 +1043,6 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Store reply */}
                   {rev.storeReply && (
                     <div className="ml-4 p-3.5 bg-canvas border-l-2 border-primary rounded-r-lg text-[11px] text-charcoal space-y-1">
                       <div className="font-bold text-ink-deep flex items-center gap-1">
@@ -1083,7 +1058,7 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. RELATED PRODUCTS SECTION */}
+      {/* Sản phẩm liên quan */}
       {relatedProducts.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -1106,7 +1081,7 @@ export const ProductDetailPage: React.FC = () => {
         </section>
       )}
 
-      {/* Sticky Bottom Quick-Buy Bar */}
+      {/* Thanh mua nhanh ghim dưới màn hình */}
       <div
         className={`fixed bottom-[60px] md:bottom-0 inset-x-0 z-30 bg-canvas/90 backdrop-blur-lg border-t border-hairline-soft shadow-summary transition-all duration-300 ${
           showStickyBuyBar

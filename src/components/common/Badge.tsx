@@ -11,7 +11,6 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   ...props
 }) => {
-  // Pill rounded-full, 4px 10px padding per DESIGN-meta.md
   const baseClasses = 'inline-flex items-center gap-1 font-bold text-xs rounded-full px-2.5 py-1 tracking-tight select-none';
 
   const variantClasses = {

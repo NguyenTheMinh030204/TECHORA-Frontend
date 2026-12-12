@@ -116,7 +116,6 @@ export const ProductListPage: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  // Lấy các params từ URL
   const rawCategory = searchParams.get('category');
   const isSale = searchParams.get('sale') === 'true';
   const currentSearch = (searchParams.get('q') || '').trim();
@@ -258,7 +257,6 @@ export const ProductListPage: React.FC = () => {
         }
       }
 
-      // Chỉ lọc theo các brand hợp lệ
       const validSelectedBrands = selectedBrands.filter(b =>
         currentBrandList.some(item => item.name.toLowerCase() === b.toLowerCase())
       );
@@ -411,7 +409,7 @@ export const ProductListPage: React.FC = () => {
       currentInstallment
     );
 
-  // Pagination Logic (12 SP/trang khi tìm kiếm 4 cột, 9 SP/trang khi có sidebar lọc 3 cột)
+  // Phân trang: 12 SP/trang khi tìm kiếm (4 cột), 9 SP/trang khi có sidebar lọc (3 cột)
   const itemsPerPage = isSearchMode ? 12 : ITEMS_PER_PAGE;
   const totalItems = products.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
@@ -532,14 +530,12 @@ export const ProductListPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
       
-      {/* 1. Breadcrumb */}
       <nav className="text-xs text-steel flex items-center gap-2">
         <Link to="/" className="hover:text-ink-deep transition-colors">Trang chủ</Link>
         <ChevronRight size={12} className="text-stone" />
         <span className="text-ink-deep font-bold">{categoryTitle}</span>
       </nav>
 
-      {/* 2. Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-hairline-soft">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -595,7 +591,7 @@ export const ProductListPage: React.FC = () => {
         )}
       </div>
 
-      {/* 3. Category Navigation Pill Tabs: Render động toàn bộ danh mục gốc từ GET /api/v1/categories */}
+      {/* Tab danh mục gốc */}
       {!isSearchMode && (
         <div className="relative -mt-2 flex items-center gap-1.5">
           {canScrollCatLeft && (
@@ -697,7 +693,7 @@ export const ProductListPage: React.FC = () => {
         </div>
       )}
 
-      {/* 4. Active Filter Chips (Chỉ hiển thị khi KHÔNG ở chế độ tìm kiếm) */}
+      {/* Chip bộ lọc đang áp dụng */}
       {!isSearchMode && hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2 text-xs bg-surface-soft/60 border border-hairline-soft p-3 rounded-2xl">
           <span className="font-bold text-steel uppercase text-[11px] tracking-wider mr-1">Đang chọn:</span>
@@ -822,10 +818,7 @@ export const ProductListPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        {/* ========================================= */}
-        {/* DESKTOP SIDEBAR FILTERS (3 cols)          */}
-        {/* Ẩn hoàn toàn khi đang ở chế độ tìm kiếm   */}
-        {/* ========================================= */}
+        {/* Sidebar bộ lọc desktop (ẩn khi đang tìm kiếm) */}
         {!isSearchMode && (
         <aside className="hidden lg:block lg:col-span-3 space-y-4 sticky top-20">
           <div className="bg-canvas border border-hairline-soft rounded-2xl p-5 space-y-5 shadow-none max-h-[calc(100vh-100px)] overflow-y-auto no-scrollbar">
@@ -845,7 +838,6 @@ export const ProductListPage: React.FC = () => {
               )}
             </div>
 
-            {/* 0. DANH MỤC SẢN PHẨM */}
             {subcategories.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-2.5">
@@ -897,7 +889,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* 1. THƯƠNG HIỆU */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Hãng sản xuất</h2>
@@ -954,7 +945,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             </div>
 
-            {/* 2. KHOẢNG GIÁ */}
             <div className="pt-4 border-t border-hairline-soft space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Mức giá bán</h2>
@@ -990,12 +980,9 @@ export const ProductListPage: React.FC = () => {
               </div>
             </div>
 
-            {/* ========================================================= */}
-            {/* 3A. BỘ LỌC ĐIỆN THOẠI (Smartphone)                        */}
-            {/* ========================================================= */}
+            {/* Bộ lọc Điện thoại */}
             {(currentCategory === 'phone' || (currentCategory === 'all' && !currentCategoryId && !isSale)) && (
               <div className="pt-4 border-t border-hairline-soft space-y-4">
-                {/* ROM */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng bộ nhớ (ROM)</h2>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1017,7 +1004,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* RAM */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng RAM</h2>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -1039,7 +1025,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Nhu cầu */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Chọn theo nhu cầu</h2>
                   <div className="space-y-1.5">
@@ -1066,7 +1051,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Trả góp 0% */}
                 <div className="pt-2">
                   <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-charcoal select-none">
                     <input
@@ -1081,12 +1065,9 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* 3B. BỘ LỌC LAPTOP                                         */}
-            {/* ========================================================= */}
+            {/* Bộ lọc Laptop */}
             {currentCategory === 'laptop' && (
               <div className="pt-4 border-t border-hairline-soft space-y-4">
-                {/* CPU */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Vi xử lý (CPU)</h2>
                   <div className="space-y-1.5">
@@ -1112,7 +1093,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* RAM */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng RAM</h2>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -1134,7 +1114,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Ổ cứng SSD */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Ổ cứng lưu trữ SSD</h2>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1156,7 +1135,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Nhu cầu Laptop */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Nhu cầu sử dụng</h2>
                   <div className="space-y-1.5">
@@ -1184,12 +1162,9 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* 3C. BỘ LỌC MÁY TÍNH BẢNG (Tablet)                         */}
-            {/* ========================================================= */}
+            {/* Bộ lọc Máy tính bảng */}
             {currentCategory === 'tablet' && (
               <div className="pt-4 border-t border-hairline-soft space-y-4">
-                {/* ROM */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Bộ nhớ lưu trữ</h2>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1211,7 +1186,6 @@ export const ProductListPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Kết nối */}
                 <div>
                   <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Kết nối mạng</h2>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1238,12 +1212,9 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* 3D. BỘ LỌC PHỤ KIỆN DI ĐỘNG                               */}
-            {/* ========================================================= */}
+            {/* Bộ lọc Phụ kiện */}
             {currentCategory === 'accessory' && (
               <div className="pt-4 border-t border-hairline-soft space-y-4">
-                {/* Chuẩn kết nối */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Chuẩn sạc & Kết nối</h2>
@@ -1281,9 +1252,7 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* 3E. BỘ LỌC FLASH SALE                                     */}
-            {/* ========================================================= */}
+            {/* Bộ lọc Flash Sale */}
             {isSale && (
               <div className="pt-4 border-t border-hairline-soft space-y-4">
                 <div>
@@ -1317,12 +1286,9 @@ export const ProductListPage: React.FC = () => {
         </aside>
         )}
 
-        {/* ========================================= */}
-        {/* MAIN PRODUCT GRID (12 cols khi tìm kiếm)  */}
-        {/* ========================================= */}
+        {/* Lưới sản phẩm chính */}
         <div ref={productsGridRef} className={isSearchMode ? "lg:col-span-12 space-y-6" : "lg:col-span-9 space-y-6"}>
           
-          {/* Thanh sắp xếp */}
           <div className="bg-canvas border border-hairline-soft rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-none">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-charcoal flex items-center gap-1.5">
@@ -1356,7 +1322,6 @@ export const ProductListPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Grid Products */}
           {isInitialLoading ? (
             <div className={`grid grid-cols-2 sm:grid-cols-2 ${isSearchMode ? 'md:grid-cols-3 lg:grid-cols-4' : 'md:grid-cols-3'} gap-4 sm:gap-5 items-stretch`}>
               {Array.from({ length: itemsPerPage }).map((_, i) => (
@@ -1400,7 +1365,6 @@ export const ProductListPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Pagination Controls */}
               {totalPages > 1 && (
                 <div className="pt-6 border-t border-hairline-soft flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
                   <div className="text-steel">
@@ -1422,9 +1386,7 @@ export const ProductListPage: React.FC = () => {
 
       </div>
 
-      {/* ========================================= */}
-      {/* MOBILE FILTER MODAL DRAWER               */}
-      {/* ========================================= */}
+      {/* Drawer bộ lọc mobile */}
       <AccessibleModal
         isOpen={!isSearchMode && isMobileFilterOpen}
         onClose={() => setIsMobileFilterOpen(false)}
@@ -1432,7 +1394,6 @@ export const ProductListPage: React.FC = () => {
         backdropClassName="!z-[60] !p-0 !items-stretch !justify-end bg-slate-950/65 backdrop-blur-sm"
         className="bg-canvas w-[min(21rem,90vw)] h-full flex flex-col overflow-hidden shadow-elevated"
       >
-        {/* Header cố định */}
         <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-hairline-soft bg-canvas">
           <span className="font-bold text-sm text-ink-deep uppercase tracking-wider">Bộ lọc sản phẩm</span>
           <button
@@ -1445,10 +1406,8 @@ export const ProductListPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Nội dung lọc cuộn độc lập */}
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-5">
 
-            {/* Danh mục con */}
             {subcategories.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -1496,7 +1455,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* Hãng */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Thương hiệu</h2>
@@ -1553,7 +1511,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Mức giá */}
             <div className="pt-3 border-t border-hairline-soft space-y-2">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Khoảng giá</h2>
@@ -1579,7 +1536,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             </div>
 
-            {/* ROM / RAM (Mobile) */}
             {(currentCategory === 'phone' || currentCategory === 'tablet') && (
               <div className="pt-3 border-t border-hairline-soft space-y-3">
                 <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Bộ nhớ ROM</h2>
@@ -1600,7 +1556,6 @@ export const ProductListPage: React.FC = () => {
               </div>
             )}
 
-            {/* Chuẩn sạc & Kết nối (Mobile Phụ kiện) */}
             {currentCategory === 'accessory' && (
               <div className="pt-3 border-t border-hairline-soft space-y-2">
                 <div className="flex items-center justify-between">

@@ -1,12 +1,11 @@
 /**
- * Maps Vietnamese / English hardware color names from backend SKUs
- * to accurate hex swatches for ProductCard and VariantSelector.
+ * Ánh xạ tên màu (tiếng Việt/Anh) từ SKU backend sang mã hex cho swatch màu.
  */
 export function resolveColorHex(colorName?: string): string {
   const raw = (colorName || '').trim().toLowerCase();
   if (!raw) return '#94a3b8';
 
-  // Specific Apple / flagship titanium & finish names first
+  // Ưu tiên khớp các tên màu titan/flagship đặc thù trước
   if (raw.includes('sa mạc') || raw.includes('desert')) return '#c9a98d';
   if (raw.includes('titan tự nhiên') || raw.includes('natural')) return '#b8b2a6';
   if (raw.includes('titan xanh') || raw.includes('xanh titan')) return '#3b556e';

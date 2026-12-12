@@ -58,7 +58,6 @@ export const PortalPagination: React.FC<PortalPaginationProps> = ({
         )}
       </div>
 
-      {/* Điều khiển chuyển trang (Animated Spring Pill Pagination) */}
       {totalPages >= 1 && (
         <AnimatedPagination
           currentPage={safeCurrentPage}

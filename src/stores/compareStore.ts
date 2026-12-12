@@ -43,7 +43,7 @@ const getInitialState = () => {
       }
     }
   } catch {
-    // Ignore storage parse error
+    // Bỏ qua lỗi đọc storage
   }
   return {
     productIds: [],
@@ -64,7 +64,7 @@ const saveState = (state: {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
   } catch {
-    // Ignore storage quota error
+    // Bỏ qua lỗi vượt hạn mức storage
   }
 };
 

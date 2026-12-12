@@ -21,9 +21,7 @@ const FloatingDevice: React.FC<DeviceCardProps> = ({ className = '', spec, child
 );
 
 /**
- * Floating tech-devices background for AuthPage (login, register, forgot password).
- * Preserves the 6-device ecosystem layout and adds cursor spotlight, 3D tilt parallax,
- * ecosystem sync beams, sonar ripples, deep-layer hardware rings, and spec pills.
+ * Nền thiết bị bay cho trang Auth (hiệu ứng spotlight theo chuột & tilt 3D).
  */
 export const TechDevicesBackdrop: React.FC = () => {
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -82,23 +80,19 @@ export const TechDevicesBackdrop: React.FC = () => {
       aria-hidden="true"
       className="auth-tech-backdrop pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
-      {/* Ambient cobalt radial glows */}
       <div className="auth-tech-glow auth-tech-glow-1" />
       <div className="auth-tech-glow auth-tech-glow-2" />
 
-      {/* Interactive Cursor Spotlight */}
       <div className="auth-tech-spotlight" />
 
-      {/* Architectural dot grid + 3D perspective floor grid */}
       <div className="auth-tech-grid" />
       <div className="auth-tech-floor-grid" />
 
-      {/* Center Sonar / Ecosystem Sync Ripples */}
       <div className="auth-sonar-ring auth-sonar-1" />
       <div className="auth-sonar-ring auth-sonar-2" />
       <div className="auth-sonar-ring auth-sonar-3" />
 
-      {/* Flowing cobalt circuit traces + Ecosystem Sync Arcs */}
+      {/* Mạch điện & tia kết nối giữa các thiết bị */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
@@ -114,14 +108,13 @@ export const TechDevicesBackdrop: React.FC = () => {
         <path d="M1440 690 H1190 L1110 610 H940" className="auth-circuit-base" />
         <path d="M1440 690 H1190 L1110 610 H940" className="auth-circuit-pulse auth-circuit-pulse-1" />
 
-        {/* Curved ecosystem sync beams linking outer devices to center */}
         <path d="M140 160 Q410 240 640 430" className="auth-sync-arc" />
         <path d="M1300 170 Q1030 250 800 430" className="auth-sync-arc auth-sync-arc-delay" />
         <path d="M160 760 Q430 650 640 480" className="auth-sync-arc auth-sync-arc-delay" />
         <path d="M1280 760 Q1010 650 800 480" className="auth-sync-arc" />
       </svg>
 
-      {/* Deep-layer Hardware Bokeh (MagSafe Ring & Camera Aperture) */}
+      {/* Chi tiết bokeh lớp sâu (vòng MagSafe & ống kính) */}
       <div className="auth-deep-prop auth-deep-magsafe">
         <svg viewBox="0 0 120 120" className="w-full h-full" fill="none">
           <circle cx="60" cy="60" r="42" className="auth-svg-ring" strokeWidth="7" strokeDasharray="195 28" strokeLinecap="round" />
@@ -136,7 +129,6 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </div>
 
-      {/* Animated orbital rings */}
       <div className="auth-tech-orbit auth-tech-orbit-1">
         <span className="auth-orbit-node auth-orbit-node-a" />
       </div>
@@ -144,7 +136,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         <span className="auth-orbit-node auth-orbit-node-c" />
       </div>
 
-      {/* 1. Flagship Smartphone (Top-Left) */}
+      {/* 1. Smartphone (góc trên trái) */}
       <FloatingDevice className="auth-dev-phone" spec="5G · 120Hz OLED">
         <svg viewBox="0 0 130 230" className="w-full h-full" fill="none">
           <defs>
@@ -183,7 +175,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* 2. Sleek Laptop / Ultrabook (Bottom-Left) */}
+      {/* 2. Laptop (góc dưới trái) */}
       <FloatingDevice className="auth-dev-laptop" spec="PRO · THUNDERBOLT">
         <svg viewBox="0 0 250 170" className="w-full h-full" fill="none">
           <rect x="30" y="14" width="190" height="116" rx="13" className="auth-svg-body" strokeWidth="2.4" />
@@ -208,7 +200,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* 3. Pro Tablet & Stylus (Mid-Left) */}
+      {/* 3. Tablet & bút cảm ứng (giữa trái) */}
       <FloatingDevice className="auth-dev-tablet" spec="2K · STYLUS">
         <svg viewBox="0 0 185 145" className="w-full h-full" fill="none">
           <rect x="38" y="10" width="104" height="7" rx="3.5" className="auth-svg-line" />
@@ -223,7 +215,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* 4. Smartwatch Ultra (Top-Right) */}
+      {/* 4. Smartwatch (góc trên phải) */}
       <FloatingDevice className="auth-dev-watch" spec="TITANIUM · GPS">
         <svg viewBox="0 0 136 176" className="w-full h-full" fill="none">
           <path d="M44 12 H92 L88 40 H48 L44 12 Z" className="auth-svg-chip" />
@@ -238,7 +230,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* 5. True Wireless Earbuds & Charging Case (Mid-Right) */}
+      {/* 5. Tai nghe true wireless (giữa phải) */}
       <FloatingDevice className="auth-dev-earbuds" spec="USB-C · 36H">
         <svg viewBox="0 0 140 140" className="w-full h-full" fill="none">
           <path d="M52 20 C60 13 80 13 88 20" className="auth-svg-ring auth-wave-pulse" strokeWidth="2.2" strokeLinecap="round" />
@@ -254,7 +246,7 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* 6. Wireless ANC Headphones (Bottom-Right) */}
+      {/* 6. Tai nghe chụp tai ANC (góc dưới phải) */}
       <FloatingDevice className="auth-dev-headphones" spec="ANC · HI-RES">
         <svg viewBox="0 0 176 170" className="w-full h-full" fill="none">
           <path
@@ -280,7 +272,6 @@ export const TechDevicesBackdrop: React.FC = () => {
         </svg>
       </FloatingDevice>
 
-      {/* Subtle micro cobalt particles */}
       <span className="auth-tech-dot auth-tech-dot-1" />
       <span className="auth-tech-dot auth-tech-dot-2" />
       <span className="auth-tech-dot auth-tech-dot-3" />

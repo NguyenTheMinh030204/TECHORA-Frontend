@@ -680,7 +680,7 @@ export const orderService = {
         const orderRes = await this.getOrderByCode(clean);
         if (orderRes) return orderRes;
       } catch {
-        // Ignored
+        // Bỏ qua lỗi
       }
     }
 

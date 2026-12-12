@@ -23,14 +23,12 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const baseClasses = 'inline-flex items-center justify-center font-bold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fb-blue disabled:opacity-50 disabled:cursor-not-allowed select-none';
 
-  // Sizing tokens
   const sizeClasses = {
     sm: 'text-xs px-5 py-2.5 gap-1.5',
     md: 'text-sm px-[30px] py-[14px] gap-2',
     lg: 'text-base px-9 py-4 gap-2.5',
   };
 
-  // Variants according to TECHORA Brand System
   const variantClasses = {
     marketing: 'bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep disabled:bg-disabled-text',
     buy: 'bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep disabled:bg-disabled-text',

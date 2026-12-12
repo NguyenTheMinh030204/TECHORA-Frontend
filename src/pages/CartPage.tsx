@@ -48,7 +48,7 @@ export const CartPage: React.FC = () => {
   const { showToast } = useToastStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  // Kiểm tra xác thực: Nếu là khách vãng lai hoặc phiên vừa hết hạn khi vào giỏ hàng thì chuyển hướng sang đăng nhập
+  // Chưa đăng nhập hoặc hết phiên thì đẩy về trang auth
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (!token || !isAuthenticated) {
@@ -59,7 +59,7 @@ export const CartPage: React.FC = () => {
     fetchCart();
   }, [isAuthenticated, fetchCart, navigate, showToast]);
 
-  // Reset any direct buy now session when visiting regular cart
+  // Xóa phiên Mua ngay khi quay lại giỏ hàng thường
   useEffect(() => {
     setBuyNowItem(null);
   }, [setBuyNowItem]);
@@ -116,7 +116,6 @@ export const CartPage: React.FC = () => {
     }
   };
 
-  // API 6.5: GET /api/v1/vouchers/valid
   useEffect(() => {
     refreshValidVouchers();
   }, []);
@@ -199,7 +198,6 @@ export const CartPage: React.FC = () => {
     };
   }, [appliedVoucher, subtotal, showToast]);
 
-  // API 6.6: POST /api/v1/vouchers/apply
   const applyVoucherByCode = async (codeToApply: string) => {
     const cleanCode = codeToApply.trim().toUpperCase();
     setIsApplyingVoucher(true);
@@ -364,7 +362,6 @@ export const CartPage: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
-      {/* Top Title & Clear Cart */}
       <div className="flex items-center justify-between pb-4 border-b border-hairline-soft">
         <div>
           <h1 className="text-2xl font-medium text-ink-deep tracking-tight">
@@ -396,9 +393,8 @@ export const CartPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Items List (7 cols) */}
+        {/* Danh sách sản phẩm trong giỏ */}
         <div className="lg:col-span-7 bg-canvas border border-hairline-soft rounded-xxl shadow-none overflow-hidden">
-          {/* Select All Bar */}
           <div className="p-4 bg-surface-soft/60 border-b border-hairline-soft flex items-center justify-between text-xs">
             <label className="flex items-center gap-2.5 cursor-pointer font-bold text-ink-deep select-none">
               <input
@@ -445,7 +441,6 @@ export const CartPage: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
-                    {/* Select Checkbox for item */}
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -536,7 +531,6 @@ export const CartPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0">
-                    {/* Price Desktop */}
                     <div className="hidden sm:block text-right">
                       <div className="text-sm font-bold text-ink-deep">
                         {formatVND(item.price)}
@@ -548,7 +542,6 @@ export const CartPage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Quantity Controls */}
                     <div className="flex items-center border border-hairline-soft rounded-full bg-surface-soft px-1 py-0.5">
                       <button
                         onClick={() => handleQuantityDelta(item.id, -1)}
@@ -579,7 +572,6 @@ export const CartPage: React.FC = () => {
                       </button>
                     </div>
 
-                    {/* Remove button */}
                     <button
                       onClick={async () => {
                         await removeItem(item.id);
@@ -597,13 +589,12 @@ export const CartPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Order Summary Right (5 cols) */}
+        {/* Tóm tắt đơn hàng & thanh toán */}
         <div className="lg:col-span-5 bg-canvas border border-hairline-soft rounded-xl p-6 space-y-5 shadow-sticky">
           <h3 className="font-bold text-xs text-ink-deep uppercase tracking-wider pb-3 border-b border-hairline-soft">
             Tóm tắt chi phí đơn hàng
           </h3>
 
-          {/* Nhập mã giảm giá */}
           <form onSubmit={handleApplyVoucher} className="space-y-2">
             <label
               htmlFor="cart-voucher-input"
@@ -656,7 +647,6 @@ export const CartPage: React.FC = () => {
             )}
           </form>
 
-          {/* Quick Voucher Selection List */}
           <div className="space-y-2 pt-1">
             <span className="text-[11px] font-semibold text-steel block">
               Mã giảm giá gợi ý có sẵn:
@@ -686,7 +676,6 @@ export const CartPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Price Breakdown */}
           <div className="space-y-2.5 text-xs pt-3 border-t border-hairline-soft text-charcoal">
             <div className="flex justify-between">
               <span>Tạm tính ({selectedCount} món đã chọn):</span>
@@ -714,7 +703,6 @@ export const CartPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Checkout Navigation Button: Cobalt Buy CTA */}
           <button
             onClick={handleProceedToCheckout}
             disabled={selectedCount === 0}

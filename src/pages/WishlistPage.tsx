@@ -108,7 +108,6 @@ export const WishlistPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <h1 className="text-2xl font-medium text-ink-deep tracking-tight flex items-center gap-2.5">
@@ -126,7 +125,6 @@ export const WishlistPage: React.FC = () => {
         </Link>
       </div>
 
-      {/* Grid */}
       {isLoading? (
         <div className="py-24 text-center text-steel text-xs">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />

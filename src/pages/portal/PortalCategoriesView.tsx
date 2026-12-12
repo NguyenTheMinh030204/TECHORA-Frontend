@@ -22,7 +22,6 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-// Chuyển đổi tên tiếng Việt thành slug chuẩn SEO URL
 function generateSlug(str: string): string {
   return str
     .toLowerCase()
@@ -74,14 +73,12 @@ export const PortalCategoriesView: React.FC = () => {
   const { showToast } = useToastStore();
   const isAdmin = user?.role === 'ADMIN';
 
-  // State danh mục
   const [categoryTree, setCategoryTree] = useState<CategoryItem[]>([]);
   const [flatCategories, setFlatCategories] = useState<FlatCategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
   const [name, setName] = useState('');
@@ -95,7 +92,6 @@ export const PortalCategoriesView: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Tải danh sách danh mục từ API 3.1
   const loadCategories = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
@@ -130,7 +126,6 @@ export const PortalCategoriesView: React.FC = () => {
     loadCategories();
   }, [loadCategories]);
 
-  // Mở modal Thêm mới
   const handleOpenAddModal = (defaultParentId?: number | null) => {
     setEditingCategory(null);
     setName('');
@@ -145,7 +140,6 @@ export const PortalCategoriesView: React.FC = () => {
     setShowModal(true);
   };
 
-  // Mở modal Chỉnh sửa
   const handleOpenEditModal = (cat: CategoryItem) => {
     setEditingCategory(cat);
     setName(cat.name);
@@ -186,7 +180,6 @@ export const PortalCategoriesView: React.FC = () => {
     });
   };
 
-  // Xử lý lưu danh mục (API 3.3 Create hoặc API 3.4 Update)
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -252,11 +245,9 @@ export const PortalCategoriesView: React.FC = () => {
 
     try {
       if (editingCategory) {
-        // API 3.4: PUT /api/v1/admin/categories/{id}
         const res = await categoryService.updateCategory(editingCategory.categoryId, payload);
         showToast(res.message || `Cập nhật danh mục "${name}" thành công!`, 'success');
       } else {
-        // API 3.3: POST /api/v1/admin/categories
         const res = await categoryService.createCategory(payload);
         showToast(res.message || `Thêm danh mục mới "${name}" thành công!`, 'success');
       }
@@ -272,7 +263,6 @@ export const PortalCategoriesView: React.FC = () => {
     }
   };
 
-  // Xử lý bật/tắt hiển thị danh mục nhanh
   const handleToggleVisibility = async (cat: CategoryItem) => {
     const nextVisible = !cat.isVisible;
     if (!nextVisible && !(await confirmHideCategory(cat))) {
@@ -294,7 +284,7 @@ export const PortalCategoriesView: React.FC = () => {
     }
   };
 
-  // Xử lý xóa danh mục (API 3.5: DELETE /api/v1/admin/categories/{id} - Chặn hoàn toàn nếu có sản phẩm hoặc danh mục con)
+  // Chặn xóa danh mục nếu còn danh mục con hoặc sản phẩm liên kết
   const handleDeleteCategory = async (cat: CategoryItem) => {
     if (!isAdmin) {
       showToast('Chỉ tài khoản Quản trị viên (ADMIN) mới có quyền xóa danh mục!', 'error');
@@ -341,14 +331,12 @@ export const PortalCategoriesView: React.FC = () => {
     }
   };
 
-  // Lọc danh sách theo từ khóa tìm kiếm
   const filtered = flatCategories.filter(c => 
     c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (c.slug && c.slug.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (c.description && c.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  // Thống kê nhanh
   const totalRoot = categoryTree.length;
   const totalSub = flatCategories.length - totalRoot;
   const totalHidden = flatCategories.filter(c => !c.isVisible).length;
@@ -405,7 +393,6 @@ export const PortalCategoriesView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       
-      {/* Header & Metric Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -443,7 +430,6 @@ export const PortalCategoriesView: React.FC = () => {
         </div>
       )}
 
-      {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Tổng danh mục</div>
@@ -470,7 +456,6 @@ export const PortalCategoriesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Toolbar Filter & Search */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
           <div className="relative w-full md:w-96">
@@ -490,7 +475,6 @@ export const PortalCategoriesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Categories Table */}
       <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -526,7 +510,6 @@ export const PortalCategoriesView: React.FC = () => {
 
                   return (
                     <tr key={cat.categoryId} className="hover:bg-slate-50/70 transition-colors">
-                      {/* Tên danh mục */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div 
                           className="flex items-center gap-2.5" 
@@ -562,12 +545,10 @@ export const PortalCategoriesView: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Slug */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-500">
                         /{cat.slug || generateSlug(cat.name)}
                       </td>
 
-                      {/* Danh mục cha */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {isRoot ? (
                           <span className="text-[11px] text-slate-400 italic">— (Cấp cao nhất)</span>
@@ -579,7 +560,6 @@ export const PortalCategoriesView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Số sản phẩm */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap font-mono font-bold text-slate-800">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs">
                           <Package size={12} className="text-slate-400" />
@@ -587,7 +567,6 @@ export const PortalCategoriesView: React.FC = () => {
                         </span>
                       </td>
 
-                      {/* Trạng thái hiển thị */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <button
                           onClick={() => handleToggleVisibility(cat)}
@@ -608,7 +587,6 @@ export const PortalCategoriesView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Thao tác */}
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {cat.depth < 4 && (
@@ -655,7 +633,7 @@ export const PortalCategoriesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal Add / Edit Category */}
+      {/* Modal thêm / sửa danh mục */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form 
@@ -763,7 +741,7 @@ export const PortalCategoriesView: React.FC = () => {
                 </span>
               </label>
 
-              {/* Variant Schema Preview & Editor */}
+              {/* Cấu hình thuộc tính biến thể */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -799,7 +777,6 @@ export const PortalCategoriesView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Read-only chips preview */}
                 <div className="flex flex-wrap gap-1.5">
                   {(variantSchemaFields.length > 0 ? variantSchemaFields : inheritedSchema).map((f, idx) => (
                     <span

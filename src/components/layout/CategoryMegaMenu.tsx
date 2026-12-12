@@ -37,7 +37,6 @@ export const CategoryMegaMenu: React.FC = () => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
-  // State nạp động từ DB
   const [products, setProducts] = useState<Product[]>([]);
   const [bestSellerIds, setBestSellerIds] = useState<Set<number>>(new Set());
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -45,7 +44,6 @@ export const CategoryMegaMenu: React.FC = () => {
   const [activePromotions, setActivePromotions] = useState<ActivePromotion[]>([]);
   const [validVouchers, setValidVouchers] = useState<ValidVoucherItem[]>([]);
 
-  // Đóng khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -171,7 +169,6 @@ export const CategoryMegaMenu: React.FC = () => {
         }
       }}
     >
-      {/* Nút trigger Danh mục */}
       <button
         ref={triggerRef}
         type="button"
@@ -188,14 +185,13 @@ export const CategoryMegaMenu: React.FC = () => {
         <ChevronDown size={13} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* Flyout Mega Menu Container */}
       {isOpen && (
         <div
           onMouseLeave={() => setIsOpen(false)}
           className="absolute left-0 top-full pt-2 z-50 ng-menu-enter"
         >
           <div className="bg-canvas border border-hairline-soft rounded-2xl shadow-summary flex overflow-hidden w-[820px] lg:w-[940px] text-xs max-h-[520px]">
-            {/* CỘT TRÁI: Danh mục gốc render động từ GET /api/v1/categories */}
+            {/* Cột trái: danh mục gốc từ API */}
             <div className="w-60 bg-surface-soft/60 border-r border-hairline-soft p-2.5 space-y-1 flex-shrink-0 overflow-y-auto">
               <div className="px-3 py-1.5 text-[10px] font-bold text-steel uppercase tracking-wider">
                 Ngành hàng kinh doanh
@@ -228,7 +224,6 @@ export const CategoryMegaMenu: React.FC = () => {
                 );
               })}
 
-              {/* Khuyến mãi Flash Sale */}
               <button
                 type="button"
                 onMouseEnter={() => setActiveTab('sale')}
@@ -251,7 +246,6 @@ export const CategoryMegaMenu: React.FC = () => {
                 </div>
               </button>
 
-              {/* Hỗ trợ & Câu hỏi thường gặp */}
               <div className="pt-2 mt-2 border-t border-hairline-soft">
                 <button
                   type="button"
@@ -267,7 +261,7 @@ export const CategoryMegaMenu: React.FC = () => {
               </div>
             </div>
 
-            {/* CỘT PHẢI: Nội dung Mega Menu chi tiết theo danh mục gốc đang chọn */}
+            {/* Cột phải: nội dung chi tiết theo danh mục đang chọn */}
             <div className="flex-1 p-6 overflow-y-auto bg-canvas">
               {activeTab !== 'sale' && activeRootCat && (
                 <div className="grid grid-cols-2 gap-8">
@@ -402,10 +396,9 @@ export const CategoryMegaMenu: React.FC = () => {
                 </div>
               )}
 
-              {/* TAB KHUYẾN MÃI GIỜ VÀNG */}
+              {/* Tab khuyến mãi Flash Sale */}
               {activeTab === 'sale' && (
                 <div className="grid grid-cols-[1fr_1.28fr_1fr] gap-5">
-                  {/* Chiến dịch ưu đãi giờ vàng */}
                   <div className="space-y-3">
                     <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                       <Flame size={14} className="text-critical" />
@@ -435,7 +428,6 @@ export const CategoryMegaMenu: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Mã giảm giá độc quyền */}
                   <div className="space-y-3">
                     <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                       <Tag size={14} className="text-primary" />
@@ -463,7 +455,6 @@ export const CategoryMegaMenu: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Đặc quyền mua sắm & chính sách */}
                   <div className="space-y-3">
                     <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                       <Gift size={14} className="text-success" />

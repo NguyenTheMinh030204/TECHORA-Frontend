@@ -196,14 +196,12 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
         setCopied(true);
         onCopyCode?.(voucher.code);
       } catch {
-        // Ignore clipboard failure silently
+        // Bỏ qua nếu trình duyệt chặn clipboard
       }
     }
   };
 
-  // ============================================================================
-  // VARIANT: MINI (Mega Menu / Quick Showcase)
-  // ============================================================================
+  // Variant mini (hiển thị trong Mega Menu / danh sách gọn)
   if (variant === 'mini') {
     const minOrderCompact = minOrder > 0 ? `Đơn từ ${formatCompactVND(minOrder)}` : 'Mọi đơn';
     const minOrderFull =
@@ -219,7 +217,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
       <div
         className={`group relative rounded-lg border transition-all overflow-hidden flex items-stretch min-w-0 hover:shadow-xs ${styles.cardBorder} ${styles.cardBg} ${className}`}
       >
-        {/* Left coupon stub with fine scalloped edge & compact TECHORA logo */}
         <div
           className={`relative w-[60px] shrink-0 pl-2 pr-1 py-1.5 flex flex-col items-center justify-center text-center border-r border-dashed border-white/35 ${styles.stubBg}`}
         >
@@ -232,7 +229,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           </span>
         </div>
 
-        {/* Right info */}
         <div className="flex-1 min-w-0 px-2.5 py-1.5 flex flex-col justify-center gap-0.5">
           <div className="flex items-center justify-between gap-1.5 min-w-0">
             <span
@@ -280,9 +276,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
     );
   }
 
-  // ============================================================================
-  // VARIANT: SELECTABLE (CartPage & CheckoutPage)
-  // ============================================================================
+  // Variant selectable (dùng ở CartPage & CheckoutPage)
   if (variant === 'selectable') {
     const hasSubtotal = typeof orderSubtotal === 'number' && Number.isFinite(orderSubtotal);
     const isEligibleByOrder = !hasSubtotal || orderSubtotal >= minOrder;
@@ -319,7 +313,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
               : 'border-hairline-soft bg-surface-soft/75 opacity-55 grayscale-[30%] cursor-not-allowed'
         } ${className}`}
       >
-        {/* Left Ticket Stub with Scalloped Edge & TECHORA Logo (Compact) */}
         <div
           className={`w-[68px] sm:w-[74px] shrink-0 pl-2.5 pr-1.5 py-2 flex flex-col items-center justify-center text-center relative border-r border-dashed border-white/35 ${
             isSelected ? 'bg-primary-deep text-on-primary' : styles.stubBg
@@ -327,7 +320,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
         >
           <ScallopedLeftEdge />
 
-          {/* Top & bottom coupon notches */}
+          {/* Vết khuyết trên dưới của cuống voucher */}
           <span
             aria-hidden="true"
             className={`absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full border border-hairline-soft ${notchBgClass}`}
@@ -348,7 +341,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           </span>
         </div>
 
-        {/* Right Details */}
         <div className="flex-1 min-w-0 p-2 sm:p-2.5 flex flex-col justify-between gap-1">
           <div className="flex items-start justify-between gap-1.5 min-w-0">
             <div className="min-w-0 flex-1">
@@ -407,7 +399,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
             <span className="text-steel"> • Đơn từ {formatVND(minOrder)}</span>
           </div>
 
-          {/* HSD */}
           <div className="flex items-center justify-end gap-2 text-[10px] text-steel">
             <span className="font-mono shrink-0">
               HSD: {formatVoucherShortDate(voucher.expiredAt)}
@@ -418,9 +409,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
     );
   }
 
-  // ============================================================================
-  // VARIANT: PORTAL (Compact Horizontal Coupon matching Client Coupon Style)
-  // ============================================================================
+  // Variant portal (giao diện quản trị)
   const isExpired = status === 'EXPIRED';
   const progressBarTone =
     status === 'ACTIVE' && !usage.isUnlimited && usage.percent >= 80
@@ -431,13 +420,12 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
     <article
       className={`relative rounded-xl border transition-all flex items-stretch h-full min-w-0 overflow-hidden shadow-xs ${styles.cardBorder} ${styles.cardBg} ${className}`}
     >
-      {/* Left Ticket Stub with Scalloped Edge & TECHORA Logo */}
       <div
         className={`w-28 sm:w-32 shrink-0 pl-3.5 pr-2 py-3 flex flex-col items-center justify-center text-center relative border-r border-dashed border-white/35 ${styles.stubBg}`}
       >
         <ScallopedLeftEdge />
 
-        {/* Top & bottom coupon notches */}
+        {/* Vết khuyết trên dưới của cuống voucher */}
         <span
           aria-hidden="true"
           className={`absolute -top-2 -right-2 w-4 h-4 rounded-full border border-hairline-soft ${notchBgClass}`}
@@ -460,9 +448,7 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
         </span>
       </div>
 
-      {/* Right Body: Compact, scannable layout */}
       <div className="flex-1 min-w-0 p-3 flex flex-col justify-between gap-2">
-        {/* Top Row: Voucher Name + Status Pill */}
         <div className="flex items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 flex-1">
             <div
@@ -491,7 +477,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           </span>
         </div>
 
-        {/* Code + Copy + Min Order */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-soft border border-dashed border-hairline min-w-0">
             <span
@@ -530,7 +515,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           </span>
         </div>
 
-        {/* Time Window */}
         <div className="flex items-center gap-x-3 gap-y-0.5 flex-wrap text-[10px] text-steel font-mono">
           <span
             className={`inline-flex items-center gap-1 ${
@@ -551,7 +535,6 @@ export const VoucherCard: React.FC<VoucherCardProps> = ({
           </span>
         </div>
 
-        {/* Bottom Row: Usage Progress + Admin Toggle */}
         <div className="pt-1.5 border-t border-hairline-soft/70 flex items-center justify-between gap-3">
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center justify-between gap-2 text-[10px]">

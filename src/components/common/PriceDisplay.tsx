@@ -23,7 +23,6 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
     ? Math.round(((listPrice - salePrice) / listPrice) * 100)
     : 0;
 
-  // Typography hierarchy from DESIGN-meta.md
   const sizeClasses = {
     sm: 'text-sm font-bold text-ink-deep',
     md: 'text-base font-bold text-ink-deep',

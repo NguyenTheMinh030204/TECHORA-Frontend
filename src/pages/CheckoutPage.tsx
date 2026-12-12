@@ -74,7 +74,6 @@ export const CheckoutPage: React.FC = () => {
   const addresses = user?.addresses || [];
   const hasAddresses = addresses.length > 0;
 
-  // Selected address state
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(() => {
     const def = addresses.find(a => a.isDefault) || addresses[0];
     return def? def.addressId: null;
@@ -82,7 +81,6 @@ export const CheckoutPage: React.FC = () => {
 
   const [isAddingNewAddress, setIsAddingNewAddress] = useState<boolean>(!hasAddresses);
 
-  // Address fields for order submission
   const defaultAddr = addresses.find(a => a.isDefault) || addresses[0];
   const [fullName, setFullName] = useState(defaultAddr?.recipientName || user?.fullName || '');
   const [phone, setPhone] = useState(defaultAddr?.phone || user?.phone || '');
@@ -92,7 +90,7 @@ export const CheckoutPage: React.FC = () => {
   const [addressLine, setAddressLine] = useState(defaultAddr?.addressLine || '');
   const [note, setNote] = useState('');
 
-  // New address form fields (2-tier: Tỉnh/Thành phố -> Xã/Phường)
+  // Form thêm địa chỉ mới (2 cấp: Tỉnh/Thành -> Xã/Phường)
   const [newRecipient, setNewRecipient] = useState(user?.fullName || '');
   const [newPhone, setNewPhone] = useState(user?.phone || '');
   const [newAddressVal, setNewAddressVal] = useState<AddressSelectorValue>({
@@ -170,7 +168,7 @@ export const CheckoutPage: React.FC = () => {
   const totalAmount = Math.max(0, subtotal - voucherDiscount + shippingFee);
   const fullTotalBeforeDiscount = Math.max(0, subtotal + shippingFee);
 
-  // Smooth cubic ease-out number tween for totalAmount when voucher is applied/removed
+  // Hiệu ứng chạy số mượt cho tổng tiền khi áp/gỡ voucher
   const [animatedTotal, setAnimatedTotal] = useState(totalAmount);
   const animatedTotalRef = useRef(totalAmount);
   useEffect(() => {
@@ -328,7 +326,7 @@ export const CheckoutPage: React.FC = () => {
     return { priceChanged, voucherChanged, voucherNotice, latestItems, latestTotal, latestVoucher };
   };
 
-  // API 6.5: GET /api/v1/vouchers/valid + đồng bộ giá mới nhất khi vào trang thanh toán
+  // Tải voucher hợp lệ và đồng bộ giá mới nhất khi vào trang checkout
   useEffect(() => {
     if (isAuthenticated && user) {
       fetchAddresses().catch(() => {});
@@ -341,7 +339,7 @@ export const CheckoutPage: React.FC = () => {
     }
   }, []);
 
-  // Sync address selection when addresses or selection changes
+  // Đồng bộ form địa chỉ theo địa chỉ đang chọn
   useEffect(() => {
     if (addresses.length > 0) {
       const active = addresses.find(a => a.addressId === selectedAddressId) || addresses.find(a => a.isDefault) || addresses[0];
@@ -407,7 +405,6 @@ export const CheckoutPage: React.FC = () => {
 
     setIsSavingAddress(true);
     try {
-      // API 2.4: POST /api/v1/users/addresses
       const res = await userService.addAddress({
         recipientName: newRecipient.trim(),
         phone: cleanPhone,
@@ -420,7 +417,6 @@ export const CheckoutPage: React.FC = () => {
         isDefault: isDefaultSetting,
       });
 
-      // Synchronize address list from backend
       await fetchAddresses();
 
       if (res.data?.addressId) {
@@ -455,7 +451,6 @@ export const CheckoutPage: React.FC = () => {
     }
   };
 
-  // API 6.6: POST /api/v1/vouchers/apply
   const applyVoucher = async (code: string) => {
     if (isApplyingVoucher) return;
     const cleanCode = code.trim().toUpperCase();
@@ -510,7 +505,6 @@ export const CheckoutPage: React.FC = () => {
         if (!saved) return;
       }
 
-      // Form Validation
       if (!fullName.trim()) {
         setErrorMsg('Vui lòng chọn hoặc nhập họ tên người nhận hàng.');
         return;
@@ -605,7 +599,7 @@ export const CheckoutPage: React.FC = () => {
       );
       checkoutIdempotencyKeyRef.current = null;
 
-      // API 10.1: POST /api/v1/payments/create-intent (Chỉ tạo QR Intent cho hình thức Chuyển khoản ngân hàng)
+      // Chỉ tạo QR payment intent khi chọn chuyển khoản ngân hàng
       if (paymentMethod === 'SIMULATED_TRANSFER' || (paymentMethod as any) === 'BANK_TRANSFER') {
         try {
           await paymentService.createPaymentIntent({
@@ -618,7 +612,6 @@ export const CheckoutPage: React.FC = () => {
         }
       }
 
-      // Quản lý dọn dẹp sau khi tạo đơn thành công:
       if (isBuyNow) {
         // Mua ngay: chỉ xóa buyNowItem, giữ nguyên giỏ hàng
         clearBuyNowItem();
@@ -627,7 +620,6 @@ export const CheckoutPage: React.FC = () => {
         await removeItems(checkoutItems.map(i => i.id));
       }
 
-      // Điều hướng đến trang thông báo thành công / tra cứu đơn
       navigate(`/orders?code=${res.orderCode}&created=true`);
     } catch (err: any) {
       // Nếu BE từ chối do giá/voucher vừa hết hạn ở giây cuối, tự động làm mới UI không cần F5
@@ -671,7 +663,6 @@ export const CheckoutPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
-      {/* Breadcrumb */}
       <nav className="text-xs text-steel flex items-center gap-2 flex-wrap">
         <Link to="/" className="hover:text-primary transition-colors">Trang chủ</Link>
         <span>/</span>
@@ -686,7 +677,6 @@ export const CheckoutPage: React.FC = () => {
 
       <form ref={checkoutFormRef} onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Left Column: Delivery & Payment Details (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           
           {/* 1. Thông tin giao hàng */}
@@ -736,7 +726,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
 
-            {/* TRƯỜNG HỢP 1: Chưa có địa chỉ nào trong Sổ địa chỉ */}
+        {/* Chưa có địa chỉ nào */}
             {!hasAddresses && (
               <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-amber-900">
@@ -749,7 +739,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
 
-            {/* TRƯỜNG HỢP 2: Đã có danh sách địa chỉ và đang chọn */}
+        {/* Danh sách địa chỉ đã lưu */}
             {hasAddresses &&!isAddingNewAddress && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -803,7 +793,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
 
-            {/* FORM THÊM ĐỊA CHỈ MỚI VÀO SỔ ĐỊA CHỈ */}
+        {/* Form thêm địa chỉ mới */}
             {(isAddingNewAddress ||!hasAddresses) && (
               <div className="p-5 bg-surface-soft border border-hairline-soft rounded-xl space-y-4 text-xs">
                 <div className="flex items-center justify-between pb-2 border-b border-hairline-soft">
@@ -887,7 +877,6 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
 
-            {/* Ghi chú giao hàng */}
             <div className="text-xs pt-3 border-t border-hairline-soft">
               <label htmlFor="checkout-delivery-note" className="block text-charcoal font-medium mb-1.5">Ghi chú giao hàng</label>
               <input
@@ -970,7 +959,6 @@ export const CheckoutPage: React.FC = () => {
                 }
               />
 
-              {/* Thanh toán khi nhận hàng */}
               <label
                 ref={(el) => {
                   paymentCardRefs.current.COD = el;
@@ -1003,7 +991,6 @@ export const CheckoutPage: React.FC = () => {
                 <span className="ng-p443-rd mt-1" aria-hidden="true" />
               </label>
 
-              {/* Chuyển khoản qua mã QR */}
               <label
                 ref={(el) => {
                   paymentCardRefs.current.SIMULATED_TRANSFER = el;
@@ -1044,7 +1031,7 @@ export const CheckoutPage: React.FC = () => {
 
         </div>
 
-        {/* Right Column: Order Summary & Placement (5 cols) */}
+        {/* Cột phải: Tóm tắt đơn hàng & đặt mua */}
         <div className="lg:col-span-5 space-y-4 sticky top-24">
           
           <div className="bg-canvas border border-hairline-soft rounded-xl p-6 shadow-sticky space-y-5">
@@ -1057,7 +1044,6 @@ export const CheckoutPage: React.FC = () => {
               )}
             </h3>
 
-            {/* List items mini */}
             <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
               {checkoutItems.map((it) => (
                 <div key={it.id} className="flex gap-3 items-center text-xs">
@@ -1082,7 +1068,7 @@ export const CheckoutPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Chọn mã giảm giá (Animated Accordion + Shake + Chip Pop-in) */}
+            {/* Chọn mã giảm giá */}
             <div className="pt-3 border-t border-hairline-soft">
               <button
                 type="button"
@@ -1189,7 +1175,6 @@ export const CheckoutPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Quick Voucher Selection List */}
                   <div className="space-y-2 pt-1">
                     <span className="text-[11px] font-semibold text-steel block">
                       Mã giảm giá gợi ý có sẵn:
@@ -1218,7 +1203,6 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Financial Calculations */}
             <div className="space-y-2 text-xs pt-3 border-t border-hairline-soft text-charcoal">
               <div className="flex justify-between">
                 <span>Tạm tính hàng hóa:</span>
@@ -1261,7 +1245,6 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Submit Button: Slide to Pay Spring Slider */}
             <SlideToPayButton
               label="Trượt để xác nhận đặt hàng"
               submittingLabel="Đang tạo đơn..."

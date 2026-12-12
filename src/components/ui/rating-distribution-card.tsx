@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 export interface RatingDistributionCardProps {
   averageRating: number;
   totalReviews: number;
-  /** Counts ordered from 5 stars down to 1 star: [c5, c4, c3, c2, c1] */
+  /** Số lượt đánh giá theo thứ tự từ 5 sao xuống 1 sao: [c5, c4, c3, c2, c1] */
   distribution: [number, number, number, number, number];
-  /** Currently selected star filter (1..5) or null for all */
+  /** Mức sao đang lọc (1..5) hoặc null để hiện tất cả */
   selectedStar?: number | null;
   onSelectStar?: (star: number | null) => void;
   className?: string;
@@ -77,7 +77,7 @@ export const RatingDistributionCard: React.FC<RatingDistributionCardProps> = ({
     };
   }, [safeAvg, distribution]);
 
-  // Trigger animation when scrolled into view
+  // Chạy hiệu ứng khi cuộn tới vùng hiển thị
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
@@ -98,7 +98,7 @@ export const RatingDistributionCard: React.FC<RatingDistributionCardProps> = ({
     return () => io.disconnect();
   }, []);
 
-  // Cubic ease-out count-up for average rating
+  // Hiệu ứng chạy số điểm trung bình (cubic ease-out)
   useEffect(() => {
     if (!isIn) return;
     const reduced =

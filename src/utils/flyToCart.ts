@@ -1,6 +1,6 @@
 /**
- * Fly-to-cart quadratic Bezier arc animation + cart wiggle & badge bump
- * Inspired by Lucian UX/UI #442. Works with any visible `[data-cart-target="true"]` element.
+ * Hiệu ứng sản phẩm bay theo đường cong Bezier vào icon giỏ hàng + rung nhẹ icon (Lucian #442).
+ * Tự tìm phần tử `[data-cart-target="true"]` đang hiển thị trên màn hình.
  */
 export function triggerCartHit(target?: HTMLElement | null): void {
   const el = target ?? findVisibleCartTarget();

@@ -115,7 +115,7 @@ export const storageService = {
       try {
         origin = ` (${new URL(uploadUrl).origin})`;
       } catch {
-        // ignore invalid URL
+        // Bỏ qua URL không hợp lệ
       }
       const prefix = errorContext ? `${errorContext}: ` : '';
       throw new Error(

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* TECHORA Official Design Tokens (Deep Crimson UI Primary, distinct from bright danger/logout red) */
+  /* Token thiết kế TECHORA (đỏ đậm chủ đạo, tách biệt với màu danger/đăng xuất) */
   --color-primary: #B0141B;
   --color-primary-hover: #8E0F15;
   --color-primary-rgb: 176 20 27;
@@ -20,19 +20,19 @@
   --color-warning: #D97706;
   --color-danger: #EF4444;
 
-  --color-canvas-rgb: 255 255 255;       /* #FFFFFF - White */
-  --color-page-bg-rgb: 247 247 247;      /* #F7F7F7 - Background */
-  --color-surface-soft-rgb: 241 241 241; /* #F1F1F1 - Secondary Background */
-  --color-ink-deep-rgb: 23 23 23;        /* #171717 - Brand Black */
-  --color-ink-rgb: 32 32 32;             /* #202020 - Primary Text */
+  --color-canvas-rgb: 255 255 255;       /* #FFFFFF - Trắng */
+  --color-page-bg-rgb: 247 247 247;      /* #F7F7F7 - Nền trang */
+  --color-surface-soft-rgb: 241 241 241; /* #F1F1F1 - Nền phụ */
+  --color-ink-deep-rgb: 23 23 23;        /* #171717 - Đen thương hiệu */
+  --color-ink-rgb: 32 32 32;             /* #202020 - Chữ chính */
   --color-charcoal-rgb: 64 64 64;        /* #404040 */
   --color-slate-rgb: 82 82 82;           /* #525252 */
-  --color-steel-rgb: 115 115 115;        /* #737373 - Secondary Text */
+  --color-steel-rgb: 115 115 115;        /* #737373 - Chữ phụ */
   --color-stone-rgb: 140 140 140;        /* #8C8C8C */
   --color-hairline-rgb: 212 212 212;     /* #D4D4D4 */
-  --color-hairline-soft-rgb: 229 229 229;/* #E5E5E5 - Border */
+  --color-hairline-soft-rgb: 229 229 229;/* #E5E5E5 - Viền */
   --color-disabled-text-rgb: 163 163 163;/* #A3A3A3 */
-  --color-ink-button-rgb: 176 20 27;     /* #B0141B - TECHORA Deep Crimson Primary CTA */
+  --color-ink-button-rgb: 176 20 27;     /* #B0141B - Nút CTA chính */
   color-scheme: light;
 }
 
@@ -50,19 +50,19 @@
   --color-text-muted: #A3A3A3;
   --color-border: #2E2E2E;
 
-  --color-canvas-rgb: 15 15 15;          /* #0F0F0F - Deep Carbon Canvas */
+  --color-canvas-rgb: 15 15 15;          /* #0F0F0F - Nền tối chính */
   --color-page-bg-rgb: 15 15 15;         /* #0F0F0F */
-  --color-surface-soft-rgb: 28 28 28;    /* #1C1C1C - Elevated Neutral Surface */
-  --color-ink-deep-rgb: 250 250 250;     /* #FAFAFA - Crisp Headings */
-  --color-ink-rgb: 229 229 229;          /* #E5E5E5 - High-contrast Text */
-  --color-charcoal-rgb: 212 212 212;     /* #D4D4D4 - Secondary Text */
+  --color-surface-soft-rgb: 28 28 28;    /* #1C1C1C - Nền phụ nổi */
+  --color-ink-deep-rgb: 250 250 250;     /* #FAFAFA - Tiêu đề */
+  --color-ink-rgb: 229 229 229;          /* #E5E5E5 - Chữ chính tương phản cao */
+  --color-charcoal-rgb: 212 212 212;     /* #D4D4D4 - Chữ phụ */
   --color-slate-rgb: 163 163 163;        /* #A3A3A3 */
-  --color-steel-rgb: 163 163 163;        /* #A3A3A3 - Secondary Captions */
+  --color-steel-rgb: 163 163 163;        /* #A3A3A3 - Chú thích phụ */
   --color-stone-rgb: 115 115 115;        /* #737373 */
-  --color-hairline-rgb: 64 64 64;        /* #404040 - Input Borders */
-  --color-hairline-soft-rgb: 38 38 38;   /* #262626 - Subtle Borders */
+  --color-hairline-rgb: 64 64 64;        /* #404040 - Viền input */
+  --color-hairline-soft-rgb: 38 38 38;   /* #262626 - Viền mảnh */
   --color-disabled-text-rgb: 82 82 82;
-  --color-ink-button-rgb: 196 25 32;     /* #C41920 - TECHORA Deep Crimson CTA in Dark Mode */
+  --color-ink-button-rgb: 196 25 32;     /* #C41920 - Nút CTA chính chế độ tối */
   color-scheme: dark;
 }
 
@@ -89,7 +89,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Form control defaults */
+  /* Mặc định font cho form control */
   button,
   input,
   optgroup,
@@ -176,35 +176,35 @@
 }
 
 @layer components {
-  /* Marketing primary button: TECHORA Brand Red pill */
+  /* Nút chính marketing dạng pill đỏ TECHORA */
   .btn-marketing {
     @apply inline-flex items-center justify-center font-bold text-sm text-on-primary bg-primary rounded-full px-[30px] py-[14px] hover:bg-primary-deep active:bg-primary-deep transition-colors disabled:bg-disabled-text disabled:cursor-not-allowed;
     letter-spacing: -0.14px;
     line-height: 1.43;
   }
 
-  /* Commerce buy CTA: Cobalt pill */
+  /* Nút mua hàng CTA dạng pill */
   .btn-buy {
     @apply inline-flex items-center justify-center font-bold text-sm text-on-primary bg-primary rounded-full px-[30px] py-[14px] hover:bg-primary-deep active:bg-primary-deep transition-colors disabled:bg-disabled-text disabled:cursor-not-allowed;
     letter-spacing: -0.14px;
     line-height: 1.43;
   }
 
-  /* Secondary button: Outlined ghost pill */
+  /* Nút phụ viền đậm */
   .btn-secondary {
     @apply inline-flex items-center justify-center font-bold text-sm text-ink-deep bg-transparent border-2 border-ink-deep rounded-full px-[28px] py-[12px] hover:bg-surface-soft active:bg-hairline-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     letter-spacing: -0.14px;
     line-height: 1.43;
   }
 
-  /* Ghost button: Light outlined pill */
+  /* Nút ghost viền nhạt */
   .btn-ghost {
     @apply inline-flex items-center justify-center font-bold text-sm text-ink-deep bg-transparent border-2 border-hairline rounded-full px-[22px] py-[10px] hover:border-charcoal active:bg-surface-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     letter-spacing: -0.14px;
     line-height: 1.43;
   }
 
-  /* Category pill tab */
+  /* Tab danh mục dạng pill */
   .btn-pill-tab {
     @apply inline-flex items-center gap-2 text-sm font-bold text-ink bg-canvas border border-hairline rounded-full px-4 py-2 hover:border-slate transition-colors;
     letter-spacing: -0.14px;
@@ -217,23 +217,23 @@
     line-height: 1.43;
   }
 
-  /* Circular icon button (40x40px, AA floor) */
+  /* Nút icon tròn (40x40px) */
   .btn-icon-circular {
     @apply w-10 h-10 rounded-full bg-canvas border border-hairline-soft text-ink flex items-center justify-center hover:bg-surface-soft active:bg-hairline-soft transition-colors disabled:opacity-50;
   }
 
-  /* Standard text input (44px) */
+  /* Ô nhập văn bản chuẩn (44px) */
   .input-standard {
     @apply w-full h-[44px] px-3.5 bg-canvas text-ink text-base border border-hairline rounded-lg focus:outline-none focus:border-2 focus:border-fb-blue transition-all placeholder:text-steel;
     line-height: 1.5;
   }
 
-  /* Search pill (40px) */
+  /* Ô tìm kiếm dạng pill (40px) */
   .search-pill-input {
     @apply w-full h-[40px] pl-11 pr-24 bg-surface-soft text-ink text-sm rounded-full border border-transparent focus:border-hairline focus:bg-canvas focus:outline-none transition-all placeholder:text-steel;
   }
 
-  /* Card variations */
+  /* Các biến thể card */
   .card-feature {
     @apply bg-canvas rounded-xxxl p-8 border border-hairline-soft;
   }
@@ -252,7 +252,7 @@
 }
 
 @layer utilities {
-  /* Ensures TECHORA Brand Red primary tokens apply immediately even if Vite dev server cached tailwind.config.js */
+  /* Ép áp dụng token đỏ TECHORA ngay cả khi Vite dev server cache tailwind.config.js */
   .bg-primary {
     background-color: rgb(var(--color-primary-rgb, 215 25 32) / var(--tw-bg-opacity, 1));
   }
@@ -301,7 +301,7 @@
   }
 }
 
-/* Scrollbar styling */
+/* Tùy biến thanh cuộn */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -324,7 +324,7 @@
   background: #525252;
 }
 
-/* Hide scrollbar for clean horizontal pill bars */
+/* Ẩn thanh cuộn cho các thanh pill cuộn ngang */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -333,12 +333,12 @@
   scrollbar-width: none;
 }
 
-/* Dark mode helpers & overrides for legacy / utility classes */
+/* Ghi đè Dark mode cho các class tiện ích cũ */
 .dark .mix-blend-multiply {
   mix-blend-mode: normal !important;
 }
 
-/* Global Dark theme overrides for Admin portal and nested standard cards */
+/* Ghi đè Dark theme cho Admin portal và các card chuẩn */
 .dark .bg-white:not(.brand-logo-plate):not(.flash-sale-card):not(.flash-sale-digit):not(.flash-sale-nav-btn) {
   background-color: #171717 !important;
   border-color: #2A2A2A !important;
@@ -351,7 +351,7 @@
   background-color: rgba(23, 23, 23, 0.9) !important;
 }
 
-/* Brand logo plates: Always pure crisp white in both Light and Dark mode */
+/* Nền logo hãng luôn giữ màu trắng ở cả Light và Dark mode */
 .brand-logo-plate,
 .dark .brand-logo-plate,
 .dark [class*="brand-logo-plate"] {
@@ -364,8 +364,8 @@
   mix-blend-mode: normal !important;
 }
 
-/* Product image stage: soft neutral studio surface in both Light and Dark mode
-   so white-background product photos blend seamlessly without a harsh white square */
+/* Nền trưng bày ảnh sản phẩm: màu xám nhẹ ở cả Light và Dark mode
+   để ảnh sản phẩm nền trắng hòa tự nhiên, không bị khung trắng gắt */
 .product-image-stage {
   background-color: rgb(var(--color-surface-soft-rgb, 241 241 241));
 }
@@ -414,7 +414,7 @@
   color: #8A8A8A !important;
 }
 
-/* High-contrast vibrant colors for stats and status */
+/* Màu chữ nổi bật cho số liệu và trạng thái trong Dark mode */
 .dark .text-blue-600,
 .dark .text-blue-700,
 .dark .text-blue-800,
@@ -477,7 +477,7 @@
   color: #38bdf8 !important;
 }
 
-/* Semantic token text contrast */
+/* Độ tương phản chữ cho semantic token */
 .text-attention {
   color: #b45309;
 }
@@ -503,7 +503,7 @@
   border-color: #262626 !important;
 }
 
-/* Inputs, Selects & Form controls in Dark Mode */
+/* Input, Select & Form control trong Dark mode */
 .dark input:not([type="checkbox"]):not([type="radio"]),
 .dark select,
 .dark textarea {
@@ -527,7 +527,7 @@
   cursor: pointer;
 }
 
-/* Table styling in Dark Mode */
+/* Style bảng dữ liệu trong Dark mode */
 .dark thead.bg-slate-50,
 .dark thead[class*="bg-slate-50"],
 .dark thead {
@@ -546,7 +546,7 @@
   border-color: #262626 !important;
 }
 
-/* Dark mode alerts, pipeline blocks & badges: Sleek dark translucent tints */
+/* Alert, khối pipeline & badge nền bán trong suốt cho Dark mode */
 .dark .bg-amber-50,
 .dark [class*="bg-amber-50/"]:not([class*="-500"]),
 .dark .bg-yellow-50,
@@ -660,7 +660,7 @@
   border-color: rgba(168, 85, 247, 0.38) !important;
 }
 
-/* Action buttons and floating dock */
+/* Nút hành động và thanh dock nổi */
 .dark button.bg-slate-100,
 .dark a.bg-slate-100 {
   background-color: #1F1F1F !important;
@@ -700,7 +700,7 @@
   animation-play-state: paused;
 }
 
-/* TECHORA Eagle Logo Symbol hover tilt-wobble micro-interaction */
+/* Hiệu ứng lắc nhẹ logo chim ưng TECHORA khi hover */
 @keyframes techora-eagle-wobble {
   0% { transform: rotate(0deg) scale(1); }
   20% { transform: rotate(-8deg) scale(1.06); }
@@ -724,7 +724,7 @@
   }
 }
 
-/* Accent harmonization for Auth forms (u403, u244, u406) -> TECHORA Brand Red & Black */
+/* Đồng bộ màu nhấn đỏ - đen TECHORA cho các form Auth (u403, u244, u406) */
 
 /* Lucian UX/UI Prompt #403 · MIT License (c) 2026 Seokwoooo - Login micro-interactions */
 .u403 {
@@ -1736,7 +1736,7 @@
 }
 
 /* =========================================================
-   AuthPage Animated Tech Devices Backdrop
+   Nền hiệu ứng thiết bị công nghệ cho AuthPage
    ========================================================= */
 .auth-tech-backdrop {
   --px: 0;
@@ -1816,7 +1816,7 @@
   animation: auth-glow-pulse 15s ease-in-out infinite alternate-reverse;
 }
 
-/* Flowing TECHORA Circuit Traces */
+/* Đường mạch chạy sáng TECHORA */
 .auth-tech-circuits {
   opacity: 0.7;
 }
@@ -1851,7 +1851,7 @@
   animation: auth-circuit-flow 7.2s linear infinite -4.1s;
 }
 
-/* Orbitals & Satellite Nodes */
+/* Quỹ đạo và node vệ tinh */
 .auth-tech-orbit {
   position: absolute;
   left: 50%;
@@ -1902,7 +1902,7 @@
   left: 8%;
 }
 
-/* Devices & Parallax Depth */
+/* Thiết bị và chiều sâu parallax */
 .auth-tech-device {
   position: absolute;
   will-change: transform;
@@ -1940,7 +1940,7 @@
     rotateX(calc(var(--py, 0) * -6deg));
 }
 
-/* SVG Hardware Theme Tokens */
+/* Token màu cho SVG phần cứng */
 .auth-svg-body {
   fill: rgb(var(--color-canvas-rgb) / 0.92);
   stroke: rgb(var(--color-ink-deep-rgb) / 0.45);
@@ -2061,7 +2061,7 @@
   animation: auth-wave-blink 2.4s ease-in-out infinite;
 }
 
-/* Individual device placement, depth & motion */
+/* Vị trí, chiều sâu và chuyển động từng thiết bị */
 .auth-dev-phone {
   --depth: 18px;
   width: 104px;
@@ -2304,7 +2304,7 @@
   }
 }
 
-/* Cursor Spotlight */
+/* Điểm sáng theo con trỏ chuột */
 .auth-tech-spotlight {
   position: absolute;
   inset: 0;
@@ -2326,7 +2326,7 @@
   );
 }
 
-/* Center Sonar / Ecosystem Sync Ripples */
+/* Sóng lan tỏa đồng bộ hệ sinh thái ở tâm */
 .auth-sonar-ring {
   position: absolute;
   left: 50%;
@@ -2361,7 +2361,7 @@
   }
 }
 
-/* Curved Ecosystem Sync Arcs */
+/* Đường cong kết nối hệ sinh thái */
 .auth-sync-arc {
   stroke: rgba(215, 25, 32, 0.3);
   stroke-width: 1.4;
@@ -2379,7 +2379,7 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* Deep-layer Hardware Bokeh Props */
+/* Bokeh phần cứng ở lớp nền sâu */
 .auth-deep-prop {
   position: absolute;
   opacity: 0.26;
@@ -2413,7 +2413,7 @@
   }
 }
 
-/* Floating Hardware Spec Pills */
+/* Thẻ thông số phần cứng nổi */
 .auth-spec-pill {
   position: absolute;
   left: 50%;
@@ -2461,7 +2461,7 @@
   }
 }
 
-/* Center Auth Card Ambient Halo */
+/* Quầng sáng nền sau thẻ Auth ở giữa */
 .auth-card-shell {
   box-shadow:
     0 24px 60px -16px rgba(23, 23, 23, 0.14),
@@ -2477,7 +2477,7 @@
 }
 
 /* ==========================================================================
-   TECHORA Production Motion System (Option A — Pure CSS, GPU-only, 60fps)
+   Hệ thống Motion TECHORA (thuần CSS, chạy GPU 60fps)
    ========================================================================== */
 @keyframes ng-shimmer {
   0% { background-position: 200% 0; }
@@ -2647,7 +2647,7 @@
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Native Browser View Transitions (React Router v7 viewTransition links) */
+/* View Transitions gốc của trình duyệt (React Router v7 viewTransition) */
 ::view-transition-old(root) {
   animation: 150ms cubic-bezier(0.4, 0, 1, 1) both ng-vt-fade-out;
 }
@@ -2747,7 +2747,7 @@
   background-size: 180px 180px;
 }
 
-/* Split-screen Sign-In entrance animations */
+/* Hiệu ứng xuất hiện cho màn hình đăng nhập chia đôi */
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
@@ -2962,7 +2962,7 @@
   }
 }
 
-/* Fly-to-cart arc & cart wiggle/bump (Lucian #442) */
+/* Hiệu ứng bay vào giỏ hàng & rung icon giỏ (Lucian #442) */
 .ng-fly-to-cart {
   position: fixed;
   z-index: 9999;
@@ -3002,7 +3002,7 @@
   100% { transform: none; }
 }
 
-/* Promo / Voucher drawer & total tween micro-interactions (Lucian #230) */
+/* Hiệu ứng drawer mã giảm giá & nhảy số tổng tiền (Lucian #230) */
 .ng-v230-ex {
   display: grid;
   grid-template-rows: 0fr;
@@ -3074,7 +3074,7 @@
   }
 }
 
-/* Sliding spring selection ring for payment method cards (Lucian #443) */
+/* Khung viền trượt chọn phương thức thanh toán (Lucian #443) */
 .ng-p443-ring {
   position: absolute;
   left: 0;
@@ -3144,7 +3144,7 @@
   }
 }
 
-/* Interactive review filter cards & helpful pill (Lucian #261) */
+/* Bộ lọc đánh giá & nút hữu ích (Lucian #261) */
 .ng-rv261-card {
   animation: ng-rv261-in 0.4s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
 }
@@ -3194,7 +3194,7 @@
   .ng-rv261-hp svg { transition: none !important; }
 }
 
-/* Smooth FAQ accordion with morphing +/- badge (Lucian #424) */
+/* Accordion FAQ mượt với icon +/- chuyển trạng thái (Lucian #424) */
 .ng-f424-ls {
   margin: 0;
   padding: 6px;
@@ -3315,11 +3315,11 @@
 }
 
 /* ==========================================================================
-   TECHORA Admin Dashboard Design Tokens & Scoped Theme
-   Style: Light Slate – White – Navy – Red Accent (Isolated from Client)
+   Token thiết kế & Theme riêng cho Admin Dashboard
+   Tông: Xám sáng – Trắng – Navy – Nhấn đỏ (tách biệt với Storefront)
    ========================================================================== */
 :root {
-  /* Background & Surface */
+  /* Nền & bề mặt */
   --admin-bg: #F4F6FA;
   --admin-surface: #FFFFFF;
   --admin-surface-secondary: #F8FAFC;
@@ -3327,20 +3327,20 @@
   --admin-border: #E2E8F0;
   --admin-divider: #E8EDF4;
 
-  /* Typography */
+  /* Màu chữ */
   --admin-text-primary: #243247;
   --admin-text-body: #334155;
   --admin-text-secondary: #526176;
   --admin-text-muted: #8995A6;
   --admin-text-disabled: #AAB3C0;
 
-  /* Brand Accent */
+  /* Màu nhấn thương hiệu */
   --admin-brand: #D71920;
   --admin-brand-hover: #B9151B;
   --admin-brand-light: #FCEBEC;
   --admin-brand-border: #F3C6C8;
 
-  /* Functional Colors */
+  /* Màu trạng thái */
   --admin-success: #16A34A;
   --admin-success-bg: #DCFCE7;
   --admin-warning: #D97706;
@@ -3352,7 +3352,7 @@
   --admin-neutral: #64748B;
   --admin-neutral-bg: #F1F5F9;
 
-  /* Chart Palette */
+  /* Bảng màu biểu đồ */
   --admin-chart-revenue: #2563EB;
   --admin-chart-orders: #0D9488;
   --admin-chart-customers: #8B5CF6;
@@ -3366,7 +3366,7 @@
   background-color: var(--admin-bg);
   color: var(--admin-text-body);
 
-  /* Remap shared semantic RGB tokens inside Admin Portal only */
+  /* Map lại semantic RGB token riêng trong Admin Portal */
   --color-primary: var(--admin-brand);
   --color-primary-hover: var(--admin-brand-hover);
   --color-primary-rgb: 215 25 32;        /* #D71920 */
@@ -3395,7 +3395,7 @@
   --color-ink-button-rgb: 215 25 32;     /* #D71920 */
 }
 
-/* Always render original light-background TECHORA eagle logo inside Admin Portal */
+/* Luôn dùng logo TECHORA bản nền sáng trong Admin Portal */
 .dark .admin-portal-theme img[src="/techora-symbol.png"],
 .dark .admin-portal-theme img[src="/techora-wordmark.png"] {
   display: block !important;
@@ -3405,7 +3405,7 @@
   display: none !important;
 }
 
-/* Harmonize typography, borders, and surfaces inside Admin Portal */
+/* Đồng bộ typography, viền và nền trong Admin Portal */
 .admin-portal-theme h1,
 .admin-portal-theme h2,
 .admin-portal-theme h3,
@@ -3479,7 +3479,7 @@
   border-color: var(--admin-divider) !important;
 }
 
-/* Preserve light-mode functional text colors when html.dark is active */
+/* Giữ nguyên màu chữ trạng thái bản sáng ngay cả khi html.dark đang bật */
 .dark .admin-portal-theme .text-primary {
   color: var(--admin-brand) !important;
 }
@@ -3515,7 +3515,7 @@
   color: #7C3AED !important;
 }
 
-/* Keep brand-red light badges aligned with official #FCEBEC / #F3C6C8 */
+/* Đồng bộ badge đỏ nhạt theo mã màu chuẩn #FCEBEC / #F3C6C8 */
 .admin-portal-theme .bg-red-50 {
   background-color: var(--admin-brand-light);
 }
@@ -3523,7 +3523,7 @@
   border-color: var(--admin-brand-border);
 }
 
-/* Data tables: light header, white rows, #F8FAFC hover */
+/* Bảng dữ liệu: header sáng, dòng trắng, hover #F8FAFC */
 .admin-portal-theme table thead {
   background-color: var(--admin-surface-secondary);
 }
@@ -3531,7 +3531,7 @@
   background-color: var(--admin-surface-secondary);
 }
 
-/* Focus rings inside Admin Portal */
+/* Viền focus trong Admin Portal */
 .admin-portal-theme a:focus-visible,
 .admin-portal-theme button:focus-visible,
 .admin-portal-theme input:focus-visible,
@@ -3540,7 +3540,7 @@
   outline-color: var(--admin-brand);
 }
 
-/* Keep AnimatedPagination in Light Slate – Navy inside Admin Portal */
+/* Giữ AnimatedPagination tông sáng - Navy trong Admin Portal */
 .admin-portal-theme .ng-p449-nav,
 .dark .admin-portal-theme .ng-p449-nav {
   background: var(--admin-surface);
@@ -3568,7 +3568,7 @@
   color: #FFFFFF;
 }
 
-/* Admin scrollbar */
+/* Thanh cuộn Admin */
 .admin-portal-theme ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
 }
@@ -3577,7 +3577,7 @@
 }
 
 /* ==========================================================================
-   TECHORA Flash Sale Section (Red #D71920 – White – Yellow #FFC928)
+   Khu vực Flash Sale TECHORA (Đỏ #D71920 – Trắng – Vàng #FFC928)
    ========================================================================== */
 .flash-sale-tech-pattern {
   background-image:
@@ -3586,7 +3586,7 @@
   background-size: 48px 48px;
 }
 
-/* Keep Flash Sale header, cards & countdown digits crisp and high-contrast in Dark Mode */
+/* Giữ header, card và đồng hồ đếm ngược Flash Sale rõ nét khi bật Dark mode */
 .dark .flash-sale-section h2 {
   color: #FFFFFF !important;
 }

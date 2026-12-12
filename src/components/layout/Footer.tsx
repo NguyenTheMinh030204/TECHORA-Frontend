@@ -168,9 +168,7 @@ export const Footer: React.FC = () => {
       <footer className="w-full mt-0 border-t border-hairline-soft bg-canvas text-ink font-sans">
       <style>{FOOTER_HOVER_CSS}</style>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
-        {/* Top Row: Brand + 4 Columns */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 lg:gap-10 pb-8">
-          {/* Brand & Blurb */}
           <div className="max-w-xs shrink-0 space-y-3">
             <a
               href="/"
@@ -187,7 +185,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* 4 Columns — each item forced on 1 single line */}
+          {/* 4 cột liên kết (mỗi mục giữ trên 1 dòng) */}
           <nav
             aria-label="Footer"
             className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 xl:gap-x-10 gap-y-6"
@@ -209,7 +207,6 @@ export const Footer: React.FC = () => {
           </nav>
         </div>
 
-        {/* Bottom Bar — single line on desktop */}
         <div className="pt-5 border-t border-dashed border-hairline-soft flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 text-xs">
           <p className="text-steel whitespace-nowrap">
             © 2026 TECHORA. Hệ thống bán lẻ thiết bị công nghệ chính hãng.

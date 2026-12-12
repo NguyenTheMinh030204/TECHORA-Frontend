@@ -8,14 +8,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        // TECHORA Official Brand Tokens (Dynamic Theme with CSS RGB Variables)
-        primary: 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',            // Deep Crimson UI Primary
-        'primary-deep': 'rgb(var(--color-primary-deep-rgb, 142 15 21) / <alpha-value>)', // Hover / active Deep Crimson
-        'primary-soft': 'rgb(var(--color-primary-soft-rgb, 204 34 41) / <alpha-value>)', // Soft crimson tint
+        // Token màu thương hiệu TECHORA (đổi theme qua CSS RGB variable)
+        primary: 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',            // Màu chính (đỏ đậm)
+        'primary-deep': 'rgb(var(--color-primary-deep-rgb, 142 15 21) / <alpha-value>)', // Đỏ đậm hover/active
+        'primary-soft': 'rgb(var(--color-primary-soft-rgb, 204 34 41) / <alpha-value>)', // Đỏ nhạt
         'on-primary': '#FFFFFF',
-        'ink-button': 'rgb(var(--color-ink-button-rgb, 176 20 27) / <alpha-value>)',     // Deep Crimson Primary CTA
+        'ink-button': 'rgb(var(--color-ink-button-rgb, 176 20 27) / <alpha-value>)',     // Nút CTA chính
         'on-ink-button': '#FFFFFF',
-        'fb-blue': 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',           // Focus / active form control accent
+        'fb-blue': 'rgb(var(--color-primary-rgb, 176 20 27) / <alpha-value>)',           // Màu nhấn khi focus form
         'meta-link': '#171717',
         'oculus-purple': '#B0141B',
         success: '#16A34A',
@@ -38,7 +38,7 @@ export default {
         'hairline-soft': 'rgb(var(--color-hairline-soft-rgb, 229 229 229) / <alpha-value>)',
         'disabled-text': 'rgb(var(--color-disabled-text-rgb, 163 163 163) / <alpha-value>)',
 
-        // Compatibility Aliases
+        // Alias màu tương thích bản cũ
         brand: {
           50: 'rgb(var(--color-surface-soft-rgb, 241 241 241) / <alpha-value>)',
           100: 'rgb(var(--color-hairline-soft-rgb, 229 229 229) / <alpha-value>)',
@@ -69,7 +69,7 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       fontSize: {
-        // DESIGN-meta.md Typography Tokens
+        // Token typography theo design system
         'hero-display': ['64px', { lineHeight: '1.16', fontWeight: '500' }],
         'display-lg': ['48px', { lineHeight: '1.17', fontWeight: '500' }],
         'heading-lg': ['36px', { lineHeight: '1.28', fontWeight: '500' }],
@@ -86,7 +86,7 @@ export default {
         'button-md': ['14px', { lineHeight: '1.43', fontWeight: '700', letterSpacing: '-0.14px' }],
         'link-md': ['16px', { lineHeight: '1.50', fontWeight: '700', letterSpacing: '-0.16px' }],
 
-        // Tailwind standard mapping
+        // Map kích thước chuẩn Tailwind
         'xs': ['12px', { lineHeight: '1.33' }],
         'sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px' }],
         'base': ['16px', { lineHeight: '1.50', letterSpacing: '-0.16px' }],

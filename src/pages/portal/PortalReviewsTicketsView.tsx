@@ -53,7 +53,6 @@ const mapModeratedReviews = (items: ProductReview[]): ModeratedReview[] =>
 export const PortalReviewsTicketsView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'REVIEWS' | 'TICKETS'>('REVIEWS');
 
-  // Reviews State
   const [reviews, setReviews] = useState<ModeratedReview[]>([]);
   const [reviewTotalItems, setReviewTotalItems] = useState(0);
   const [ratingFilter, setRatingFilter] = useState<number | 'ALL'>('ALL');
@@ -63,7 +62,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
   const [replyingReviewId, setReplyingReviewId] = useState<number | null>(null);
   const [storeReplyText, setStoreReplyText] = useState('');
 
-  // Tickets State
   const [tickets, setTickets] = useState<PortalSupportTicket[]>([]);
   const [ticketTotalItems, setTicketTotalItems] = useState(0);
   const [ticketStatusCounts, setTicketStatusCounts] = useState<AdminTicketsResponse['statusCounts']>({
@@ -86,7 +84,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
 
   const fetchTicketStatus = ticketStatusFilter !== 'ALL' ? ticketStatusFilter : undefined;
 
-  // API 12.3: Tải danh sách đánh giá quản trị (phân trang server + debounce tìm kiếm)
   useEffect(() => {
     const filtersChanged =
       prevReviewFiltersRef.current.ratingFilter !== ratingFilter ||
@@ -120,7 +117,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
     };
   }, [reviewPage, reviewPageSize, ratingFilter, debouncedReviewSearch]);
 
-  // API 12.5: Tải danh sách phiếu hỗ trợ quản trị (phân trang server-side cho tất cả trạng thái)
   useEffect(() => {
     let active = true;
     ticketService.getAdminTickets({
@@ -197,14 +193,12 @@ export const PortalReviewsTicketsView: React.FC = () => {
     paused: Boolean(replyingReviewId !== null || selectedTicket),
   });
 
-  // Toast
   const [toastMsg, setToastMsg] = useState('');
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
   };
 
-  // Moderation Handlers
   const handleToggleReviewStatus = async (reviewId: number) => {
     const target = reviews.find(r => Number(r.reviewId) === Number(reviewId));
     const currentStatus = target?.status === 'HIDDEN' ? 'HIDDEN' : 'PUBLISHED';
@@ -283,7 +277,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {toastMsg && (
         <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-3 rounded-lg flex items-center gap-2 shadow-sm animate-fade-in">
           <CheckCircle size={16} className="text-emerald-600 flex-shrink-0" />
@@ -291,7 +284,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
         </div>
       )}
 
-      {/* Error Banner */}
       {loadError && (
         <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3 rounded-lg flex flex-wrap items-center justify-between gap-3">
           <span>{loadError}</span>
@@ -305,7 +297,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
         </div>
       )}
 
-      {/* Header & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -339,10 +330,9 @@ export const PortalReviewsTicketsView: React.FC = () => {
         </div>
       </div>
 
-      {/* TAB 1: PRODUCT REVIEWS MODERATION */}
+      {/* Tab kiểm duyệt đánh giá sản phẩm */}
       {activeTab === 'REVIEWS' && (
         <div className="space-y-4">
-          {/* Filter Bar */}
           <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
@@ -375,7 +365,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Review items list */}
           <div className="space-y-3">
             {reviews.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-slate-400 text-xs">
@@ -450,12 +439,10 @@ export const PortalReviewsTicketsView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Comment content */}
                   <div className="mt-3 text-xs text-slate-700 bg-slate-50 p-3 rounded border border-slate-100 leading-relaxed">
                     "{r.comment}"
                   </div>
 
-                  {/* Ảnh khách gửi kèm (API 12.3 trả về imageUrls) */}
                   {r.images && r.images.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {r.images.map((img, i) => (
@@ -470,7 +457,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Existing Store Reply */}
                   {r.storeReply && replyingReviewId!== r.reviewId && (
                     <div className="mt-2.5 ml-4 p-3 bg-[#F8FAFC] border-l-2 border-[#D71920] rounded-r text-xs space-y-1">
                       <div className="flex items-center gap-1.5 text-[#243247] font-semibold text-[11px]">
@@ -486,7 +472,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Inline Reply Form */}
                   {replyingReviewId === r.reviewId && (
                     <div className="mt-3 ml-4 p-3 bg-slate-50 border border-red-200 rounded-lg space-y-2">
                       <label className="block text-xs font-semibold text-slate-800">
@@ -521,7 +506,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
             )}
           </div>
 
-          {/* Phân trang danh sách đánh giá */}
           {reviewTotalItems > 0 && (
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs">
               <PortalPagination
@@ -540,10 +524,9 @@ export const PortalReviewsTicketsView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: SUPPORT TICKETS */}
+      {/* Tab phiếu hỗ trợ khách hàng */}
       {activeTab === 'TICKETS' && (
         <div className="space-y-4">
-          {/* Status filter */}
           <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
             <span className="text-xs text-slate-500 font-medium">Trạng thái phiếu:</span>
             <div className="flex flex-wrap gap-1.5">
@@ -569,7 +552,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Tickets Table */}
           <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto shadow-xs">
             <table className="w-full text-left text-xs text-slate-600 table-fixed min-w-[820px]">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold uppercase text-[11px] tracking-wider">
@@ -654,7 +636,6 @@ export const PortalReviewsTicketsView: React.FC = () => {
               </tbody>
             </table>
 
-            {/* Phân trang danh sách phiếu hỗ trợ */}
             <PortalPagination
               currentPage={ticketPage}
               totalItems={effectiveTicketTotal}
@@ -670,7 +651,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Reply Ticket */}
+      {/* Modal phản hồi phiếu hỗ trợ */}
       {selectedTicket && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">

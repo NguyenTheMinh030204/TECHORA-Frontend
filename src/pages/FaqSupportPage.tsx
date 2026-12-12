@@ -36,7 +36,6 @@ export const FaqSupportPage: React.FC = () => {
     }).catch(() => {});
   }, []);
 
-  // Form support
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -116,7 +115,6 @@ export const FaqSupportPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
-      {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-2xl sm:text-3xl font-medium text-ink-deep tracking-tight flex items-center justify-center gap-2.5">
           <HelpCircle size={26} className="text-primary" />
@@ -127,10 +125,9 @@ export const FaqSupportPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Grid: FAQ Accordion Left & Ticket Form Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Accordion FAQ (8 cols) */}
+        {/* Danh sách FAQ */}
         <div className="lg:col-span-8 space-y-3.5">
           <h3 className="font-bold text-xs text-ink-deep uppercase tracking-wider pb-3 border-b border-hairline-soft">
             Các câu hỏi thường gặp nhất
@@ -202,7 +199,7 @@ export const FaqSupportPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Support Ticket Form (4 cols) */}
+        {/* Form gửi yêu cầu hỗ trợ */}
         <div className="lg:col-span-4 bg-canvas border border-hairline-soft rounded-xxl p-6 sm:p-7 shadow-sticky space-y-5 lg:sticky lg:top-24">
           <h3 className="font-bold text-xs text-ink-deep uppercase tracking-wider pb-3 border-b border-hairline-soft flex items-center gap-2">
             <Send size={15} className="text-primary" />

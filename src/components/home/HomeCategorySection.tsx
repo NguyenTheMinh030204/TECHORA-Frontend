@@ -50,9 +50,7 @@ function resolveFallbackIcon(categoryName?: string): React.ElementType {
   return Package;
 }
 
-/**
- * Large featured product card used as the focal point in spotlight categories (Phones / Laptops).
- */
+/** Card sản phẩm lớn nổi bật cho nhóm spotlight (Điện thoại / Laptop). */
 const FeaturedSpotlightCard: React.FC<{ product: Product; categoryName: string }> = ({
   product,
   categoryName,
@@ -112,7 +110,6 @@ const FeaturedSpotlightCard: React.FC<{ product: Product; categoryName: string }
   return (
     <div className="group bg-canvas border border-hairline-soft hover:border-primary/45 rounded-2xl p-5 sm:p-6 flex flex-col justify-between h-full shadow-xs hover:shadow-summary transition-all duration-200">
       <div>
-        {/* Top Row Badges */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#171717] text-white dark:bg-white dark:text-[#171717]">
@@ -138,7 +135,6 @@ const FeaturedSpotlightCard: React.FC<{ product: Product; categoryName: string }
           )}
         </div>
 
-        {/* Large Product Image Stage */}
         <Link
           to={`/product/${product.productId}`}
           viewTransition
@@ -161,14 +157,12 @@ const FeaturedSpotlightCard: React.FC<{ product: Product; categoryName: string }
           )}
         </Link>
 
-        {/* Product Title */}
         <Link to={`/product/${product.productId}`} className="block">
           <h3 className="text-base sm:text-lg font-bold text-ink-deep group-hover:text-primary transition-colors line-clamp-2 leading-snug">
             {product.name}
           </h3>
         </Link>
 
-        {/* Spec Tags */}
         {specs.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2.5">
             {specs.map((spec) => (
@@ -183,7 +177,6 @@ const FeaturedSpotlightCard: React.FC<{ product: Product; categoryName: string }
         )}
       </div>
 
-      {/* Pricing, Perks & CTA */}
       <div className="pt-4 mt-4 border-t border-hairline-soft/70 space-y-3">
         <div className="flex items-baseline gap-2.5 flex-wrap">
           <span className="text-xl sm:text-2xl font-extrabold text-primary tabular-nums">
@@ -239,12 +232,12 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
   const [activeFilter, setActiveFilter] = useState<string>('ALL');
   const Icon = section.icon;
 
-  // Reset local section filter if global brand filter changes the available products
+  // Reset bộ lọc cục bộ khi danh sách sản phẩm từ filter chung thay đổi
   useEffect(() => {
     setActiveFilter('ALL');
   }, [section.allItems.length]);
 
-  // Extract distinct brands present in this category for quick tabs (used in spotlight & standard)
+  // Lấy tối đa 5 hãng phổ biến nhất trong danh mục để làm tab lọc nhanh
   const brandFilters = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of section.allItems) {
@@ -258,7 +251,7 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
       .map(([name]) => name);
   }, [section.allItems]);
 
-  // Subcategories that actually have matching products (for accessory chip filtering)
+  // Chỉ giữ các danh mục con có sản phẩm thực tế để lọc chip phụ kiện
   const activeSubcategories = useMemo(() => {
     if (!section.subcategories.length) return [];
     return section.subcategories.filter((sub) =>
@@ -266,7 +259,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
     );
   }, [section.subcategories, section.allItems]);
 
-  // Filtered items based on layout type
   const filteredItems = useMemo(() => {
     if (activeFilter === 'ALL') return section.allItems;
     if (section.layout === 'accessory') {
@@ -278,12 +270,10 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
     );
   }, [section.allItems, section.layout, activeFilter]);
 
-  // Alternate subtle surface band on odd-indexed sections for scrolling rhythm
+  // Xen kẽ nền nhạt ở các section lẻ để tạo nhịp thị giác khi cuộn
   const isTintedBand = section.layout === 'standard' || (section.layout === 'spotlight' && index % 2 === 1);
 
-  // =========================================================================
-  // LAYOUT D: WEARABLE (Đồng hồ thông minh & Thiết bị đeo — thoáng, cân đối)
-  // =========================================================================
+  // Layout wearable: đồng hồ thông minh & thiết bị đeo
   if (section.layout === 'wearable') {
     const displayItems = filteredItems.slice(0, 3);
     const gridColsClass =
@@ -297,7 +287,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="rounded-2xl bg-surface-soft/75 border border-hairline-soft p-5 sm:p-7 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Editorial Intro Column */}
             <div className="lg:col-span-4 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas border border-hairline-soft text-xs font-bold text-primary">
                 <Icon size={14} />
@@ -338,7 +327,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
               </div>
             </div>
 
-            {/* Airy Product Cards */}
             <div className="lg:col-span-8">
               <div className={`grid ${gridColsClass} gap-4 sm:gap-5 items-stretch`}>
                 {displayItems.map((p) => (
@@ -352,9 +340,7 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
     );
   }
 
-  // =========================================================================
-  // LAYOUT C: ACCESSORY (Phụ kiện — chip danh mục con + lưới gọn 5 cột)
-  // =========================================================================
+  // Layout accessory: chip danh mục con + lưới 5 cột
   if (section.layout === 'accessory') {
     const displayItems = filteredItems.slice(0, 10);
 
@@ -382,7 +368,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
           </Link>
         </div>
 
-        {/* Subcategory Chips Explorer */}
         {section.subcategories.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-hairline-soft">
             <button
@@ -429,7 +414,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
           </div>
         )}
 
-        {/* Compact 5-column Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 items-stretch">
           {displayItems.map((p) => (
             <ProductCard key={p.productId} product={p} compact={true} />
@@ -439,16 +423,13 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
     );
   }
 
-  // =========================================================================
-  // LAYOUT A: SPOTLIGHT (Điện thoại / Laptop — 1 sản phẩm lớn + 4 sản phẩm)
-  // =========================================================================
+  // Layout spotlight: 1 sản phẩm lớn + 4 sản phẩm phụ
   if (section.layout === 'spotlight') {
     const [featured, ...rest] = filteredItems;
     const secondaryItems = rest.slice(0, 4);
 
     const content = (
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Distinct Section Header with Brand Quick Filters */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2.5">
@@ -503,7 +484,6 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
           </div>
         </div>
 
-        {/* Asymmetric Spotlight Showcase */}
         {featured && secondaryItems.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             <div className="lg:col-span-5">
@@ -534,9 +514,7 @@ export const HomeCategorySection: React.FC<HomeCategorySectionProps> = ({ sectio
     return <section>{content}</section>;
   }
 
-  // =========================================================================
-  // LAYOUT B: STANDARD (Máy tính bảng & các danh mục khác — lưới cân đối + nền nhẹ)
-  // =========================================================================
+  // Layout standard: lưới cân đối cho máy tính bảng & danh mục khác
   const displayItems = filteredItems.slice(0, 8);
   const adaptiveCols =
     displayItems.length === 1

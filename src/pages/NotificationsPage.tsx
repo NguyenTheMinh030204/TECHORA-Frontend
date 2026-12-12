@@ -114,7 +114,6 @@ export const NotificationsPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       
-      {/* Top Header Breadcrumb */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -147,7 +146,6 @@ export const NotificationsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Filter Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-hairline-soft scrollbar-none text-xs">
         <button
           onClick={() => setActiveFilter('ALL')}
@@ -210,7 +208,6 @@ export const NotificationsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Notifications List */}
       <div className="bg-canvas border border-hairline-soft rounded-2xl shadow-sticky overflow-hidden divide-y divide-hairline-soft">
         {isLoading ? (
           <div className="p-12 text-center text-xs text-steel">
@@ -277,7 +274,6 @@ export const NotificationsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Action buttons */}
               <div className="flex items-center gap-2 self-end sm:self-start flex-shrink-0 pt-2 sm:pt-0">
                 {!item.isRead && (
                   <button

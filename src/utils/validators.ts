@@ -1,5 +1,5 @@
 /**
- * Reusable validation utilities across storefront & portal forms
+ * Các hàm validate dùng chung cho form Storefront & Portal.
  */
 
 export const VIETNAMESE_PHONE_REGEX = /^(0[3|5|7|8|9])+([0-9]{8})$/;
@@ -16,7 +16,7 @@ export const isValidEmail = (email?: string): boolean => {
 };
 
 /**
- * Only allow relative in-app paths starting with a single `/` and free of schemes/backslashes.
+ * Chỉ cho phép đường dẫn nội bộ bắt đầu bằng một dấu `/`, không chứa scheme hoặc `\`.
  */
 export const isSafeRedirectPath = (raw?: string | null): string => {
   if (!raw) return '/';

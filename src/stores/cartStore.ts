@@ -32,7 +32,7 @@ interface CartStore {
   getTotalCount: () => number;
   getTotalAmount: () => number;
   
-  // Selection in cart
+  // Chọn sản phẩm trong giỏ
   toggleSelectItem: (id: string) => void;
   selectAllItems: () => void;
   deselectAllItems: () => void;
@@ -41,7 +41,7 @@ interface CartStore {
   getSelectedCount: () => number;
   getSelectedTotalAmount: () => number;
 
-  // Buy Now direct item
+  // Sản phẩm Mua ngay
   setBuyNowItem: (item: CartItem | null) => void;
   clearBuyNowItem: () => void;
 }
@@ -101,7 +101,7 @@ const saveSelectedItemIds = (userId: number | null, ids: string[]) => {
 const initial = getInitialItems();
 const initialBuyNow = getInitialBuyNow();
 
-// Debounce timers per item for optimistic quantity sync
+// Timer debounce theo từng item để đồng bộ số lượng optimistic
 const qtyDebounceTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 const qtyPendingFlush: Record<string, () => Promise<void>> = {};
 const qtyInFlightPromises: Record<string, Promise<void>> = {};
@@ -322,7 +322,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       }
     }
 
-    // Local fallback
+    // Dự phòng xử lý local
     const updated = get().items.filter((i) => i.id !== id);
     const newSelected = get().selectedItemIds.filter((itemId) => itemId !== id);
     cartService.saveLocalCartItems(updated, get().currentUserId);
@@ -481,7 +481,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
     return get().items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   },
 
-  // Selection logic for cart checkout
+  // Logic chọn sản phẩm để thanh toán
   toggleSelectItem: (id: string) => {
     set((state) => {
       const target = state.items.find((i) => i.id === id);
@@ -534,7 +534,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       .reduce((sum, item) => sum + item.price * item.quantity, 0);
   },
 
-  // Buy Now direct checkout logic
+  // Logic mua ngay không qua giỏ hàng
   setBuyNowItem: (item: CartItem | null) => {
     try {
       if (item) {

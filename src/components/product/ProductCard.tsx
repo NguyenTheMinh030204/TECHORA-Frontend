@@ -135,7 +135,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             } ${compact ? 'p-2.5 sm:p-3' : 'p-3.5 sm:p-4'}`
       } ${isInactive ? 'opacity-90' : ''}`}
     >
-      {/* Top Badges & Favorite */}
       <div className={`flex items-center justify-between gap-1 mb-1 z-10 ${compact ? 'min-h-[22px]' : 'min-h-[26px]'}`}>
         <div className="flex flex-wrap gap-1">
           {isInactive ? (
@@ -203,7 +202,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         </div>
       </div>
 
-      {/* Product Image with Dual-Angle Hover Crossfade */}
+      {/* Ảnh sản phẩm (hover đổi sang ảnh phụ nếu có) */}
       <Link
         to={`/product/${product.productId}`}
         viewTransition
@@ -262,10 +261,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         )}
       </Link>
 
-      {/* Content Area */}
       <div className={`flex flex-col flex-1 justify-between ${compact ? 'pt-1 space-y-1' : 'pt-1.5 space-y-1.5'}`}>
         <div>
-          {/* Static RAM / Category Badge */}
           <div className={`flex items-center gap-1 overflow-x-auto no-scrollbar text-[10px] ${compact ? 'mb-1 min-h-[20px]' : 'mb-1.5 min-h-[22px]'}`}>
             {ramOptions.length > 0 ? (
               ramOptions.map((ram) => (
@@ -285,7 +282,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             )}
           </div>
 
-          {/* Product Title */}
           <Link to={`/product/${product.productId}`} className="block">
             <h3
               className={`font-bold line-clamp-2 leading-snug transition-colors ${
@@ -298,7 +294,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             </h3>
           </Link>
 
-          {/* Key Specs tags (ROM + Display + Chip) */}
           <div className={`flex flex-wrap gap-1 mt-1 text-[10px] text-steel items-center ${compact ? 'min-h-[18px]' : 'min-h-[20px]'}`}>
             {romOptions.length > 0 && (
               <span className="bg-surface-soft border border-hairline-soft px-1.5 py-0.5 rounded font-medium">
@@ -318,7 +313,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
           </div>
         </div>
 
-        {/* Pricing & Gift */}
         <div className={compact ? 'pt-0.5' : 'pt-1'}>
           <div className={`${compact ? 'min-h-[28px]' : 'min-h-[36px]'} flex flex-col justify-center`}>
             {flashSaleTheme ? (
@@ -381,7 +375,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             </Link>
           )}
 
-          {/* Gift promotion preview */}
           {!compact && (
             <div className="min-h-[28px] mt-1.5 flex items-center">
               {product.giftDescription ? (
@@ -398,7 +391,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             </div>
           )}
 
-          {/* Rating & Sold count */}
           {((product.reviewCount ?? 0) > 0 || (product.rating ?? 0) > 0 || typeof product.soldCount === 'number') && (
             <div
               className={`flex items-center justify-between text-[11px] border-t border-hairline-soft/60 ${

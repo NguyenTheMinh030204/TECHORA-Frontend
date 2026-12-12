@@ -66,7 +66,7 @@ const WELCOME_CSS = `
   animation: ng-orbit-spin 58s linear infinite reverse;
 }
 
-/* Tactile TECHORA Brand Red CTA button */
+/* Style nút CTA Khám phá ngay */
 .ng-explore-btn {
   position: relative;
   display: inline-flex;
@@ -199,7 +199,7 @@ export const WelcomePage: React.FC = () => {
     try {
       sessionStorage.setItem('techora_welcomed', '1');
     } catch {
-      // Ignore storage access errors
+      // Bỏ qua nếu trình duyệt chặn sessionStorage
     }
     if (isAuthenticated) {
       navigate('/');
@@ -236,10 +236,9 @@ export const WelcomePage: React.FC = () => {
         className="min-h-screen justify-between"
         backgroundSlot={
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-            {/* Subtle neutral architectural grid */}
             <div className="ng-welcome-grid-base absolute inset-0" />
 
-            {/* Parallax orbital hardware rings & crosshair markers */}
+            {/* Vòng quỹ đạo hiệu ứng parallax */}
             <div className="ng-parallax-mid absolute inset-0 flex items-center justify-center">
               <div className="ng-orbit-spin relative w-[640px] h-[640px] sm:w-[820px] sm:h-[820px] rounded-full border border-dashed border-hairline/70 dark:border-hairline/40">
                 <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-primary/45 ring-4 ring-primary/10" />
@@ -250,7 +249,7 @@ export const WelcomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Subtle edge circuit traces */}
+            {/* Đường mạch trang trí ở viền */}
             <svg
               viewBox="0 0 1440 900"
               preserveAspectRatio="none"
@@ -278,7 +277,6 @@ export const WelcomePage: React.FC = () => {
               <ThemeToggle />
             </div>
 
-            {/* Harmonious Editorial Intro Copy */}
             <div className="text-center max-w-2xl mx-auto space-y-2.5 pt-1">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                 TECHORA • Thế hệ mua sắm công nghệ chuyên nghiệp
@@ -294,7 +292,6 @@ export const WelcomePage: React.FC = () => {
         }
         bottomSlot={
           <div className="flex flex-col items-center gap-5 pt-1 pb-4 w-full max-w-4xl mx-auto px-4">
-            {/* Tactile Hardware-Keycap CTA Button */}
             <button
               type="button"
               onClick={handleExplore}
@@ -306,7 +303,6 @@ export const WelcomePage: React.FC = () => {
               </span>
             </button>
 
-            {/* Harmonious feature highlights */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
               {INTRO_HIGHLIGHTS.map(({ icon: Icon, label }) => (
                 <div

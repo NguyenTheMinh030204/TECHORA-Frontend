@@ -44,35 +44,29 @@ export const PortalInventoryView: React.FC = () => {
   const [filterLowStockOnly, setFilterLowStockOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Phân trang bảng tồn kho (server-side)
   const [stockPage, setStockPage] = useState(1);
   const [stockPageSize, setStockPageSize] = useState(10);
   const [stockTotalItems, setStockTotalItems] = useState(0);
 
-  // Phân trang phiếu điều chỉnh kiểm kê (server-side)
   const [adjPage, setAdjPage] = useState(1);
   const [adjPageSize, setAdjPageSize] = useState(10);
   const [adjTotalItems, setAdjTotalItems] = useState(0);
 
-  // Phân trang nhật ký biến động kho (server-side)
   const [movementPage, setMovementPage] = useState(1);
   const [movementPageSize, setMovementPageSize] = useState(10);
   const [movementTotalItems, setMovementTotalItems] = useState(0);
 
-  // Form kiểm kê state
   const [selectedSkuForAdj, setSelectedSkuForAdj] = useState('');
   const [actualCount, setActualCount] = useState<number>(0);
   const [adjReason, setAdjReason] = useState('Đếm nhầm / nhập liệu sai trong kỳ kiểm kê');
   const [adjDetailedReason, setAdjDetailedReason] = useState('');
 
-  // Modal xem phiếu kiểm kê
   const [viewMb05Record, setViewMb05Record] = useState<StockMovementRecord | null>(null);
   const [adjustmentFeedback, setAdjustmentFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  // API 5.1 & 5.5: Tải danh sách tồn kho biến thể từ Backend (server pagination + summary)
   const loadInventories = useCallback(async () => {
     try {
       const res = await inventoryService.getInventories({
@@ -109,7 +103,6 @@ export const PortalInventoryView: React.FC = () => {
     }
   }, []);
 
-  // API 5.4 (Tab 2): Tải lịch sử phiếu điều chỉnh tồn kho từ Backend (ADJUST / ADJUSTMENT)
   const loadAdjustments = useCallback(async () => {
     try {
       const res = await inventoryService.getTransactions({
@@ -125,7 +118,6 @@ export const PortalInventoryView: React.FC = () => {
     }
   }, [adjPage, adjPageSize]);
 
-  // API 5.4 (Tab 3): Tải sổ cái biến động kho bất biến từ Backend
   const loadTransactions = useCallback(async () => {
     try {
       const res = await inventoryService.getTransactions({
@@ -184,7 +176,6 @@ export const PortalInventoryView: React.FC = () => {
     setStockPage(1);
   }, [debouncedSearchTerm, filterLowStockOnly]);
 
-  // Xử lý tạo Phiếu điều chỉnh tồn kho kiểm kê (API 5.3: POST /api/v1/admin/inventories/adjustments)
   const handleCreateAdjustment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentInventoryItem) {
@@ -207,7 +198,7 @@ export const PortalInventoryView: React.FC = () => {
     const newOnHand = actualCount;
     const newAvail = Math.max(0, newOnHand - currentInventoryItem.reservedQty);
 
-    // 1. Optimistic Update: Cập nhật state tồn kho ngay tại chỗ để nhảy số mới lập tức
+    // Optimistic update tồn kho trên UI trước khi gọi API
     setInventories(prev => prev.map(item => {
       if (item.sku.toLowerCase() === targetSku.toLowerCase()) {
         return {
@@ -220,7 +211,6 @@ export const PortalInventoryView: React.FC = () => {
       return item;
     }));
 
-    // 2. Gửi request tạo phiếu kiểm kê lên Backend
     const res = await inventoryService.createStockAdjustment({
       variantId: currentInventoryItem.variantId,
       sku: targetSku,
@@ -254,7 +244,6 @@ export const PortalInventoryView: React.FC = () => {
   return (
     <div className="space-y-6">
       
-      {/* Page Header Clean SaaS Style */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2.5">
@@ -268,7 +257,6 @@ export const PortalInventoryView: React.FC = () => {
           </p>
         </div>
 
-        {/* Formula Pill Badge */}
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-xl border border-slate-200/80 bg-white shadow-xs text-xs font-mono text-slate-700 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -277,7 +265,6 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       </div>
 
-      {/* Cảnh báo lỗi tải dữ liệu kho */}
       {loadError && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-wrap items-center justify-between gap-3">
           <span>{loadError}</span>
@@ -297,7 +284,6 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       )}
 
-      {/* Khối tổng quan tồn kho từ Backend (res.summary) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Tổng tồn vật lý (Q)</div>
@@ -332,7 +318,6 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs Switcher Modern Pills */}
       <div className="flex bg-slate-200/60 p-1 rounded-2xl text-xs font-bold text-slate-600 max-w-lg shadow-inner">
         <button
           onClick={() => setActiveTab('stock')}
@@ -371,13 +356,10 @@ export const PortalInventoryView: React.FC = () => {
         </button>
       </div>
 
-      {/* ========================================================= */}
-      {/* TAB 1: DANH SÁCH TỒN KHO THEO MÃ BIẾN THỂ SKU             */}
-      {/* ========================================================= */}
+      {/* Tab danh sách tồn kho theo SKU */}
       {activeTab === 'stock' && (
         <div className="space-y-4">
           
-          {/* Toolbar */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="w-full sm:w-80 relative">
               <input
@@ -406,7 +388,6 @@ export const PortalInventoryView: React.FC = () => {
             </div>
           </div>
 
-          {/* Inventory Matrix Table */}
           <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
@@ -501,7 +482,6 @@ export const PortalInventoryView: React.FC = () => {
               </table>
             </div>
 
-            {/* Phân trang danh sách tồn kho */}
             <PortalPagination
               currentPage={stockPage}
               totalItems={stockTotalItems}
@@ -515,13 +495,10 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* TAB 2: QUẢN LÝ PHIẾU ĐIỀU CHỈNH TỒN KHO KIỂM KÊ kiểm kê       */}
-      {/* ========================================================= */}
+      {/* Tab phiếu điều chỉnh kiểm kê */}
       {activeTab === 'adjustment' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
-          {/* Form lập phiếu kiểm kê (5 cols) */}
           <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
               <FileText className="text-primary" size={18} />
@@ -634,7 +611,6 @@ export const PortalInventoryView: React.FC = () => {
             </form>
           </div>
 
-          {/* Danh sách các phiếu kiểm kê đã lập (7 cols) */}
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
             <h3 className="font-bold text-xs text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center justify-between">
               <span>Danh sách Phiếu điều chỉnh kho đã ký duyệt</span>
@@ -709,9 +685,7 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* TAB 3: LỊCH SỬ BIẾN ĐỘNG KHO BẤT BIẾN     */}
-      {/* ========================================================= */}
+      {/* Tab lịch sử biến động kho */}
       {activeTab === 'movements' && (
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden space-y-4 p-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -787,7 +761,6 @@ export const PortalInventoryView: React.FC = () => {
             </table>
           </div>
 
-          {/* Phân trang lịch sử biến động kho */}
           <PortalPagination
             currentPage={movementPage}
             totalItems={movementTotalItems}
@@ -799,7 +772,7 @@ export const PortalInventoryView: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL XEM CHI TIẾT PHIẾU kiểm kê */}
+      {/* Modal xem chi tiết phiếu kiểm kê */}
       {viewMb05Record && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs">

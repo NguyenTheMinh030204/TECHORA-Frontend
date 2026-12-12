@@ -29,7 +29,6 @@ export const PortalReturnRequestsView: React.FC = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
-  // Modals
   const [inspectingReq, setInspectingReq] = useState<PortalReturnRequest | null>(null);
   const [inspectionResult, setInspectionResult] = useState('');
 
@@ -58,7 +57,6 @@ export const PortalReturnRequestsView: React.FC = () => {
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  // API 11.2: Quản lý danh sách yêu cầu đổi trả (phân trang server-side)
   const loadAdminReturns = useCallback(async () => {
     try {
       const cleanOrderCode = debouncedSearchTerm.trim().replace(/^#/, '');
@@ -225,7 +223,7 @@ export const PortalReturnRequestsView: React.FC = () => {
       return;
     }
 
-    // API 11.3: Biên bản kiểm định ngoại quan & Hoàn kho MB04 (APPROVED)
+    // Duyệt đổi trả & hoàn kho MB04
     setErrorBanner(null);
     setModalError(null);
     setIsSubmitting(true);
@@ -268,7 +266,7 @@ export const PortalReturnRequestsView: React.FC = () => {
     e.preventDefault();
     if (!rejectingReq || !rejectReason.trim() || isSubmitting) return;
 
-    // API 11.3: Biên bản kiểm định ngoại quan & Hoàn kho MB04 (REJECTED)
+    // Từ chối yêu cầu đổi trả
     setErrorBanner(null);
     setModalError(null);
     setIsSubmitting(true);
@@ -316,7 +314,6 @@ export const PortalReturnRequestsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       
-      {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-ink-deep flex items-center gap-2">
@@ -348,7 +345,6 @@ export const PortalReturnRequestsView: React.FC = () => {
         </div>
       )}
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative max-w-md w-full">
           <input
@@ -386,7 +382,6 @@ export const PortalReturnRequestsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Return Requests List */}
       <div className="space-y-4">
         {returnRequests.length === 0? (
           <div className="p-12 text-center text-xs text-steel bg-canvas border border-hairline-soft rounded-2xl">
@@ -398,7 +393,6 @@ export const PortalReturnRequestsView: React.FC = () => {
               key={req.returnId}
               className="bg-canvas border border-hairline-soft rounded-2xl p-5 shadow-sticky space-y-4 text-xs"
             >
-              {/* Row Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-hairline-soft">
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                   <span className="font-mono font-bold text-sm text-ink-deep">
@@ -422,9 +416,7 @@ export const PortalReturnRequestsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Grid Details */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                {/* Customer & Reason (6 cols) */}
                 <div className="md:col-span-6 space-y-2 bg-surface-soft/40 p-3.5 rounded-xl border border-hairline-soft/60">
                   <div className="flex items-center gap-2">
                     <User size={14} className="text-steel" />
@@ -443,7 +435,6 @@ export const PortalReturnRequestsView: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Evidence Images */}
                   <div className="pt-2 border-t border-hairline-soft/60 space-y-1.5">
                     <div className="text-[11px] font-bold text-charcoal flex items-center gap-1.5">
                       <ImageIcon size={13} className="text-primary" />
@@ -479,7 +470,6 @@ export const PortalReturnRequestsView: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Items */}
                   <div className="pt-2 border-t border-hairline-soft/60 space-y-1">
                     <div className="text-[11px] font-bold text-charcoal">Sản phẩm yêu cầu đổi trả:</div>
                     {req.items.map((it, idx) => (
@@ -491,7 +481,6 @@ export const PortalReturnRequestsView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Technical Inspection & Outcome (6 cols) */}
                 <div className="md:col-span-6 space-y-2.5 bg-surface-soft/40 p-3.5 rounded-xl border border-hairline-soft/60">
                   <div className="text-[11px] font-bold text-ink-deep flex items-center gap-1.5">
                     <ShieldCheck size={14} className="text-primary" />
@@ -532,7 +521,6 @@ export const PortalReturnRequestsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-hairline-soft">
                 {req.status === 'PENDING' && (
                   <button
@@ -566,7 +554,6 @@ export const PortalReturnRequestsView: React.FC = () => {
           ))
         )}
 
-        {/* Phân trang danh sách yêu cầu đổi trả */}
         {totalItems > 0 && (
           <div className="bg-canvas border border-hairline-soft rounded-2xl overflow-hidden shadow-sticky">
             <PortalPagination
@@ -584,7 +571,7 @@ export const PortalReturnRequestsView: React.FC = () => {
         )}
       </div>
 
-      {/* Modal 1: Inspect */}
+      {/* Modal kiểm định yêu cầu đổi trả */}
       <AccessibleModal
         isOpen={Boolean(inspectingReq)}
         onClose={() => setInspectingReq(null)}
@@ -631,7 +618,7 @@ export const PortalReturnRequestsView: React.FC = () => {
         )}
       </AccessibleModal>
 
-      {/* Modal 2: Approve & Refund */}
+      {/* Modal duyệt đổi trả & hoàn tiền */}
       <AccessibleModal
         isOpen={Boolean(approvingReq)}
         onClose={() => setApprovingReq(null)}
@@ -749,7 +736,7 @@ export const PortalReturnRequestsView: React.FC = () => {
         )}
       </AccessibleModal>
 
-      {/* Modal 3: Reject */}
+      {/* Modal từ chối yêu cầu đổi trả */}
       <AccessibleModal
         isOpen={Boolean(rejectingReq)}
         onClose={() => setRejectingReq(null)}
@@ -795,7 +782,7 @@ export const PortalReturnRequestsView: React.FC = () => {
         )}
       </AccessibleModal>
 
-      {/* Modal 4: Preview Evidence Image */}
+      {/* Modal xem ảnh bằng chứng */}
       <AccessibleModal
         isOpen={Boolean(previewImageUrl)}
         onClose={() => setPreviewImageUrl(null)}

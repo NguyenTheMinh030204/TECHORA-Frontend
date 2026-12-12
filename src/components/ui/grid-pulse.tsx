@@ -7,18 +7,15 @@ export type GridPulseProps = Omit<
   React.ComponentPropsWithoutRef<'div'>,
   'children'
 > & {
-  /** Cell size in px. The hairlines and the lit cells share it. */
+  /** Kích thước mỗi ô lưới (px). */
   cell?: number;
-  /** How far from the pointer a cell can still catch light, in cells. */
+  /** Bán kính sáng theo con trỏ chuột (tính theo số ô). */
   reach?: number;
-  /** How many cells light on their own each beat, so the grid is never dead. */
+  /** Số ô tự phát sáng ngẫu nhiên mỗi nhịp để nền luôn sống động. */
   ambient?: number;
-  /** A lid, so a fast sweep cannot light the whole field at once. */
+  /** Giới hạn tối đa số ô sáng cùng lúc khi quét chuột nhanh. */
   maxLit?: number;
-  /**
-   * Elements whose lines of text the light holds back from, looked up
-   * inside the grid's parent.
-   */
+  /** Selector các phần tử chữ cần giảm độ sáng ô lưới xung quanh. */
   avoid?: string;
 };
 

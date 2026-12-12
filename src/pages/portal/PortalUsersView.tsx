@@ -73,13 +73,11 @@ export const PortalUsersView: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Modal lock/unlock user (API 2.11)
   const [selectedUserForLock, setSelectedUserForLock] = useState<PortalUser | null>(null);
   const [lockReason, setLockReason] = useState('');
   const [lockError, setLockError] = useState('');
   const [isSubmittingLock, setIsSubmittingLock] = useState(false);
 
-  // Modal create staff/admin user (API 2.10)
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newFullName, setNewFullName] = useState('');
   const [newEmail, setNewEmail] = useState('');
@@ -90,12 +88,10 @@ export const PortalUsersView: React.FC = () => {
   const [createErrorMsg, setCreateErrorMsg] = useState('');
   const [isCreatingUser, setIsCreatingUser] = useState(false);
 
-  // Modal 360° Profile Detail (API 2.9)
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedUserDetail, setSelectedUserDetail] = useState<AdminUserDetail | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
-  // API 2.8: GET /api/v1/admin/users
   const loadUsers = async () => {
     setIsLoading(true);
     try {
@@ -148,7 +144,6 @@ export const PortalUsersView: React.FC = () => {
     setIsLoading(false);
   };
 
-  // API 2.13: GET /api/v1/admin/users/stats - Thống kê toàn hệ thống
   const loadStats = async () => {
     try {
       const res = await userService.getAdminUserStats();
@@ -237,7 +232,6 @@ export const PortalUsersView: React.FC = () => {
     setLockError('');
   };
 
-  // API 2.11: PATCH /api/v1/admin/users/{userId}/status
   const handleConfirmLockToggle = async () => {
     if (!selectedUserForLock) return;
 
@@ -268,7 +262,6 @@ export const PortalUsersView: React.FC = () => {
         return u;
       }));
     } else {
-      // Mở khóa
       try {
         await userService.updateUserStatus(selectedUserForLock.userId, {
           status: 'ACTIVE',
@@ -294,7 +287,6 @@ export const PortalUsersView: React.FC = () => {
     loadStats();
   };
 
-  // API 2.10: POST /api/v1/admin/users/internal
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreateErrorMsg('');
@@ -338,7 +330,6 @@ export const PortalUsersView: React.FC = () => {
       return;
     }
 
-    // Local fallback
     const newUser: PortalUser = {
       userId: Date.now(),
       fullName: newFullName,
@@ -361,7 +352,6 @@ export const PortalUsersView: React.FC = () => {
     setTimeout(() => setCreateSuccessMsg(''), 4000);
   };
 
-  // API 2.12: PATCH /api/v1/admin/users/{userId}/role
   const handleChangeRole = async (userId: number, role: 'CUSTOMER' | 'STAFF' | 'ADMIN') => {
     try {
       await userService.updateUserRole(userId, {
@@ -376,7 +366,6 @@ export const PortalUsersView: React.FC = () => {
     }
   };
 
-  // API 2.9: GET /api/v1/admin/users/{userId} (360° Profile)
   const handleViewUserDetail = async (userId: number) => {
     setIsLoadingDetail(true);
     setSelectedUserDetail(null);
@@ -417,7 +406,6 @@ export const PortalUsersView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Alert toast notification */}
       {createSuccessMsg && (
         <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-3 rounded-lg flex items-center gap-2 shadow-sm animate-fade-in">
           <CheckCircle size={16} className="text-emerald-600 flex-shrink-0" />
@@ -425,7 +413,6 @@ export const PortalUsersView: React.FC = () => {
         </div>
       )}
 
-      {/* Header & Metric Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -446,7 +433,6 @@ export const PortalUsersView: React.FC = () => {
         </button>
       </div>
 
-      {/* Role metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Tổng tài khoản</div>
@@ -478,7 +464,6 @@ export const PortalUsersView: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter toolbar */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
           <div className="relative w-full md:w-96">
@@ -496,7 +481,6 @@ export const PortalUsersView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-            {/* Role Filter */}
             <select
               value={roleFilter}
               onChange={e => {
@@ -511,7 +495,6 @@ export const PortalUsersView: React.FC = () => {
               <option value="CUSTOMER">Khách hàng</option>
             </select>
 
-            {/* Status Filter */}
             <select
               value={statusFilter}
               onChange={e => {
@@ -528,7 +511,6 @@ export const PortalUsersView: React.FC = () => {
         </div>
       </div>
 
-      {/* Users Table */}
       <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -668,7 +650,6 @@ export const PortalUsersView: React.FC = () => {
           </table>
         </div>
 
-        {/* Phân trang danh sách người dùng */}
         <PortalPagination
           currentPage={currentPage}
           totalItems={totalElements}
@@ -679,7 +660,7 @@ export const PortalUsersView: React.FC = () => {
         />
       </div>
 
-      {/* Modal Lock / Unlock User */}
+      {/* Modal khóa / mở khóa tài khoản */}
       {selectedUserForLock && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200/80 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -776,7 +757,7 @@ export const PortalUsersView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Create Staff/Admin User */}
+      {/* Modal tạo tài khoản nội bộ */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200/80 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -928,7 +909,7 @@ export const PortalUsersView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal 360° Profile Detail (API 2.9: GET /api/v1/admin/users/{userId}) */}
+      {/* Modal chi tiết hồ sơ người dùng */}
       {showDetailModal && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200/80 overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
@@ -960,7 +941,6 @@ export const PortalUsersView: React.FC = () => {
                 </div>
               ) : selectedUserDetail ? (
                 <>
-                  {/* Summary Header */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
                       <span className="text-[11px] text-slate-500 font-medium">Vai trò</span>
@@ -992,7 +972,6 @@ export const PortalUsersView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Thông tin liên hệ */}
                   <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
                     <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2">Thông tin liên hệ</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
@@ -1008,7 +987,6 @@ export const PortalUsersView: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Sổ địa chỉ */}
                   <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
                     <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">
                       <MapPin size={14} className="text-primary" />
@@ -1035,7 +1013,6 @@ export const PortalUsersView: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Đơn hàng gần đây */}
                   {selectedUserDetail.recentOrders && selectedUserDetail.recentOrders.length > 0 && (
                     <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
                       <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">
@@ -1061,7 +1038,6 @@ export const PortalUsersView: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Nhật ký kiểm toán */}
                   {selectedUserDetail.auditLogs && selectedUserDetail.auditLogs.length > 0 && (
                     <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
                       <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">

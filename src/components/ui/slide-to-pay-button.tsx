@@ -170,7 +170,7 @@ export const SlideToPayButton: React.FC<SlideToPayButtonProps> = ({
     }
   };
 
-  // Measure track width dynamically so it fits any container width
+  // Đo chiều rộng thanh trượt động để khớp với mọi container
   useEffect(() => {
     const s = stateRef.current;
     s.reduced =
@@ -196,7 +196,7 @@ export const SlideToPayButton: React.FC<SlideToPayButtonProps> = ({
     };
   }, []);
 
-  // If checkout validation/API fails and we remain on page without submitting, reset slider smoothly
+  // Nếu validate hoặc gọi API lỗi mà vẫn ở lại trang thì tự kéo thanh trượt về đầu
   useEffect(() => {
     if (!isDone || isSubmitting) return;
     const timer = window.setTimeout(() => {
@@ -225,7 +225,7 @@ export const SlideToPayButton: React.FC<SlideToPayButtonProps> = ({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // ignore
+      // Bỏ qua nếu trình duyệt không hỗ trợ pointer capture
     }
   };
 

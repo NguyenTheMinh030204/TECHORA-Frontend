@@ -77,7 +77,6 @@ export const ReviewImageUploader: React.FC<ReviewImageUploaderProps> = ({
       onChange([...images, ...newImages]);
     }
 
-    // Reset input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -107,7 +106,6 @@ export const ReviewImageUploader: React.FC<ReviewImageUploaderProps> = ({
         </div>
       )}
 
-      {/* Hidden file input */}
       <input
         ref={fileInputRef}
         type="file"
@@ -118,7 +116,6 @@ export const ReviewImageUploader: React.FC<ReviewImageUploaderProps> = ({
         className="hidden"
       />
 
-      {/* Previews and Add Button */}
       <div className="flex flex-wrap gap-2.5 items-center">
         {images.map((img, idx) => (
           <div
@@ -147,7 +144,6 @@ export const ReviewImageUploader: React.FC<ReviewImageUploaderProps> = ({
           </div>
         ))}
 
-        {/* Upload Trigger Button */}
         {images.length < maxImages && !disabled && (
           <button
             type="button"

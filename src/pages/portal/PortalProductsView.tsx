@@ -100,7 +100,7 @@ const savePausedVariantIds = (productId: number, variantIds: number[]): void => 
     }
     localStorage.setItem(PAUSED_VARIANTS_STORAGE_KEY, JSON.stringify(map));
   } catch {
-    // ignore storage errors
+    // Bỏ qua lỗi lưu storage
   }
 };
 
@@ -120,7 +120,6 @@ export const PortalProductsView: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modal Thêm sản phẩm mới (không setup dữ liệu mẫu)
   const [showAddModal, setShowAddModal] = useState(false);
   const [newProdName, setNewProdName] = useState('');
   const [newBrand, setNewBrand] = useState('');
@@ -129,19 +128,15 @@ export const PortalProductsView: React.FC = () => {
   const [newWarranty, setNewWarranty] = useState('');
   const [newThumbnail, setNewThumbnail] = useState('');
 
-  // Thư viện ảnh (Product_Images)
   const [newGallery, setNewGallery] = useState<string[]>([]);
   const [newImageMetaByUrl, setNewImageMetaByUrl] = useState<
     Record<string, { uploadId?: string; objectKey?: string }>
   >({});
 
-  // Thông số kỹ thuật (Product_Specs)
   const [newSpecGroups, setNewSpecGroups] = useState<ProductSpecGroup[]>([]);
 
-  // Variant Schema động theo ngành hàng được chọn
   const [variantSchema, setVariantSchema] = useState<VariantSchemaField[]>([]);
 
-  // Danh sách biến thể SKU (Product_Variants)
   const [draftVariants, setDraftVariants] = useState<DraftVariant[]>(() => [createEmptyDraftVariant()]);
 
   const [addFormErrors, setAddFormErrors] = useState<Record<string, string>>({});
@@ -187,7 +182,6 @@ export const PortalProductsView: React.FC = () => {
     setDraftVariants(draftVariants.filter((_, i) => i!== idx));
   };
 
-  // Modal Chỉnh sửa Sản phẩm & Biến thể đầy đủ (Master-Detail Admin Edit Modal)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editProdName, setEditProdName] = useState('');
   const [editProdCategory, setEditProdCategory] = useState('');
@@ -214,16 +208,13 @@ export const PortalProductsView: React.FC = () => {
   } | null>(null);
   const [isReactivatingProduct, setIsReactivatingProduct] = useState(false);
 
-  // Thêm biến thể mới trong Modal sửa sản phẩm
   const [showAddVariantInEdit, setShowAddVariantInEdit] = useState(false);
   const [newVarDraftInEdit, setNewVarDraftInEdit] = useState<DraftVariant>(() => createEmptyDraftVariant());
   const [addVarInEditError, setAddVarInEditError] = useState('');
   const [isAddingVariantInEdit, setIsAddingVariantInEdit] = useState(false);
 
-  // Modal Điều chỉnh tồn kho (Stock Adjustment)
   const [adjustingVariant, setAdjustingVariant] = useState<any | null>(null);
 
-  // Modal Chỉnh sửa Biến thể SKU đã thêm (Ảnh, Giá, Thuộc tính động)
   const [editingVariant, setEditingVariant] = useState<{ prodId: number; variant: ProductVariant } | null>(null);
   const [editVariantSchema, setEditVariantSchema] = useState<VariantSchemaField[]>([]);
   const [editVariantImage, setEditVariantImage] = useState('');
@@ -335,7 +326,6 @@ export const PortalProductsView: React.FC = () => {
     }
   };
 
-  // Tạo sản phẩm mới kèm danh sách biến thể SKU
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
@@ -433,7 +423,6 @@ export const PortalProductsView: React.FC = () => {
     );
 
     try {
-      // API 4.5: Khai báo sản phẩm mới (Master-Detail)
       await productService.createAdminProduct({
         categoryId: matchedCategory ? matchedCategory.id : 1,
         brandId: matchedBrand ? matchedBrand.brandId : 1,
@@ -592,7 +581,7 @@ export const PortalProductsView: React.FC = () => {
     }
   };
 
-  // ================= QUẢN LÝ CHỈNH SỬA SẢN PHẨM & BIẾN THỂ ĐẦY ĐỦ =================
+  // Chỉnh sửa sản phẩm & biến thể
   const handleCloseEditModal = () => {
     setEditingProduct(null);
     setEditImageMetaByUrl({});
@@ -896,7 +885,7 @@ export const PortalProductsView: React.FC = () => {
         imageUrl: newVarDraftInEdit.imageUrl ? newVarDraftInEdit.imageUrl.trim() : undefined
       });
 
-      // Reload authoritative product detail
+      // Tải lại chi tiết sản phẩm mới nhất từ server
       const detail = await productService.getAdminProductDetail(editingProduct.productId);
       if (detail && detail.variants) {
         setEditProdVariants(detail.variants);
@@ -1067,7 +1056,7 @@ export const PortalProductsView: React.FC = () => {
     }
   };
 
-  // ================= QUẢN LÝ CHỈNH SỬA BIẾN THỂ & ẢNH BIẾN THỂ ĐÃ THÊM =================
+  // Chỉnh sửa biến thể & ảnh biến thể
   const handleOpenEditVariant = (prodId: number, v: ProductVariant) => {
     if (!v) return;
     const currentProd = products.find(p => p.productId === prodId);
@@ -1084,7 +1073,6 @@ export const PortalProductsView: React.FC = () => {
     setEditVariantConnectionType(v.connectionType);
     setEditVariantAttributes(v.attributes ? { ...v.attributes } : {});
 
-    // Resolve schema for category
     const catName = currentProd?.categoryName || 'Điện thoại';
     const matchedCat = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
     variantSchemaService.fetchCategoryVariantSchema(matchedCat?.id || 0, catName).then(schema => {
@@ -1158,7 +1146,6 @@ export const PortalProductsView: React.FC = () => {
     );
     partialVariant.variantName = newVariantName;
 
-    // API 4.8: Cập nhật biến thể SKU và thông số lên Server
     try {
       await productService.updateAdminVariant(editingVariant.variant.variantId, {
         sku: editingVariant.variant.sku,
@@ -1181,7 +1168,6 @@ export const PortalProductsView: React.FC = () => {
       return;
     }
 
-    // Cập nhật ngay danh sách sản phẩm trong view
     setProducts(prev => prev.map(p => {
       if (p.productId !== editingVariant.prodId) return p;
       const nextVariants = (p.variants || []).map(v => {
@@ -1198,11 +1184,9 @@ export const PortalProductsView: React.FC = () => {
     setEditingVariant(null);
   };
 
-  // Phân trang sản phẩm
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
 
-  // Lọc sản phẩm an toàn chống null/undefined
   const filteredProducts = useMemo(() => {
     return (products || []).filter(p => {
       if (!p) return false;
@@ -1219,13 +1203,11 @@ export const PortalProductsView: React.FC = () => {
     });
   }, [products, searchTerm]);
 
-  // Dữ liệu sản phẩm hiển thị trên trang hiện tại
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
 
-  // Reset trang về 1 khi tìm kiếm
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
@@ -1233,7 +1215,6 @@ export const PortalProductsView: React.FC = () => {
   return (
     <div className="space-y-6">
       
-      {/* Page Header Clean SaaS Style */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2.5">
@@ -1260,7 +1241,6 @@ export const PortalProductsView: React.FC = () => {
         </div>
       </div>
 
-      {/* QUẢN LÝ SẢN PHẨM & BIẾN THỂ */}
       <div className="space-y-4">
           
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -1276,7 +1256,6 @@ export const PortalProductsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Product and Variant Matrix Table */}
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
@@ -1342,7 +1321,6 @@ export const PortalProductsView: React.FC = () => {
                             <span className="text-[11px] text-slate-400">{p.categoryName || 'Chưa phân loại'}</span>
                           </td>
 
-                          {/* Danh sách biến thể SKU với ảnh riêng và giá chuẩn của từng biến thể */}
                           <td className="p-3.5">
                             <div className="flex flex-wrap gap-1.5 max-w-sm">
                               {variants.length === 0 ? (
@@ -1384,7 +1362,6 @@ export const PortalProductsView: React.FC = () => {
                             </div>
                           </td>
 
-                          {/* Khoảng giá bán hiện hành của sản phẩm */}
                           <td className="p-3.5 whitespace-nowrap">
                             {isRange ? (
                               <div>
@@ -1445,7 +1422,6 @@ export const PortalProductsView: React.FC = () => {
               </table>
             </div>
 
-            {/* Phân trang danh sách sản phẩm */}
             <PortalPagination
               currentPage={currentPage}
               totalItems={filteredProducts.length}
@@ -1458,7 +1434,7 @@ export const PortalProductsView: React.FC = () => {
 
       </div>
 
-      {/* MODAL THÊM SẢN PHẨM MỚI KÈM ĐA BIẾN THỂ, ẢNH & THÔNG SỐ */}
+      {/* Modal thêm sản phẩm mới */}
       <AccessibleModal
         isOpen={showAddModal}
         onClose={handleCloseAddModal}
@@ -1486,7 +1462,6 @@ export const PortalProductsView: React.FC = () => {
             </div>
 
             <form onSubmit={handleCreateProduct} noValidate className="space-y-6">
-              {/* 1. THÔNG TIN CƠ BẢN */}
               <div className="space-y-3 bg-surface-soft/40 p-4 rounded-xl border border-hairline-soft">
                 <span className="font-bold text-ink-deep text-xs uppercase tracking-wider block">
                   1. Thông tin chung sản phẩm
@@ -1586,7 +1561,6 @@ export const PortalProductsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* 2. QUẢN LÝ THƯ VIỆN ẢNH (Bảng Product_Images) */}
               <ProductImagesManager
                 gallery={newGallery}
                 thumbnail={newThumbnail}
@@ -1603,7 +1577,6 @@ export const PortalProductsView: React.FC = () => {
                 }
               />
 
-              {/* 3. QUẢN LÝ ĐA BIẾN THỂ SKU (Bảng Product_Variants) */}
               <div className="space-y-3 bg-surface-soft/40 p-4 rounded-xl border border-hairline-soft">
                 <div className="flex items-center justify-between pb-2 border-b border-hairline-soft">
                   <div>
@@ -1645,7 +1618,6 @@ export const PortalProductsView: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Thông số kỹ thuật động của biến thể theo ngành hàng */}
                       <DynamicVariantInputs
                         schema={variantSchema}
                         variant={v}
@@ -1659,7 +1631,6 @@ export const PortalProductsView: React.FC = () => {
                         }}
                       />
 
-                      {/* Các trường chung: SKU, Giá niêm yết, Giá bán, Tồn kho */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-hairline-soft/60">
                         <div>
                           <label className="text-[10px] font-bold text-steel block mb-0.5">Mã SKU (*):</label>
@@ -1765,13 +1736,11 @@ export const PortalProductsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* 4. QUẢN LÝ THÔNG SỐ KỸ THUẬT (Bảng Product_Specs) */}
               <ProductSpecsEditor
                 groups={newSpecGroups}
                 onChange={setNewSpecGroups}
               />
 
-              {/* Nút lưu */}
               <div className="flex gap-2.5 justify-end pt-4 border-t border-hairline-soft">
                 <button
                   type="button"
@@ -1790,7 +1759,7 @@ export const PortalProductsView: React.FC = () => {
             </form>
       </AccessibleModal>
 
-      {/* ================= MODAL CHỈNH SỬA SẢN PHẨM & BIẾN THỂ ĐẦY ĐỦ (ADMIN MASTER-DETAIL) ================= */}
+      {/* Modal chỉnh sửa sản phẩm & biến thể */}
       <AccessibleModal
         isOpen={Boolean(editingProduct)}
         onClose={handleCloseEditModal}
@@ -1800,7 +1769,6 @@ export const PortalProductsView: React.FC = () => {
       >
         {editingProduct && (
           <>
-            {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-red-100 text-primary flex items-center justify-center font-bold">
@@ -1836,7 +1804,7 @@ export const PortalProductsView: React.FC = () => {
             </div>
 
             <div className="space-y-6">
-              {/* ================= 1. THÔNG TIN CHUNG SẢN PHẨM ================= */}
+              {/* Thông tin chung sản phẩm */}
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
@@ -1982,7 +1950,7 @@ export const PortalProductsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* ================= 2. QUẢN LÝ THƯ VIỆN ẢNH SẢN PHẨM ================= */}
+              {/* Thư viện ảnh sản phẩm */}
               <div className="space-y-3">
                 <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
                   2. Thư viện ảnh sản phẩm (Product_Images)
@@ -2052,7 +2020,7 @@ export const PortalProductsView: React.FC = () => {
                 />
               </div>
 
-              {/* ================= 3. MA TRẬN BIẾN THỂ SKU & TỒN KHO ================= */}
+              {/* Danh sách biến thể SKU & tồn kho */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
@@ -2095,14 +2063,12 @@ export const PortalProductsView: React.FC = () => {
                           key={v.variantId || varIdx}
                           className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3 hover:border-primary/40 transition"
                         >
-                          {/* Variant Card Header */}
                           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-900 text-xs">
                                 #{varIdx + 1}. {v.variantName || v.sku || `Biến thể #${v.variantId}`}
                               </span>
 
-                              {/* SKU Permanent Lock Badge */}
                               <span
                                 className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200/90 text-slate-700 border border-slate-300 flex items-center gap-1"
                                 title="Mã SKU biến thể là mã định danh cố định trong hệ thống kho, không được phép chỉnh sửa sau khi tạo"
@@ -2111,7 +2077,6 @@ export const PortalProductsView: React.FC = () => {
                                 <span>Mã SKU cố định</span>
                               </span>
 
-                              {/* Status Badge */}
                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                 v.isActive !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                               }`}>
@@ -2139,7 +2104,6 @@ export const PortalProductsView: React.FC = () => {
                             </button>
                           </div>
 
-                          {/* Variant Primary Fields */}
                           <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
                             <div>
                               <div className="flex items-center justify-between mb-1">
@@ -2235,7 +2199,6 @@ export const PortalProductsView: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Dynamic Variant Attributes */}
                           <div className="bg-white p-3 rounded-lg border border-slate-200">
                             <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block mb-2">
                               Thuộc tính kỹ thuật biến thể ({editProdCategory || 'Ngành hàng'}):
@@ -2247,7 +2210,6 @@ export const PortalProductsView: React.FC = () => {
                             />
                           </div>
 
-                          {/* Inventory Block (Read-only on-hand, reserved, available + Stock adjustment button) */}
                           <div className="bg-slate-100 p-3 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-4 text-xs">
                               <div className="flex items-center gap-1.5 font-bold text-slate-800">
@@ -2290,7 +2252,7 @@ export const PortalProductsView: React.FC = () => {
                 )}
               </div>
 
-              {/* ================= 4. QUẢN LÝ THÔNG SỐ KỸ THUẬT (PRODUCT_SPECS) ================= */}
+              {/* Thông số kỹ thuật */}
               <div className="space-y-2">
                 <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
                   4. Thông số kỹ thuật sản phẩm (Product_Specs)
@@ -2302,7 +2264,6 @@ export const PortalProductsView: React.FC = () => {
               </div>
             </div>
 
-            {/* Modal Footer */}
             <div className="flex items-center justify-between pt-4 border-t border-slate-200">
               <span className="text-[11px] text-slate-500">
                 Lưu ý: Thay đổi mã SKU hoặc thuộc tính biến thể sẽ cập nhật tên biến thể tự động
@@ -2339,14 +2300,14 @@ export const PortalProductsView: React.FC = () => {
         )}
       </AccessibleModal>
 
-      {/* ================= MODAL ĐIỀU CHỈNH TỒN KHO CHO BIẾN THỂ ================= */}
+      {/* Modal điều chỉnh tồn kho biến thể */}
       <StockAdjustmentModal
         variant={adjustingVariant}
         onClose={() => setAdjustingVariant(null)}
         onSuccess={handleStockAdjustSuccess}
       />
 
-      {/* ================= MODAL THÊM BIẾN THỂ MỚI TRONG SỬA SẢN PHẨM ================= */}
+      {/* Modal thêm biến thể mới */}
       <AccessibleModal
         isOpen={showAddVariantInEdit}
         onClose={() => setShowAddVariantInEdit(false)}
@@ -2390,7 +2351,6 @@ export const PortalProductsView: React.FC = () => {
                 />
               </div>
 
-              {/* Dynamic Inputs according to category schema */}
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                 <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">
                   Thuộc tính kỹ thuật ({editProdCategory || 'Ngành hàng'}):
@@ -2402,7 +2362,6 @@ export const PortalProductsView: React.FC = () => {
                 />
               </div>
 
-              {/* Chọn / Tải ảnh cho biến thể mới */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
@@ -2481,7 +2440,6 @@ export const PortalProductsView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chọn nhanh từ danh mục ảnh sản phẩm có sẵn */}
                 {editProdGallery.length > 0 && (
                   <div>
                     <span className="text-[10px] text-slate-500 block mb-1">
@@ -2600,7 +2558,7 @@ export const PortalProductsView: React.FC = () => {
             </div>
       </AccessibleModal>
 
-      {/* ================= MODAL CHỈNH SỬA BIẾN THỂ SKU (ẢNH & GIÁ) ĐÃ THÊM ================= */}
+      {/* Modal chỉnh sửa biến thể SKU */}
       <AccessibleModal
         isOpen={Boolean(editingVariant)}
         onClose={() => setEditingVariant(null)}
@@ -2659,7 +2617,6 @@ export const PortalProductsView: React.FC = () => {
                 </div>
               )}
 
-              {/* 1. KHU VỰC CHỈNH SỬA ẢNH BIẾN THỂ */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
@@ -2722,7 +2679,6 @@ export const PortalProductsView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chọn nhanh từ Thư viện ảnh của sản phẩm cha */}
                 {currentProd && currentProd.gallery && currentProd.gallery.length > 0 && (
                   <div className="pt-2 border-t border-slate-200">
                     <span className="text-[10px] font-bold text-slate-500 block mb-1.5 uppercase">
@@ -2747,7 +2703,6 @@ export const PortalProductsView: React.FC = () => {
                 )}
               </div>
 
-              {/* 2. KHU VỰC THÔNG SỐ VÀ GIÁ BÁN */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <span className="font-bold text-slate-800 text-xs uppercase tracking-wider block">
                   2. Giá bán & Thuộc tính biến thể
@@ -2828,7 +2783,6 @@ export const PortalProductsView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Thông số kỹ thuật của biến thể theo ngành hàng */}
                 {editVariantSchema.length > 0 && (
                   <div className="pt-2 border-t border-slate-200 space-y-1.5">
                     <span className="text-[10px] font-bold text-slate-500 uppercase block">
@@ -2892,7 +2846,7 @@ export const PortalProductsView: React.FC = () => {
       })()}
       </AccessibleModal>
 
-      {/* ================= MODAL XÁC NHẬN MỞ BÁN LẠI SẢN PHẨM & BIẾN THỂ ================= */}
+      {/* Modal xác nhận mở bán lại sản phẩm */}
       <AccessibleModal
         isOpen={Boolean(reactivatingModal)}
         onClose={() => {

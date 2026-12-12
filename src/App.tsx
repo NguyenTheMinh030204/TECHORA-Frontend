@@ -9,7 +9,7 @@ import { WelcomePage } from './pages/WelcomePage';
 import { ToastContainer } from './components/common/ToastContainer';
 import { ConfirmDialogHost } from './components/common/ConfirmDialogHost';
 
-// Code-split Secondary Storefront & Admin Portal Routes
+// Lazy-load các trang phụ và cổng quản trị
 const ProductListPage = lazy(() => import('./pages/ProductListPage').then((m) => ({ default: m.ProductListPage })));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })));
@@ -151,10 +151,10 @@ export const App: React.FC = () => {
       <ConfirmDialogHost />
       <AppErrorBoundary>
         <Routes>
-        {/* Dedicated Welcome Screen (Isolated from Header/Footer) */}
+        {/* Màn hình chào mừng riêng, không dùng Header/Footer */}
         <Route path="/welcome" element={<WelcomePage />} />
 
-        {/* Storefront Layout with Persistent Header, Navigation & Footer */}
+        {/* Layout Storefront dùng chung Header, Navigation và Footer */}
         <Route element={<StorefrontLayout />}>
           <Route path="/" element={<HomeEntryGate />} />
           <Route path="/products" element={<ProductListPage />} />
@@ -176,12 +176,10 @@ export const App: React.FC = () => {
           <Route path="/chinh-sach-bao-mat" element={<PolicyPage slug="privacy" />} />
           <Route path="/dieu-khoan" element={<PolicyPage slug="terms" />} />
           <Route path="/notifications" element={<NotificationsPage />} />
-
-          {/* 404 Route */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        {/* Dedicated Admin Portal Route (Isolated from Public Retail Header/Footer) */}
+        {/* Cổng quản trị riêng, tách khỏi layout bán hàng */}
         <Route
           path="/admin"
           element={

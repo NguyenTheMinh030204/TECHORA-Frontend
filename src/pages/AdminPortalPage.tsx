@@ -30,7 +30,7 @@ import { portalRealtime, PortalConnectionState, PortalRealtimeEvent } from '../s
 import { useAuthStore } from '../stores/authStore';
 import { BrandLogo } from '../components/common/BrandLogo';
 
-// Tách mã (code-splitting) theo từng phân hệ quản trị để giảm dung lượng tải ban đầu
+// Lazy load từng tab quản trị để giảm bundle tải ban đầu
 const PortalDashboardView = lazy(() => import('./portal/PortalDashboardView').then((m) => ({ default: m.PortalDashboardView })));
 const PortalOrdersView = lazy(() => import('./portal/PortalOrdersView').then((m) => ({ default: m.PortalOrdersView })));
 const PortalInventoryView = lazy(() => import('./portal/PortalInventoryView').then((m) => ({ default: m.PortalInventoryView })));
@@ -168,7 +168,7 @@ export const AdminPortalPage: React.FC = () => {
     });
   };
 
-  // Realtime SSE state & thông báo sự kiện mới cho Portal
+  // State kết nối SSE realtime và thông báo sự kiện mới
   const [sseState, setSseState] = useState<PortalConnectionState>(() => portalRealtime.getState());
   const [realtimeBanner, setRealtimeBanner] = useState<PortalRealtimeEvent | null>(null);
   const [unreadByTab, setUnreadByTab] = useState<Partial<Record<PortalTab, number>>>({});
@@ -240,7 +240,7 @@ export const AdminPortalPage: React.FC = () => {
     }
   }, [searchParams, isValidTab, isStaffOnly, rawTab, defaultTab, setSearchParams]);
 
-  // Kiểm tra lại phiên với máy chủ khi lấy tiêu điểm cửa sổ hoặc định kỳ 20 giây để phát hiện tài khoản bị khóa kịp thời.
+  // Kiểm tra lại session khi focus lại tab hoặc định kỳ 20s để phát hiện tài khoản bị khóa
   useEffect(() => {
     if (!isAuthenticated || !token) return;
     fetchMe().catch(() => {});
@@ -265,12 +265,12 @@ export const AdminPortalPage: React.FC = () => {
     };
   }, [isAuthenticated, token, fetchMe]);
 
-  // 1. Nếu chưa đăng nhập, phiên hết hạn hoặc tài khoản đã bị khóa -> chuyển hướng đến trang đăng nhập
+  // Chưa đăng nhập, hết phiên hoặc bị khóa -> đẩy về trang login
   if (!user || !isAuthenticated || !token || user.status === 'LOCKED') {
     return <Navigate to="/auth?redirect=/admin" replace />;
   }
 
-  // 2. Chỉ tài khoản ADMIN hoặc STAFF mới được vào Portal, tài khoản CUSTOMER bị chặn -> về trang chủ
+  // Chặn tài khoản CUSTOMER vào Portal, chỉ cho ADMIN và STAFF
   if (user.role !== 'ADMIN' && user.role !== 'STAFF') {
     return <Navigate to="/" replace />;
   }
@@ -326,7 +326,6 @@ export const AdminPortalPage: React.FC = () => {
   return (
     <div className="admin-portal-theme min-h-screen bg-[#F4F6FA] flex flex-col font-sans text-[#334155] antialiased">
       
-      {/* Top Navbar */}
       <header className="bg-white text-[#243247] sticky top-0 z-40 border-b border-[#E8EDF4]">
         <div className="w-full px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           
@@ -352,7 +351,7 @@ export const AdminPortalPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-            {/* Trạng thái đồng bộ Realtime SSE & nút Làm mới nhanh (hiển thị gọn trên mobile < md, đầy đủ trên md+) */}
+            {/* Trạng thái SSE realtime & nút làm mới */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold border ${
@@ -393,7 +392,6 @@ export const AdminPortalPage: React.FC = () => {
               </button>
             </div>
 
-            {/* RBAC Role Indicator Badge */}
             <div className="hidden sm:flex items-center gap-2 bg-[#F8FAFC] border border-[#E8EDF4] px-3 py-1.5 rounded-lg text-xs">
               <ShieldCheck size={14} className={userRole === 'ADMIN'? 'text-[#D71920]': 'text-[#2563EB]'} />
               <span className="text-[#8995A6] text-[11px] font-medium">Vai trò:</span>
@@ -414,7 +412,6 @@ export const AdminPortalPage: React.FC = () => {
               <ExternalLink size={12} className="text-[#8995A6]" />
             </Link>
 
-            {/* User Profile Badge */}
             <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#E8EDF4]">
               <div className="w-8 h-8 rounded-full bg-[#E8EDF4] border border-[#E2E8F0] text-[#243247] font-bold text-xs flex items-center justify-center">
                 {user.fullName.charAt(0)}
@@ -429,10 +426,9 @@ export const AdminPortalPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Body with Sidebar & Content */}
       <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 flex gap-6 items-start">
         
-        {/* Desktop Sidebar */}
+        {/* Sidebar desktop */}
         <aside className="w-64 bg-white border border-[#E8EDF4] rounded-xl p-3.5 shadow-[0_1px_2px_rgba(36,50,71,0.04)] flex-shrink-0 hidden lg:block sticky top-20">
           
           <div className="space-y-5">
@@ -500,7 +496,7 @@ export const AdminPortalPage: React.FC = () => {
           </div>
         </aside>
 
-        {/* Mobile Sidebar Modal */}
+        {/* Sidebar mobile */}
         <AccessibleModal
           isOpen={isMobileSidebarOpen}
           onClose={() => setIsMobileSidebarOpen(false)}
@@ -521,7 +517,6 @@ export const AdminPortalPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Mobile Role, SSE/Polling status & Manual Refresh */}
               <div className="bg-[#F8FAFC] border border-[#E8EDF4] rounded-xl p-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -620,7 +615,6 @@ export const AdminPortalPage: React.FC = () => {
               </div>
         </AccessibleModal>
 
-        {/* Dynamic Content Panel */}
         <main className="flex-1 min-w-0">
           {realtimeBanner && (
             <div className="mb-4 px-4 py-2.5 bg-white border border-[#E2E8F0] rounded-xl flex items-center justify-between gap-3 text-xs text-[#243247] shadow-[0_1px_2px_rgba(36,50,71,0.05)] animate-in fade-in duration-200">

@@ -38,7 +38,7 @@ interface AuthStore {
   isLoading: boolean;
   error: string | null;
 
-  // 12 Full Auth APIs Actions
+  // Các action Auth API
   initiateLogin: (identity: string, password: string) => Promise<LoginInitiateData>;
   verifyLoginOtp: (sessionToken: string, otpCode: string) => Promise<LoginVerifyOtpData>;
   resendLoginOtp: (sessionToken: string) => Promise<LoginResendOtpData>;
@@ -56,7 +56,7 @@ interface AuthStore {
   fetchProfile: () => Promise<UserProfile | null>;
   fetchAddresses: () => Promise<UserAddress[]>;
 
-  // Storefront Helper Actions
+  // Action hỗ trợ phía Storefront
   updateProfile: (fullName: string, email: string, phone?: string) => void;
   addAddress: (address: Omit<UserAddress, 'addressId'>) => void;
   updateAddress: (addressId: number, address: Partial<UserAddress>) => void;
@@ -87,12 +87,12 @@ const clearSensitiveClientStorage = () => {
     }
     keysToRemove.forEach((key) => localStorage.removeItem(key));
   } catch {
-    // Ignore storage access errors
+    // Bỏ qua lỗi storage
   }
   try {
     sessionStorage.removeItem('nextpick_buynow_item');
   } catch {
-    // Ignore storage access errors
+    // Bỏ qua lỗi storage
   }
 };
 

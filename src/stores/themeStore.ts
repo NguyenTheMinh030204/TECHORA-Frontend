@@ -18,7 +18,7 @@ const getInitialTheme = (): Theme => {
       return 'dark';
     }
   } catch {
-    // ignore
+    // Bỏ qua lỗi storage
   }
   return 'light';
 };
@@ -34,13 +34,12 @@ const applyThemeToDOM = (theme: Theme) => {
   try {
     localStorage.setItem('techora_theme', theme);
   } catch {
-    // ignore
+    // Bỏ qua lỗi storage
   }
 };
 
 export const useThemeStore = create<ThemeStore>((set) => {
   const initialTheme = getInitialTheme();
-  // Apply initially on store load
   applyThemeToDOM(initialTheme);
 
   return {

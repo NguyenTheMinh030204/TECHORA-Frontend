@@ -66,7 +66,7 @@ export const SupportHistoryView: React.FC = () => {
   // Ref chống re-fetch dồn dập gây giật lag UI
   const isFetchingRef = useRef(false);
 
-  // Tải danh sách phiếu HỖ TRỢ THEO ĐÚNG ID KHÁCH HÀNG (user.userId)
+  // Lấy danh sách phiếu hỗ trợ theo userId của khách hàng
   const loadTickets = async (showLoading = false) => {
     if (!user || !user.userId) {
       setTickets([]);
@@ -80,7 +80,6 @@ export const SupportHistoryView: React.FC = () => {
       setLoading(true);
     }
     try {
-      // Gọi service truyền chính xác userId của khách hàng
       const res = await ticketService.getUserTickets(user.userId);
       if (res && res.tickets) {
         // Đảm bảo chỉ lấy phiếu của khách hàng này
@@ -99,7 +98,6 @@ export const SupportHistoryView: React.FC = () => {
     loadTickets(true);
   }, [user?.userId]);
 
-  // Format thời gian hiển thị tiếng Việt
   const formatDateTime = (dateStr?: string) => {
     if (!dateStr) return 'Vừa xong';
     try {
@@ -117,7 +115,6 @@ export const SupportHistoryView: React.FC = () => {
     }
   };
 
-  // Submit phiếu mới (gắn kèm userId của khách hàng)
   const handleCreateTicketSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) {
@@ -150,7 +147,6 @@ export const SupportHistoryView: React.FC = () => {
     }
   };
 
-  // Chỉ hiển thị 3 huy hiệu trạng thái: "Chờ phản hồi" | "Đã xử lý" | "Bị từ chối"
   const renderStatusBadge = (rawStatus?: string) => {
     const displayStatus = normalizeTicketStatus(rawStatus);
 
@@ -172,7 +168,6 @@ export const SupportHistoryView: React.FC = () => {
       );
     }
 
-    // Default: 'WAITING' -> "Chờ phản hồi"
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-warning/15 text-[#925400] border border-warning/30">
         <Clock size={13} />
@@ -181,17 +176,14 @@ export const SupportHistoryView: React.FC = () => {
     );
   };
 
-  // Lọc theo từ khóa & 3 trạng thái
   const filteredTickets = useMemo(() => {
     return tickets.filter(t => {
       const st = normalizeTicketStatus(t.status);
 
-      // Lọc theo 3 trạng thái:
       if (statusFilter !== 'ALL' && st !== statusFilter) {
         return false;
       }
 
-      // Lọc theo từ khóa tìm kiếm
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchId = String(t.ticketId).includes(q);
@@ -204,7 +196,6 @@ export const SupportHistoryView: React.FC = () => {
     });
   }, [tickets, statusFilter, searchQuery]);
 
-  // Đếm số lượng theo 3 trạng thái
   const counts = useMemo(() => {
     const res = {
       ALL: tickets.length,
@@ -221,7 +212,6 @@ export const SupportHistoryView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Panel */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <div className="flex items-center gap-2">
@@ -250,9 +240,8 @@ export const SupportHistoryView: React.FC = () => {
         </button>
       </div>
 
-      {/* Search & 3 Status Filter Tabs */}
+      {/* Tìm kiếm & lọc theo trạng thái */}
       <div className="space-y-3">
-        {/* Search input */}
         <div className="relative">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
           <input
@@ -273,7 +262,6 @@ export const SupportHistoryView: React.FC = () => {
           )}
         </div>
 
-        {/* Chỉ hiện 3 trạng thái + Tất cả */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-smooth no-scrollbar">
           {[
             { key: 'ALL', label: 'Tất cả', count: counts.ALL },
@@ -305,7 +293,7 @@ export const SupportHistoryView: React.FC = () => {
         </div>
       </div>
 
-      {/* Ticket List */}
+      {/* Danh sách phiếu hỗ trợ */}
       {loading ? (
         <div className="py-12 text-center space-y-3">
           <Clock size={24} className="text-primary mx-auto" />
@@ -350,7 +338,6 @@ export const SupportHistoryView: React.FC = () => {
                 key={ticket.ticketId}
                 className="bg-canvas border border-hairline-soft rounded-xxl p-5 space-y-4 hover:border-steel/40 transition-all shadow-none"
               >
-                {/* 1. Header card: Mã phiếu, Thời gian gửi, Trạng thái (1 trong 3 trạng thái) */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hairline-soft">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
@@ -367,7 +354,6 @@ export const SupportHistoryView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 2. Vấn đề hỗ trợ */}
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-bold text-steel uppercase tracking-wider flex items-center gap-1.5">
                     <Tag size={12} className="text-primary" />
@@ -378,7 +364,6 @@ export const SupportHistoryView: React.FC = () => {
                   </h4>
                 </div>
 
-                {/* 3. Nội dung chi tiết */}
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-bold text-steel uppercase tracking-wider flex items-center gap-1.5">
                     <FileText size={12} className="text-steel" />
@@ -389,7 +374,7 @@ export const SupportHistoryView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 4. Hiện câu trả lời nếu bên admin đã xử lý hoặc bị từ chối */}
+                {/* Phản hồi từ admin theo trạng thái phiếu */}
                 {displayStatus === 'RESOLVED' && (
                   <div className="mt-3 bg-primary/5 border border-primary/20 rounded-xl p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-primary/15">
@@ -464,7 +449,6 @@ export const SupportHistoryView: React.FC = () => {
         backdropClassName="bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-150"
         className="bg-canvas border border-hairline-soft rounded-xxl shadow-summary w-full max-w-lg p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto"
       >
-            {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-hairline-soft">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-surface-soft flex items-center justify-center text-primary font-bold">
@@ -485,9 +469,7 @@ export const SupportHistoryView: React.FC = () => {
               </button>
             </div>
 
-            {/* Modal Form */}
             <form onSubmit={handleCreateTicketSubmit} className="space-y-4">
-              {/* Thông tin người gửi (Khách hàng) */}
               <div className="bg-surface-soft p-3 rounded-xl border border-hairline-soft/80 flex items-center gap-3 text-xs">
                 <User size={15} className="text-steel" />
                 <div className="text-charcoal">
@@ -497,7 +479,6 @@ export const SupportHistoryView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Vấn đề hỗ trợ */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-ink-deep">
                   Vấn đề hỗ trợ <span className="text-critical">*</span>
@@ -513,7 +494,6 @@ export const SupportHistoryView: React.FC = () => {
                 </select>
               </div>
 
-              {/* Nội dung chi tiết */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-ink-deep">
                   Nội dung chi tiết <span className="text-critical">*</span>
@@ -528,7 +508,6 @@ export const SupportHistoryView: React.FC = () => {
                 />
               </div>
 
-              {/* Modal Actions */}
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-hairline-soft">
                 <button
                   type="button"

@@ -59,7 +59,6 @@ export const NotificationBell: React.FC = () => {
     },
   });
 
-  // Click outside listener
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -134,10 +133,8 @@ export const NotificationBell: React.FC = () => {
         )}
       </button>
 
-      {/* Popover Menu */}
       {isOpen && (
         <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-canvas border border-hairline-soft rounded-2xl shadow-summary p-0 z-50 animate-in fade-in duration-150 overflow-hidden">
-          {/* Header */}
           <div className="p-3.5 border-b border-hairline-soft flex items-center justify-between bg-surface-soft/50">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-xs text-ink-deep">Thông báo</span>
@@ -160,7 +157,6 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          {/* List Content */}
           <div className="max-h-80 overflow-y-auto divide-y divide-hairline-soft">
             {isLoading ? (
               <div className="p-6 text-center text-xs text-steel">
@@ -212,7 +208,6 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          {/* Footer */}
           <div className="p-2.5 border-t border-hairline-soft bg-surface-soft/40 text-center">
             <Link
               to="/notifications"

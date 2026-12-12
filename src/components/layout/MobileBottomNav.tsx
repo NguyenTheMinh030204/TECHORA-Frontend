@@ -247,12 +247,10 @@ export const MobileBottomNav: React.FC = () => {
           aria-labelledby="mobile-category-sheet-title"
           className="md:hidden fixed inset-x-0 bottom-16 z-40 h-[calc(100dvh-116px)] max-h-[640px] bg-canvas border-t border-hairline-soft rounded-t-2xl shadow-elevated flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-150"
         >
-        {/* Drag Handle */}
         <div className="pt-2.5 pb-1 flex justify-center shrink-0 bg-canvas">
           <span aria-hidden="true" className="w-10 h-1 rounded-full bg-hairline" />
         </div>
 
-        {/* Header */}
         <div className="flex items-center justify-between px-4 pb-3 pt-1 border-b border-hairline-soft shrink-0 bg-canvas">
           <div className="flex items-center gap-2 min-w-0">
             <LayoutGrid size={18} className="text-primary shrink-0" />
@@ -398,7 +396,6 @@ export const MobileBottomNav: React.FC = () => {
           <div ref={detailScrollRef} className="flex-1 min-w-0 overflow-y-auto px-4 py-4 bg-canvas">
             {activeTab !== 'sale' && activeRootCat && (
               <div className="space-y-4 pb-2">
-                {/* Thương hiệu */}
                 {activeCategoryBrands.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="font-bold text-ink-deep text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-hairline-soft pb-2">
@@ -437,7 +434,6 @@ export const MobileBottomNav: React.FC = () => {
                   </div>
                 )}
 
-                {/* Danh mục con */}
                 {activeSubCategories.length > 0 && (
                   <div className="space-y-2">
                     <h5 className="font-bold text-ink-deep text-[11px] uppercase tracking-wider flex items-center gap-1">
@@ -465,7 +461,6 @@ export const MobileBottomNav: React.FC = () => {
                   </div>
                 )}
 
-                {/* Mức giá */}
                 <div className="pt-3 border-t border-hairline-soft space-y-2">
                   <h5 className="font-bold text-ink-deep text-[11px] uppercase tracking-wider">
                     Mức giá {activeRootCat.name}
@@ -486,7 +481,6 @@ export const MobileBottomNav: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Sản phẩm nổi bật */}
                 <div className="pt-3 border-t border-hairline-soft space-y-2">
                   <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                     <Sparkles size={14} className="text-attention shrink-0" />
@@ -527,10 +521,9 @@ export const MobileBottomNav: React.FC = () => {
               </div>
             )}
 
-            {/* TAB KHUYẾN MÃI FLASH SALE */}
+            {/* Tab khuyến mãi Flash Sale */}
             {activeTab === 'sale' && (
               <div className="space-y-4 pb-2">
-                {/* Chiến dịch Flash Sale nổi bật */}
                 <div className="space-y-2">
                   <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                     <Flame size={14} className="text-critical shrink-0" />
@@ -564,7 +557,6 @@ export const MobileBottomNav: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Mã giảm giá hôm nay */}
                 <div className="space-y-2">
                   <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                     <Tag size={14} className="text-primary shrink-0" />
@@ -592,7 +584,6 @@ export const MobileBottomNav: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chính sách & Đặc quyền */}
                 <div className="space-y-2">
                   <h4 className="font-semibold text-ink-deep text-xs flex items-center gap-1.5 border-b border-hairline-soft pb-2">
                     <Gift size={14} className="text-success shrink-0" />
@@ -622,7 +613,7 @@ export const MobileBottomNav: React.FC = () => {
           </div>
         </div>
 
-        {/* Sticky Thumb-Zone Action Footer: đúng màu Desktop (Hỏi đáp & Xem tất cả) */}
+        {/* Thanh thao tác cố định dưới cùng (Hỏi đáp & Xem tất cả) */}
         <div className="shrink-0 px-4 py-2.5 border-t border-hairline-soft bg-canvas flex items-center gap-2">
           <button
             type="button"
@@ -663,7 +654,6 @@ export const MobileBottomNav: React.FC = () => {
           aria-labelledby="mobile-account-sheet-title"
           className="md:hidden fixed inset-x-0 sm:left-auto sm:right-3 sm:w-[320px] bottom-16 z-40 max-h-[calc(100dvh-116px)] bg-canvas border-t sm:border-x border-hairline-soft rounded-t-2xl shadow-elevated flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-150"
         >
-          {/* Drag Handle */}
           <div className="pt-2 pb-0.5 flex justify-center shrink-0 bg-canvas">
             <span aria-hidden="true" className="w-10 h-1 rounded-full bg-hairline" />
           </div>
@@ -672,7 +662,6 @@ export const MobileBottomNav: React.FC = () => {
           <div className="flex-1 overflow-y-auto px-3 py-2">
             {isAuthenticated && user ? (
               <div className="space-y-1 text-xs">
-                {/* 1 khối thông tin người dùng duy nhất kèm nút đóng */}
                 <div className="px-3 py-2.5 border-b border-hairline-soft mb-1 flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-surface-soft flex items-center justify-center text-ink font-bold text-xs shrink-0 mt-0.5">

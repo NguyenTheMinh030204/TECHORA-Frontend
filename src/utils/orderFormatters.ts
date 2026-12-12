@@ -1,5 +1,5 @@
 /**
- * Utilities for formatting order-related data across customer & portal views
+ * Các hàm format và tính toán dữ liệu đơn hàng dùng chung cho Storefront & Portal.
  */
 
 export const formatVND = (amount: number): string => {

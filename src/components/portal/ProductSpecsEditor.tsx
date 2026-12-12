@@ -80,7 +80,6 @@ export const ProductSpecsEditor: React.FC<ProductSpecsEditorProps> = ({ groups, 
         </button>
       </div>
 
-      {/* Add New Group Bar */}
       <div className="flex flex-wrap gap-2">
         <input
           type="text"
@@ -99,7 +98,6 @@ export const ProductSpecsEditor: React.FC<ProductSpecsEditorProps> = ({ groups, 
         </button>
       </div>
 
-      {/* Groups List */}
       <div className="space-y-3 pt-1">
         {groups.length === 0 ? (
           <div className="text-center py-4 text-steel text-xs">
@@ -122,7 +120,6 @@ export const ProductSpecsEditor: React.FC<ProductSpecsEditorProps> = ({ groups, 
                 </button>
               </div>
 
-              {/* Items in group */}
               <div className="space-y-1.5">
                 {group.items.map((item, iIdx) => (
                   <div key={iIdx} className="flex items-center gap-2">
@@ -165,7 +162,6 @@ export const ProductSpecsEditor: React.FC<ProductSpecsEditorProps> = ({ groups, 
         )}
       </div>
 
-      {/* Preview Box */}
       {showPreview && groups.length > 0 && (
         <div className="mt-3 p-4 bg-canvas border-2 border-primary/20 rounded-xl space-y-3">
           <div className="text-[11px] font-bold text-primary uppercase">Xem trước hiển thị phía khách hàng:</div>

@@ -49,17 +49,14 @@ export const PortalPromotionsView: React.FC = () => {
     return !Number.isNaN(ms) && nowMs >= ms + EXPIRY_GRACE_MS;
   };
 
-  // Phân trang danh sách chiến dịch khuyến mãi (server-side)
   const [promoPage, setPromoPage] = useState(1);
   const [promoPageSize, setPromoPageSize] = useState(10);
   const [promoTotalItems, setPromoTotalItems] = useState(0);
 
-  // Phân trang danh sách voucher (server-side)
   const [voucherPage, setVoucherPage] = useState(1);
   const [voucherPageSize, setVoucherPageSize] = useState(6);
   const [voucherTotalItems, setVoucherTotalItems] = useState(0);
 
-  // Form add voucher
   const [code, setCode] = useState('');
   const [voucherName, setVoucherName] = useState('');
   const [togglingVoucherId, setTogglingVoucherId] = useState<number | null>(null);
@@ -86,7 +83,6 @@ export const PortalPromotionsView: React.FC = () => {
     });
   };
 
-  // API 6.2: GET /api/v1/admin/promotions (server pagination)
   const loadPromotions = useCallback(async () => {
     try {
       const res = await promotionService.getAdminPromotions({
@@ -116,7 +112,6 @@ export const PortalPromotionsView: React.FC = () => {
     }
   }, [promoPage, promoPageSize]);
 
-  // API 6.7: GET /api/v1/admin/vouchers (server pagination)
   const loadVouchers = useCallback(async () => {
     try {
       const res = await promotionService.getAdminVouchers({
@@ -157,7 +152,6 @@ export const PortalPromotionsView: React.FC = () => {
     loadVouchers();
   }, [loadVouchers]);
 
-  // API 6.8: POST /api/v1/admin/vouchers
   const handleAddVoucher = async (e: React.FormEvent) => {
     e.preventDefault();
     setVoucherError(null);
@@ -222,7 +216,6 @@ export const PortalPromotionsView: React.FC = () => {
     useToastStore.getState().showToast(`Đã khởi tạo mã Voucher ${cleanCode} thành công! Khách hàng có thể áp dụng tại giỏ hàng.`, 'success');
   };
 
-  // API 6.9: PATCH /api/v1/admin/vouchers/{id}/toggle
   const handleToggleVoucher = async (id: number) => {
     setTogglingVoucherId(id);
     try {
@@ -237,7 +230,6 @@ export const PortalPromotionsView: React.FC = () => {
     }
   };
 
-  // API 6.4: PUT /api/v1/admin/promotions/{id}/status
   const handleTogglePromotion = async (id: number) => {
     const target = promotions.find(p => p.promotionId === id);
     if (!target) return;
@@ -277,7 +269,6 @@ export const PortalPromotionsView: React.FC = () => {
   return (
     <div className="space-y-8">
       
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <div className="flex items-center gap-2.5">
@@ -294,9 +285,7 @@ export const PortalPromotionsView: React.FC = () => {
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* SECTION 1: CHIẾN DỊCH KHUYẾN MÃI / FLASH SALE                            */}
-      {/* ========================================================================= */}
+      {/* Danh sách chiến dịch khuyến mãi / Flash Sale */}
       <div className="bg-canvas border border-hairline-soft rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline-soft">
           <div>
@@ -318,7 +307,6 @@ export const PortalPromotionsView: React.FC = () => {
           </button>
         </div>
 
-        {/* Promotion Campaigns List */}
         {promotions.length === 0? (
           <div className="py-8 text-center text-xs text-steel space-y-2">
             <Flame size={32} className="mx-auto text-hairline" />
@@ -354,7 +342,6 @@ export const PortalPromotionsView: React.FC = () => {
                     isActive? 'border-hairline-soft bg-canvas shadow-xs': 'border-hairline-soft bg-surface-soft/60 opacity-80'
                   }`}
                 >
-                  {/* Campaign Header Card */}
                   <div className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface-soft/30">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -385,7 +372,6 @@ export const PortalPromotionsView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Actions */}
                     <div className="flex items-center gap-2 self-end md:self-center">
                       {!isEnded && (
                         <button
@@ -424,7 +410,6 @@ export const PortalPromotionsView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Expanded SKU Table (Bảng 12: Promotion_Variants) */}
                   {isExpanded && (
                     <div className="border-t border-hairline-soft p-4 bg-canvas space-y-2 text-xs">
                       <div className="font-bold text-charcoal flex items-center gap-1.5 mb-2">
@@ -484,7 +469,6 @@ export const PortalPromotionsView: React.FC = () => {
           </div>
         )}
 
-        {/* Phân trang danh sách chiến dịch khuyến mãi */}
         {(promotions.length > 0 || promoTotalItems > 0) && (
           <div className="border border-hairline-soft rounded-xl overflow-hidden mt-3">
             <PortalPagination
@@ -499,9 +483,7 @@ export const PortalPromotionsView: React.FC = () => {
         )}
       </div>
 
-      {/* ========================================================================= */}
-      {/* SECTION 2: BẢNG 13: QUẢN LÝ MÃ GIẢM GIÁ VOUCHER                   */}
-      {/* ========================================================================= */}
+      {/* Quản lý mã giảm giá (Voucher) */}
       <div className="bg-canvas border border-hairline-soft rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline-soft">
           <div>
@@ -528,7 +510,6 @@ export const PortalPromotionsView: React.FC = () => {
           </button>
         </div>
 
-        {/* Voucher Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3.5">
           {vouchers.length === 0 ? (
             <div className="col-span-full p-8 text-center text-steel bg-surface-soft/40 rounded-xl border border-hairline-soft">
@@ -554,7 +535,6 @@ export const PortalPromotionsView: React.FC = () => {
           )}
         </div>
 
-        {/* Phân trang danh sách Voucher */}
         {(vouchers.length > 0 || voucherTotalItems > 0) && (
           <div className="border border-hairline-soft rounded-xl overflow-hidden mt-3">
             <PortalPagination
@@ -569,7 +549,6 @@ export const PortalPromotionsView: React.FC = () => {
         )}
       </div>
 
-      {/* Modal 1: PromotionCampaignModal */}
       <PromotionCampaignModal
         isOpen={showAddPromoModal}
         onClose={() => setShowAddPromoModal(false)}
@@ -582,7 +561,7 @@ export const PortalPromotionsView: React.FC = () => {
         }}
       />
 
-      {/* Modal 2: Thêm Voucher mới */}
+      {/* Modal thêm voucher mới */}
       {showAddVoucherModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-canvas border border-hairline-soft rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs my-8 animate-in fade-in duration-150">
@@ -641,7 +620,6 @@ export const PortalPromotionsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Chọn loại giảm giá: FIXED (Amount) hoặc PERCENT (%) */}
               <div>
                 <label className="block font-bold text-charcoal mb-1">Loại hình giảm giá:</label>
                 <div className="grid grid-cols-2 gap-2">
@@ -755,7 +733,6 @@ export const PortalPromotionsView: React.FC = () => {
                 </div>
               )}
 
-              {/* Ngày bắt đầu & Ngày kết thúc */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-charcoal mb-1 flex items-center gap-1">

@@ -131,7 +131,6 @@ export const HomePage: React.FC = () => {
   const [categoriesTree, setCategoriesTree] = useState<CategoryItem[]>(DEFAULT_ROOT_CATEGORIES);
   const [banners, setBanners] = useState<HeroBannerSlide[]>(HERO_BANNERS);
 
-  // Flash Sale Auto-slide & Navigation Controls
   const flashSaleSliderRef = useRef<HTMLDivElement>(null);
   const [isFlashSalePaused, setIsFlashSalePaused] = useState(false);
   const [isFlashSaleFocused, setIsFlashSaleFocused] = useState(false);
@@ -156,7 +155,6 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      // API 3.1, 4.2 & 6.1: Nạp danh mục gốc, banner, sản phẩm, thương hiệu, Flash Sale và khuyến mãi
       const [allProducts, allBrands, featuredFlashSale, activePromos, topSellers, catsRes, bannersRes] = await Promise.all([
         productService.getProducts(),
         productService.getBrands(),
@@ -230,7 +228,6 @@ export const HomePage: React.FC = () => {
     fetchData();
   }, []);
 
-  // Hero Banner Auto-slide & Navigation Controls
   const [currentBannerSlide, setCurrentBannerSlide] = useState(0);
   const [isBannerHovered, setIsBannerHovered] = useState(false);
   const [isBannerFocused, setIsBannerFocused] = useState(false);
@@ -312,7 +309,7 @@ export const HomePage: React.FC = () => {
       });
   }, [products, selectedBrand, bestSellers, categoriesTree]);
 
-  // Quan sát khi người dùng cuộn màn hình đến khu vực Flash Sale
+  // Theo dõi khi khu vực Flash Sale lọt vào viewport để bật auto-slide
   useEffect(() => {
     const el = flashSaleSliderRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -332,7 +329,6 @@ export const HomePage: React.FC = () => {
     return () => observer.disconnect();
   }, [flashSaleProducts.length]);
 
-  // Điều khiển thanh trượt Flash Sale tự động chạy mượt mà và cho phép bấm chuyển slide
   const scrollNext = () => {
     if (!flashSaleSliderRef.current) return;
     const container = flashSaleSliderRef.current;
@@ -401,7 +397,7 @@ export const HomePage: React.FC = () => {
     <div className="space-y-12 pb-20">
       <h1 className="sr-only">TECHORA — Hệ thống bán lẻ điện thoại &amp; công nghệ chính hãng</h1>
       
-      {/* 1. HERO BANNER SECTION - 2 Banner Giáng Sinh đồng bộ mọi chế độ, giữ nguyên tỉ lệ gốc không bị cắt/vỡ */}
+      {/* Hero Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
         <div 
           className="relative rounded-2xl overflow-hidden group select-none bg-[#991B1B] ring-1 ring-amber-300/45 shadow-md"
@@ -414,7 +410,6 @@ export const HomePage: React.FC = () => {
             }
           }}
         >
-          {/* Banner Slides Carousel Track */}
           <div 
             className="flex transition-transform duration-700 ease-in-out"
             style={{ transform: `translateX(-${currentBannerSlide * 100}%)` }}
@@ -452,7 +447,6 @@ export const HomePage: React.FC = () => {
                     />
                   </Link>
 
-                  {/* Thanh thông điệp & Nút hành động đồng bộ tông đỏ Giáng Sinh với banner */}
                   <div className="px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#B91C1C] border-t border-white/15">
                     <div className="flex items-center gap-2.5 sm:gap-3 text-white flex-1 min-w-0 w-full md:w-auto">
                       {isNoel ? (
@@ -531,7 +525,6 @@ export const HomePage: React.FC = () => {
             })}
           </div>
 
-          {/* Nút điều hướng trước / sau */}
           <button
             type="button"
             onClick={(e) => {
@@ -557,7 +550,6 @@ export const HomePage: React.FC = () => {
             <ChevronRight size={20} />
           </button>
 
-          {/* Chấm phân trang cho di động */}
           <div className="lg:hidden absolute top-3 right-3 sm:top-4 sm:right-5 z-20 flex items-center gap-1.5 bg-black/60 px-2.5 py-1.5 rounded-full border border-white/15">
             {banners.map((_, idx) => (
               <button
@@ -581,14 +573,12 @@ export const HomePage: React.FC = () => {
 
 
 
-      {/* 3. KHU VỰC GIỜ VÀNG FLASH SALE */}
+      {/* Khu vực Flash Sale */}
       {flashSaleProducts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flash-sale-section rounded-2xl p-4 sm:p-6 lg:p-7 text-white relative overflow-hidden bg-gradient-to-br from-[#D71920] via-[#DC1F26] to-[#E3262E] border border-[#B9151B]/50 shadow-[0_12px_32px_-12px_rgba(215,25,32,0.45)]">
-            {/* Subtle geometric tech grid overlay */}
             <div className="flash-sale-tech-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-            {/* Header: Title, Subtitle, Countdown & View All */}
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/20">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
                 <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0">
@@ -621,7 +611,6 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Flash Sale Horizontal Slider (1 Hàng ngang - Tự động lướt mỗi 3s) */}
             <div 
               className="relative z-10 group/slider"
               onMouseEnter={() => setIsFlashSalePaused(true)}
@@ -633,7 +622,6 @@ export const HomePage: React.FC = () => {
                 }
               }}
             >
-              {/* Floating Left Arrow */}
               <button
                 type="button"
                 onClick={scrollPrev}
@@ -643,7 +631,6 @@ export const HomePage: React.FC = () => {
                 <ChevronLeft size={18} />
               </button>
 
-              {/* Running Cards Row Container */}
               <div
                 ref={flashSaleSliderRef}
                 className="flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity py-2 px-1"
@@ -659,7 +646,6 @@ export const HomePage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Floating Right Arrow */}
               <button
                 type="button"
                 onClick={scrollNext}
@@ -674,7 +660,7 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 4. MAIN CATEGORY SECTIONS (Từng ngành hàng: 4 sản phẩm bán chạy nhất + nút Xem tất cả) */}
+      {/* Danh sách sản phẩm theo từng ngành hàng */}
       <div className="space-y-12 sm:space-y-16">
         {isLoading ? (
           <div className="space-y-12 sm:space-y-16">

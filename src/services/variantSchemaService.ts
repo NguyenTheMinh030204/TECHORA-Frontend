@@ -57,7 +57,7 @@ export const variantSchemaService = {
         return res.data.data;
       }
     } catch {
-      // API backend offline or not seeded -> fallback to category name heuristics
+      // Backend offline hoặc chưa có schema -> suy luận theo tên danh mục
     }
     return this.getStandardSchemaByCategoryName(categoryName);
   },

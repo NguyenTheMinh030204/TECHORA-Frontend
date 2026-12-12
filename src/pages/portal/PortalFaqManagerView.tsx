@@ -40,7 +40,6 @@ export const PortalFaqManagerView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [topicFilter, setTopicFilter] = useState('ALL');
 
-  // Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingFaq, setEditingFaq] = useState<PortalFaqItem | null>(null);
   const [topic, setTopic] = useState('Chính sách bảo hành & Đổi trả');
@@ -209,7 +208,6 @@ export const PortalFaqManagerView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       
-      {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-ink-deep flex items-center gap-2">
@@ -253,7 +251,6 @@ export const PortalFaqManagerView: React.FC = () => {
         </div>
       )}
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative max-w-md w-full">
           <input
@@ -278,7 +275,6 @@ export const PortalFaqManagerView: React.FC = () => {
         </select>
       </div>
 
-      {/* FAQ Cards List */}
       <div className="space-y-3">
         {filtered.length === 0? (
           <div className="p-12 text-center text-xs text-steel bg-canvas border border-hairline-soft rounded-2xl">
@@ -363,7 +359,7 @@ export const PortalFaqManagerView: React.FC = () => {
         )}
       </div>
 
-      {/* Hộp thoại Thêm / Chỉnh sửa câu hỏi thường gặp */}
+      {/* Modal thêm / sửa FAQ */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-4">
           <form onSubmit={handleSaveFaq} className="max-w-lg w-full bg-canvas border border-hairline-soft rounded-xl p-6 shadow-elevated space-y-4 text-xs">

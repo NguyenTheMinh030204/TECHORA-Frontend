@@ -32,14 +32,12 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
         {...props}
       />
 
-      {/* Icon khóa bên trái nếu được yêu cầu */}
       {showLeftLockIcon && (
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-steel pointer-events-none">
           <Lock size={15} />
         </div>
       )}
 
-      {/* Nút con mắt Toggle Ẩn / Hiện mật khẩu */}
       <button
         type="button"
         onClick={() => setShowPassword(!showPassword)}

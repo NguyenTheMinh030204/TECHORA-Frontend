@@ -494,7 +494,7 @@ const mapProductDtosToFrontend = async (
           });
         }
       } catch {
-        // ignore per-product fallback fetch errors
+        // Bỏ qua lỗi khi lấy thêm chi tiết từng sản phẩm
       }
       return mapApiProductToFrontend(it);
     })

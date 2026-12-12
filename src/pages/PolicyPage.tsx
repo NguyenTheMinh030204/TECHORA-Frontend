@@ -246,7 +246,6 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 font-sans space-y-6">
-      {/* Breadcrumb: Trang chủ / Tên trang */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-steel">
         <Link to="/" className="hover:text-primary transition-colors whitespace-nowrap">
           Trang chủ
@@ -255,7 +254,7 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
         <span className="font-semibold text-ink-deep truncate">{policy.title}</span>
       </nav>
 
-      {/* Quick switch between the 5 policies */}
+      {/* Tab chuyển nhanh giữa 5 chính sách */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-hairline-soft">
         {POLICY_NAV_ORDER.map((key) => {
           const item = POLICIES[key];
@@ -276,7 +275,6 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
         })}
       </div>
 
-      {/* Document Header */}
       <header className="space-y-3 pt-1">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-steel">
           Cập nhật lần cuối: {policy.updatedAt} • Áp dụng toàn hệ thống TECHORA
@@ -289,7 +287,6 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
         </div>
       </header>
 
-      {/* Document Body */}
       <article className="space-y-7 pt-2">
         {policy.sections.map((section) => (
           <section key={section.heading} className="space-y-3">
@@ -351,7 +348,6 @@ export const PolicyPage: React.FC<{ slug: PolicySlug }> = ({ slug }) => {
         ))}
       </article>
 
-      {/* Footer Support Strip */}
       <div className="pt-6 border-t border-hairline-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-steel">
         <span>
           Cần hỗ trợ thêm về đơn hàng hoặc chính sách? Liên hệ tổng đài{' '}

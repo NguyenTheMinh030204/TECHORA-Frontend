@@ -290,7 +290,7 @@ export const isItemReturnable = (item: OrderItemSnapshot, ord: OrderDetail, retu
   if (!timeInfo.isEligible) return false;
 
   const itemRet = getItemReturnState(item, ord, returnRequests);
-  // Nếu sản phẩm đã thực hiện hoàn (dù thành công hay thất bại/từ chối hay đang chờ duyệt), KHÔNG ĐƯỢC HOÀN NỮA
+  // Sản phẩm đã từng yêu cầu hoàn (thành công, bị từ chối hoặc đang chờ duyệt) thì không cho hoàn lại
   if (itemRet.status !== 'NONE') {
     return false;
   }
@@ -445,14 +445,12 @@ export const OrderTrackingPage: React.FC = () => {
   const [phoneRequiredError, setPhoneRequiredError] = useState<string | null>(null);
   const [lastTrackedCode, setLastTrackedCode] = useState<string>(urlCode || '');
 
-  // Modal hủy đơn
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('Đổi ý không có nhu cầu mua nữa');
   const [cancelBankName, setCancelBankName] = useState('');
   const [cancelAccountNumber, setCancelAccountNumber] = useState('');
   const [cancelAccountHolder, setCancelAccountHolder] = useState('');
 
-  // Modal yêu cầu Đổi trả trong 7 ngày
   interface ReturnItemSelection {
     variantId: number;
     productName: string;
@@ -511,13 +509,11 @@ export const OrderTrackingPage: React.FC = () => {
     setShowReturnModal(true);
   };
 
-  // Modal xem biểu mẫu số hóa
   const [viewFormModal, setViewFormModal] = useState<'ORDER' | 'CONFIRM' | 'EXPORT' | 'RETURN' | null>(null);
 
   const { user } = useAuthStore();
   const { showToast } = useToastStore();
 
-  // Review modal state
   const [reviewedOrderItemIds, setReviewedOrderItemIds] = useState<number[]>([]);
   const [reviewModalItem, setReviewModalItem] = useState<{
     orderItemId: number;
@@ -572,7 +568,7 @@ export const OrderTrackingPage: React.FC = () => {
       try {
         if (localStorage.getItem(`reviewed_item_${orderCode}_${item.orderItemId}`) === 'true') return true;
       } catch {
-        // ignore
+        // Bỏ qua lỗi nền
       }
     }
     return false;
@@ -651,7 +647,7 @@ export const OrderTrackingPage: React.FC = () => {
             setOrder(fresh);
           }
         } catch {
-          // Ignore background revalidation errors
+          // Bỏ qua lỗi revalidation nền
         }
       }
     },
@@ -857,7 +853,7 @@ export const OrderTrackingPage: React.FC = () => {
     }
   };
 
-  // API 10.1: POST /api/v1/payments/create-intent khi đơn chuyển khoản chưa thanh toán
+  // Tạo QR payment intent khi đơn chuyển khoản chưa thanh toán
   useEffect(() => {
     if (!order) {
       setPaymentIntent(null);
@@ -1122,7 +1118,6 @@ export const OrderTrackingPage: React.FC = () => {
     }
   };
 
-  // Xác định bước hiện tại trong tiến trình
   const getStepIndex = (status: OrderStatus): number => {
     switch (status) {
       case 'PENDING':
@@ -1253,7 +1248,6 @@ export const OrderTrackingPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
-      {/* Thông báo vừa tạo đơn */}
       {isJustCreated && (
         <div className="p-4 bg-surface-soft border border-success/30 rounded-xl text-xs text-charcoal flex items-start gap-3">
           <CheckCircle size={20} className="text-success flex-shrink-0 mt-0.5" />
@@ -1266,7 +1260,7 @@ export const OrderTrackingPage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Kết quả Tra cứu */}
+      {/* Chi tiết đơn hàng đang tra cứu */}
       {isLoading? (
         <div className="py-16 text-center text-steel text-xs bg-canvas rounded-xxl border border-hairline-soft">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
@@ -1333,7 +1327,6 @@ export const OrderTrackingPage: React.FC = () => {
       ): viewMode === 'detail' && order? (
         <div className="space-y-6">
           
-          {/* Nút quay lại danh sách đơn hàng */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
             <div className="flex items-center gap-2">
               <button
@@ -1351,7 +1344,6 @@ export const OrderTrackingPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Card Thông tin chung */}
           <div className="bg-canvas border border-hairline-soft rounded-xxl p-6 sm:p-8 shadow-sticky space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline-soft">
               <div>
@@ -1367,7 +1359,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {/* Nút xem biểu mẫu Đơn hàng */}
                 <button
                   type="button"
                   onClick={() => setViewFormModal('ORDER')}
@@ -1378,7 +1369,6 @@ export const OrderTrackingPage: React.FC = () => {
                   <span>Xem Đơn đặt hàng</span>
                 </button>
 
-                {/* Nút xem phiếu xuất kho nếu đã xuất kho */}
                 {(order.status === 'SHIPPING' || order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
                   <button
                     type="button"
@@ -1411,7 +1401,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Trạng thái đơn hàng */}
             {order.status === 'RETURNING'? (
               <div className="p-5 bg-orange-50/90 dark:bg-orange-950/40 border-2 border-orange-300 dark:border-orange-800 rounded-2xl text-xs text-orange-950 dark:text-orange-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs animate-in fade-in duration-200">
                 <div className="flex items-start gap-3.5">
@@ -1577,7 +1566,6 @@ export const OrderTrackingPage: React.FC = () => {
               );
             })()}
 
-            {/* Thông báo đã thanh toán thành công */}
             {(order.paymentStatus === 'PAID' || (order.status === 'COMPLETED' && order.paymentStatus !== 'REFUNDED')) && (
               <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-5 text-emerald-950">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
@@ -1604,7 +1592,7 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             )}
 
-            {/* QR Payment Box (Chỉ hiển thị khi đơn đang Chờ thanh toán, Chưa thanh toán và là Chuyển khoản) */}
+            {/* Hộp thanh toán QR (chỉ hiện với đơn chuyển khoản đang chờ thanh toán) */}
             {order.status === 'PENDING_PAYMENT' && order.paymentStatus !== 'PAID' && (order.paymentMethod === 'BANK_TRANSFER' || order.paymentMethod === 'SIMULATED_TRANSFER') && (() => {
               const isAlreadyNotified = order.paymentStatus === 'PENDING' || order.paymentStatus === 'CUSTOMER_NOTIFIED';
 
@@ -1690,7 +1678,6 @@ export const OrderTrackingPage: React.FC = () => {
                   </div>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-                    {/* Cột Trái: Hộp thông tin QR / VietQR nội bộ an toàn */}
                     <div className="sm:col-span-5 bg-white p-4 rounded-xl border border-hairline-soft text-center flex flex-col items-center">
                       <div className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 relative overflow-hidden">
                         <div className={`space-y-2.5 transition-opacity ${timeLeft.isExpired ? 'opacity-25 pointer-events-none' : ''}`}>
@@ -1752,7 +1739,6 @@ export const OrderTrackingPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Cột Phải: Chi tiết tài khoản nhận & Nút xác nhận */}
                     <div className="sm:col-span-7 space-y-2.5 text-slate-700">
                       <div className="p-2 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                         <div>
@@ -1903,7 +1889,6 @@ export const OrderTrackingPage: React.FC = () => {
               );
             })()}
 
-            {/* Kết quả xử lý Đổi trả / Hoàn tiền nếu có */}
             {currentReturnState?.returnStatus && (
               <div className={`p-4 rounded-xl border text-xs flex items-start gap-3 ${
                 currentReturnState.returnStatus === 'REJECTED'
@@ -1933,7 +1918,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             )}
 
-            {/* Thông tin người nhận & vận chuyển */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-4 border-t border-hairline-soft">
               <div className="space-y-1">
                 <span className="font-bold text-ink-deep uppercase tracking-wider block text-[11px]">Thông tin nhận hàng:</span>
@@ -1979,7 +1963,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Danh sách sản phẩm Snapshot */}
             <div className="pt-4 border-t border-hairline-soft space-y-3">
               <span className="font-bold text-ink-deep uppercase tracking-wider block text-[11px]">Sản phẩm đã đặt mua:</span>
               <div className="divide-y divide-hairline-soft">
@@ -2031,7 +2014,6 @@ export const OrderTrackingPage: React.FC = () => {
                               <h5 className="font-bold text-ink-deep">{item.productNameSnapshot}</h5>
                             )}
                             
-                            {/* 1. Báo Hoàn trả thành công */}
                             {itemRet.status === 'APPROVED' && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300">
                                 <CheckCircle size={10} />
@@ -2039,7 +2021,6 @@ export const OrderTrackingPage: React.FC = () => {
                               </span>
                             )}
 
-                            {/* 2. Báo Hoàn trả thất bại / Bị từ chối */}
                             {itemRet.status === 'REJECTED' && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-300" title={itemRet.rejectReason}>
                                 <XCircle size={10} />
@@ -2047,7 +2028,6 @@ export const OrderTrackingPage: React.FC = () => {
                               </span>
                             )}
 
-                            {/* 3. Báo Chờ duyệt hoàn trả */}
                             {itemRet.status === 'PENDING' && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
                                 <Clock size={10} />
@@ -2066,7 +2046,7 @@ export const OrderTrackingPage: React.FC = () => {
                           {formatVND(item.unitPrice * item.quantity)}
                         </div>
 
-                        {/* Nút Yêu cầu đổi trả bên cạnh Đánh giá sản phẩm (CHỈ HIỆN KHI CHƯA TỪNG HOÀN VÀ CÒN TRONG HẠN 30 NGÀY - NẾU ĐÃ HOÀN HOẶC BỊ TỪ CHỐI THÌ KHÔNG CHO HOÀN NỮA) */}
+                        {/* Chỉ hiện nút đổi trả khi chưa từng hoàn và còn trong hạn đổi trả */}
                         {isItemReturnable(item, order, returnRequests) && (
                           <button
                             type="button"
@@ -2079,7 +2059,7 @@ export const OrderTrackingPage: React.FC = () => {
                           </button>
                         )}
 
-                        {/* Nút Đánh giá sản phẩm (Hiện nếu sản phẩm KHÔNG hoàn thành công và KHÔNG đang chờ duyệt) */}
+                        {/* Chỉ cho đánh giá nếu sản phẩm chưa hoàn thành công và không đang chờ duyệt */}
                         {order.status === 'COMPLETED' && itemRet.status !== 'APPROVED' && itemRet.status !== 'PENDING' && (
                           isItemReviewed(item, order) ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-success bg-success/10 px-2.5 py-1 rounded-full border border-success/30 whitespace-nowrap">
@@ -2103,7 +2083,6 @@ export const OrderTrackingPage: React.FC = () => {
                 })}
               </div>
 
-              {/* Total footer */}
               <div className="pt-3 border-t border-hairline-soft text-right text-xs space-y-1 text-charcoal">
                 <div>Tạm tính: <strong className="text-ink-deep">{formatVND(order.subtotal)}</strong></div>
                 {order.voucherDiscount > 0 && (
@@ -2116,7 +2095,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Lịch sử trạng thái */}
             <div className="pt-4 border-t border-hairline-soft">
               <span className="font-semibold text-ink-deep block text-xs mb-2.5">Lịch sử xử lý đơn hàng:</span>
               <div className="space-y-2 text-xs">
@@ -2133,9 +2111,8 @@ export const OrderTrackingPage: React.FC = () => {
 
         </div>
       ): (
-        /* 3. DANH SÁCH ĐƠN HÀNG CỦA TÔI */
+        /* Danh sách đơn hàng của tôi */
         <div className="space-y-6">
-          {/* Header & Filter Tabs */}
           <div className="bg-canvas border border-hairline-soft rounded-xxl p-6 sm:p-8 space-y-5 shadow-none">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-hairline-soft">
               <div>
@@ -2153,7 +2130,6 @@ export const OrderTrackingPage: React.FC = () => {
               </span>
             </div>
 
-            {/* Thanh Tra cứu / Tìm kiếm đơn hàng tích hợp */}
             <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-2">
               <div className="relative flex-1">
                 <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
@@ -2182,7 +2158,6 @@ export const OrderTrackingPage: React.FC = () => {
               </button>
             </form>
 
-            {/* Filter Tabs: 7 trạng thái chuẩn có nút điều hướng cuộn và lăn chuột mượt mà */}
             <div className="relative">
               {canScrollLeft && (
                 <button
@@ -2245,7 +2220,6 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Orders Cards List */}
           {filteredOrders.length === 0? (
             <div className="bg-canvas border border-hairline-soft rounded-xxl p-12 text-center text-xs space-y-3">
               <Package size={36} className="text-steel/50 mx-auto" />
@@ -2275,7 +2249,6 @@ export const OrderTrackingPage: React.FC = () => {
                     key={ord.orderId}
                     className="bg-canvas border border-hairline-soft rounded-xxl p-5 sm:p-6 space-y-4 shadow-none hover:shadow-subtle hover:border-hairline transition-all"
                   >
-                    {/* Top Row: Order Code, Date, Status Badge */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline-soft">
                       <div className="flex items-center gap-3">
                         <div className="font-mono text-base font-bold text-ink-deep">
@@ -2294,7 +2267,6 @@ export const OrderTrackingPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Items Mini List */}
                     <div className="space-y-2.5">
                       {ord.items.map((it) => {
                         const productHref = it.productId
@@ -2415,7 +2387,6 @@ export const OrderTrackingPage: React.FC = () => {
                       })}
                     </div>
 
-                    {/* Kết quả Đổi trả trên thẻ đơn hàng */}
                     {(() => {
                       const cardRet = resolveOrderReturnState(ord, returnRequests);
                       if (!cardRet.returnStatus) return null;
@@ -2441,7 +2412,6 @@ export const OrderTrackingPage: React.FC = () => {
                       );
                     })()}
 
-                    {/* Mini Progress Status Note */}
                     {ord.statusHistory && ord.statusHistory.length > 0 && (() => {
                       // sharedStore dùng unshift nên index 0 là mới nhất; kiểm tra timestamp để chắc chắn
                       const getLatestItem = (hist: Array<{ time?: string; note?: string }>) => {
@@ -2479,7 +2449,6 @@ export const OrderTrackingPage: React.FC = () => {
                       );
                     })()}
 
-                    {/* Bottom Row: Recipient & Detail Button */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-hairline-soft">
                       <div className="text-xs text-charcoal space-y-0.5">
                         <div>
@@ -2552,7 +2521,7 @@ export const OrderTrackingPage: React.FC = () => {
         onConfirm={handleConfirmCancel}
       />
 
-      {/* MODAL YÊU CẦU ĐỔI TRẢ TRONG 7 NGÀY */}
+      {/* Modal yêu cầu đổi trả */}
       <AccessibleModal
         isOpen={showReturnModal}
         onClose={() => {
@@ -2600,7 +2569,6 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
 
             <div className="space-y-3.5">
-              {/* Lựa chọn sản phẩm hoàn trả */}
               <div className="space-y-2 border border-hairline-soft rounded-xl p-3 bg-surface-soft/40">
                 <div className="flex items-center justify-between">
                   <label className="font-semibold text-ink-deep">Chọn sản phẩm bạn muốn hoàn / trả:</label>
@@ -2694,7 +2662,6 @@ export const OrderTrackingPage: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Tóm tắt tiền hoàn ước tính */}
                 <div className="pt-2 border-t border-hairline-soft flex items-center justify-between text-xs">
                   <span className="text-steel font-medium">Tiền hoàn ước tính:</span>
                   <span className="font-mono font-bold text-primary text-sm">
@@ -2807,7 +2774,7 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
       </AccessibleModal>
 
-      {/* MODAL XEM BIỂU MẪU SỐ HÓA  */}
+      {/* Modal xem biểu mẫu số hóa */}
       <AccessibleModal
         isOpen={Boolean(viewFormModal && order)}
         onClose={() => setViewFormModal(null)}
@@ -2835,7 +2802,6 @@ export const OrderTrackingPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Khung mô phỏng biểu mẫu văn bản hành chính theo DOCX */}
             <div className="p-6 bg-surface-soft border border-hairline-soft rounded-xl space-y-4 text-charcoal">
               <div className="flex justify-between items-start text-[11px] pb-3 border-b border-hairline-soft">
                 <div>
@@ -2860,7 +2826,6 @@ export const OrderTrackingPage: React.FC = () => {
                 <span className="font-mono text-xs text-steel">Số phiếu: #{order.orderCode}</span>
               </div>
 
-              {/* Thông tin đối tượng */}
               <div className="text-[11px] space-y-1 bg-canvas p-3.5 rounded-lg border border-hairline-soft">
                 <div>Khách hàng: <strong className="text-ink-deep">{order.recipientName}</strong> • SĐT: <strong className="text-ink-deep">{order.recipientPhone}</strong></div>
                 <div>Địa chỉ giao nhận: {order.shippingAddress}</div>
@@ -2868,7 +2833,6 @@ export const OrderTrackingPage: React.FC = () => {
                 {order.carrier && <div>Đơn vị vận chuyển: {order.carrier} (Vận đơn: {order.trackingCode})</div>}
               </div>
 
-              {/* Bảng danh sách sản phẩm */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[11px] border border-hairline-soft border-collapse bg-canvas rounded-lg overflow-hidden">
                   <thead>
@@ -2898,7 +2862,6 @@ export const OrderTrackingPage: React.FC = () => {
                 </table>
               </div>
 
-              {/* Tổng cộng */}
               <div className="text-right text-[11px] space-y-1">
                 <div>Tổng tiền hàng: <strong className="text-ink-deep">{formatVND(order.subtotal)}</strong></div>
                 {order.voucherDiscount > 0 && <div className="text-success">Giảm giá voucher: -{formatVND(order.voucherDiscount)}</div>}
@@ -2908,7 +2871,6 @@ export const OrderTrackingPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Chữ ký số hóa */}
               <div className="grid grid-cols-2 gap-4 text-center text-[10px] pt-4 border-t border-hairline-soft">
                 <div>
                   <div className="font-bold text-ink-deep uppercase">NGƯỜI LẬP PHIẾU</div>
@@ -2942,7 +2904,7 @@ export const OrderTrackingPage: React.FC = () => {
             )}
       </AccessibleModal>
 
-      {/* MODAL ĐÁNH GIÁ SẢN PHẨM SAU KHI GIAO HÀNG THÀNH CÔNG */}
+      {/* Modal đánh giá sản phẩm */}
       <AccessibleModal
         isOpen={Boolean(reviewModalItem)}
         onClose={() => {
@@ -2992,7 +2954,6 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             )}
 
-            {/* Star Selector */}
             <AnimatedStarPicker
               label="Mức độ hài lòng của bạn:"
               value={reviewRating}
@@ -3000,7 +2961,6 @@ export const OrderTrackingPage: React.FC = () => {
               size="md"
             />
 
-            {/* Comment */}
             <div className="space-y-1.5">
               <label className="font-bold text-charcoal block">Nhận xét chi tiết về sản phẩm:</label>
               <textarea
@@ -3013,7 +2973,6 @@ export const OrderTrackingPage: React.FC = () => {
               />
             </div>
 
-            {/* Upload real photos */}
             <div className="space-y-1.5">
               <label className="font-bold text-charcoal block">Hình ảnh thực tế (tối đa 5 ảnh):</label>
               <ReviewImageUploader

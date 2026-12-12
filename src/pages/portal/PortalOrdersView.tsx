@@ -47,7 +47,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 
-// PIPELINE TRẠNG THÁI CHUẨN THƯƠNG MẠI ĐIỆN TỬ TECHORA
+// Pipeline trạng thái đơn hàng
 const STATUS_PIPELINE: { key: OrderStatus; label: string; badgeClass: string; desc: string }[] = [
   { 
     key: 'PENDING', 
@@ -117,7 +117,6 @@ const STATUS_PIPELINE: { key: OrderStatus; label: string; badgeClass: string; de
   }
 ];
 
-// Helper hiển thị trạng thái thanh toán
 const PAYMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string }> = {
   PAID: { label: 'Đã thanh toán', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   PENDING: { label: 'Đã báo CK', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
@@ -129,7 +128,6 @@ const PAYMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string }> 
   CANCELLED: { label: 'Đã hủy TT', badgeClass: 'bg-slate-100 text-slate-500 border-slate-200' }
 };
 
-// Helper hiển thị trạng thái vận chuyển
 const SHIPMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string; desc: string }> = {
   NONE: { 
     label: 'Chưa đẩy vận đơn', 
@@ -218,7 +216,6 @@ const canAdminConfirmPayment = (order: OrderDetail): boolean =>
     order.status === 'PENDING_PAYMENT');
 
 export const PortalOrdersView: React.FC = () => {
-  // 1. DATA STATE
   const [orders, setOrders] = useState<OrderDetail[]>([]);
   const [shipments, setShipments] = useState<PortalShipment[]>([]);
   const [returnRequests, setReturnRequests] = useState<PortalReturnRequest[]>([]);
@@ -226,7 +223,6 @@ export const PortalOrdersView: React.FC = () => {
   const [totalItems, setTotalItems] = useState<number>(0);
   const [totalBackendOrders, setTotalBackendOrders] = useState<number | null>(null);
 
-  // 2. FILTER & SEARCH STATE
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
@@ -255,40 +251,33 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // 3. PAGINATION STATE
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
-  // 4. BULK ACTIONS SELECTION
   const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([]);
   const [bulkActionFeedback, setBulkActionFeedback] = useState<string | null>(null);
 
-  // 5. MODALS & DRAWERS
   const [viewDetailModal, setViewDetailModal] = useState<OrderDetail | null>(null);
   const [activeDetailTab, setActiveDetailTab] = useState<'OVERVIEW' | 'ITEMS' | 'LOGS' | 'SHIPMENT' | 'RETURNS'>('OVERVIEW');
 
-  // Cancel confirmation dialog
   const [cancelModal, setCancelModal] = useState<OrderDetail | null>(null);
   const [cancelReason, setCancelReason] = useState<string>('Khách hàng thay đổi nhu cầu mua sắm');
   const [customCancelReason, setCustomCancelReason] = useState<string>('');
 
-  // Refund resolution dialog (REFUND_PENDING -> REFUNDED / CANCELLED)
   const [refundModal, setRefundModal] = useState<OrderDetail | null>(null);
   const [refundTxRef, setRefundTxRef] = useState<string>('');
   const [refundNote, setRefundNote] = useState<string>('');
   const [refundSubmitting, setRefundSubmitting] = useState<boolean>(false);
 
-  // Restock Modal
   const [mb04Modal, setMb04Modal] = useState<OrderDetail | null>(null);
   const [mb04Reason, setMb04Reason] = useState('Khách hàng từ chối nhận (Đổi ý, không lấy máy)');
   const [mb04SealCondition, setMb04SealCondition] = useState<'INTACT' | 'DAMAGED'>('INTACT');
 
-  // Digital Form Modal Biểu mẫu điện tử
   const [viewFormModal, setViewFormModal] = useState<{ type: 'ORDER' | 'CONFIRM' | 'EXPORT' | 'RETURN'; order: OrderDetail } | null>(null);
 
 
 
-  // API 8.5: Tải danh sách đơn hàng quản trị theo phân trang phía máy chủ, cùng vận đơn & đổi trả giới hạn trang
+  // Tải danh sách đơn hàng phân trang server cùng vận đơn & đổi trả
   const loadAdminOrders = useCallback(async () => {
     const trimmedSearch = debouncedSearch.trim();
     const isUnfilteredQuery =
@@ -346,7 +335,7 @@ export const PortalOrdersView: React.FC = () => {
     paused: Boolean(cancelModal || refundModal || mb04Modal || viewFormModal || viewDetailModal),
   });
 
-  // Sync selected order in modal if updated
+  // Đồng bộ lại đơn đang mở trong modal khi danh sách cập nhật
   useEffect(() => {
     if (viewDetailModal) {
       const refreshed = orders.find(o => o.orderId === viewDetailModal.orderId);
@@ -356,7 +345,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   }, [orders]);
 
-  // Helper tìm thông tin vận chuyển tương ứng cho đơn
   const getShipmentForOrder = (order: OrderDetail): PortalShipment | undefined => {
     return shipments.find(s => 
       s.orderCode === order.orderCode || 
@@ -365,7 +353,7 @@ export const PortalOrdersView: React.FC = () => {
     );
   };
 
-  // Helper tính trạng thái đơn hàng hiệu lực (kết hợp đồng bộ tiến trình vận đơn)
+  // Tính trạng thái đơn hiệu lực (đồng bộ theo tiến trình vận đơn)
   const getEffectiveOrderStatus = (order: OrderDetail): OrderStatus => {
     if (
       order.status === 'COMPLETED' ||
@@ -388,14 +376,12 @@ export const PortalOrdersView: React.FC = () => {
     return order.status;
   };
 
-  // Helper tìm yêu cầu đổi trả tương ứng cho đơn
   const getReturnRequestForOrder = (order: OrderDetail): PortalReturnRequest | undefined => {
     return returnRequests.find(r => r.orderId === order.orderId || r.orderCode === order.orderCode);
   };
 
-  // Helper tính trạng thái giao vận hiển thị của đơn theo đúng quy tắc nghiệp vụ
+  // Tính trạng thái giao vận hiển thị theo quy tắc nghiệp vụ
   const resolveShipmentStatus = (order: OrderDetail): string => {
-    // 1. Kiểm tra bản ghi vận đơn tương ứng
     const sh = getShipmentForOrder(order);
     if (sh) return sh.status;
 
@@ -404,7 +390,6 @@ export const PortalOrdersView: React.FC = () => {
       return 'NONE';
     }
 
-    // 3. Fallback đồng bộ trạng thái
     if (order.status === 'PREPARING') return 'PREPARING';
     if (order.status === 'PICKED_UP') return 'PICKED_UP';
     if (order.status === 'SHIPPING') return 'IN_TRANSIT';
@@ -448,7 +433,6 @@ export const PortalOrdersView: React.FC = () => {
     return counts;
   }, [orders, shipments, pipelineSummary]);
 
-  // KPI Metrics tính toán động từ dữ liệu thực tế (Không hardcode)
   const metrics = useMemo(() => {
     const pipelineTotal = pipelineSummary
       ? pipelineSummary.totalOrders ?? Object.values(pipelineCounts).reduce((sum, count) => sum + count, 0)
@@ -489,7 +473,6 @@ export const PortalOrdersView: React.FC = () => {
   // Lọc cục bộ bổ sung (tìm kiếm / khoảng ngày) trên trang hiện tại do backend trả về
   const filteredOrders = useMemo(() => {
     const list = orders.filter(order => {
-      // 1. Tìm kiếm theo mã đơn, người nhận, số điện thoại
       const q = searchTerm.trim().toLowerCase();
       if (q) {
         const matchCode = order.orderCode.toLowerCase().includes(q);
@@ -498,12 +481,10 @@ export const PortalOrdersView: React.FC = () => {
         if (!matchCode && !matchName && !matchPhone) return false;
       }
 
-      // 2. Lọc trạng thái thanh toán
       if (selectedPaymentStatus !== 'ALL' && order.paymentStatus !== selectedPaymentStatus) {
         return false;
       }
 
-      // 3. Lọc theo khoảng ngày đặt hàng
       if (dateFrom) {
         const orderDateStr = order.createdAt.slice(0, 10);
         if (orderDateStr < dateFrom) return false;
@@ -525,16 +506,13 @@ export const PortalOrdersView: React.FC = () => {
     });
   }, [orders, searchTerm, selectedPaymentStatus, dateFrom, dateTo]);
 
-  // Reset page when filter changes
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, selectedStatus, selectedPaymentStatus, dateFrom, dateTo, pageSize]);
 
-  // Phân trang phía máy chủ (search, fromDate, toDate đã được gửi lên server)
   const paginationTotalItems = totalItems;
   const paginatedOrders = filteredOrders;
 
-  // Reset filters
   const handleResetFilters = () => {
     setSearchTerm('');
     setSelectedStatus('ALL');
@@ -543,14 +521,12 @@ export const PortalOrdersView: React.FC = () => {
     setDateTo('');
   };
 
-  // Chọn / Bỏ chọn dòng
   const handleToggleSelectRow = (orderId: number) => {
     setSelectedOrderIds(prev => 
       prev.includes(orderId)? prev.filter(id => id!== orderId): [...prev, orderId]
     );
   };
 
-  // Chọn tất cả các đơn trong trang hiện tại
   const isAllCurrentSelected = paginatedOrders.length > 0 && paginatedOrders.every(o => selectedOrderIds.includes(o.orderId));
   const isIndeterminate = paginatedOrders.some(o => selectedOrderIds.includes(o.orderId)) &&!isAllCurrentSelected;
 
@@ -564,7 +540,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Chuyển đổi trạng thái đơn lẻ
   const handleTransition = async (orderId: number, nextStatus: OrderStatus) => {
     try {
       let apiSuccess = false;
@@ -572,7 +547,6 @@ export const PortalOrdersView: React.FC = () => {
       const targetOrder = orders.find(o => o.orderId === orderId);
       const existingCarrier = targetOrder?.carrier || (targetOrder ? getShipmentForOrder(targetOrder)?.carrier : undefined);
 
-      // API 8.6: POST /api/v1/admin/orders/{id}/confirm
       if (nextStatus === 'CONFIRMED') {
         const res = await orderService.confirmOrder(orderId, { carrier: existingCarrier || 'Giao Hàng Nhanh (GHN)', note: 'Duyệt xác nhận đơn hàng MB02' });
         apiSuccess = res.success;
@@ -583,7 +557,6 @@ export const PortalOrdersView: React.FC = () => {
         apiSuccess = res.success;
         apiMsg = res.message;
       }
-      // API 8.7: POST /api/v1/admin/orders/{id}/pack-export
       else if (nextStatus === 'SHIPPING') {
         const res = await orderService.packExportOrder(orderId, {
           packageWeightGrams: 650,
@@ -621,7 +594,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Xác nhận đã nhận tiền chuyển khoản (API: POST /api/v1/admin/orders/{id}/confirm-payment)
   const handleAdminConfirmPayment = async (order: OrderDetail) => {
     try {
       const res = await orderService.adminConfirmPayment(
@@ -655,7 +627,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Xác nhận hủy đơn hàng an toàn (API 8.4: POST /api/v1/orders/{orderCode}/cancel)
   const handleConfirmCancelOrder = async () => {
     if (!cancelModal) return;
     const finalReason = customCancelReason.trim()? customCancelReason.trim(): cancelReason;
@@ -682,7 +653,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Xử lý hoàn tiền cho đơn hủy QR ở trạng thái REFUND_PENDING
   const handleResolveRefund = async (approved: boolean) => {
     if (!refundModal || refundSubmitting) return;
     setRefundSubmitting(true);
@@ -711,7 +681,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Ký duyệt hoàn kho
   const handleConfirmMb04 = async () => {
     if (!mb04Modal) return;
     const isRestock = mb04SealCondition === 'INTACT';
@@ -762,14 +731,13 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Mở modal kiểm định ngoại quan MB04 cho đơn đang hoàn về (API 8.9)
+  // Mở modal kiểm định ngoại quan MB04 cho đơn đang hoàn về
   const handleReceiveReturn = (order: OrderDetail) => {
     setMb04Reason(order.cancelReason || 'Khách hàng từ chối nhận (Đổi ý, không lấy máy)');
     setMb04SealCondition('INTACT');
     setMb04Modal(order);
   };
 
-  // Duyệt hàng loạt theo trạng thái đích
   const handleBulkApprove = async (targetStatus: OrderStatus, actionName: string) => {
     if (selectedOrderIds.length === 0) return;
 
@@ -828,7 +796,6 @@ export const PortalOrdersView: React.FC = () => {
     }
   };
 
-  // Duyệt tự động bước tiếp theo cho toàn bộ đơn được chọn
   const handleBulkStepForward = async () => {
     if (selectedOrderIds.length === 0) return;
 
@@ -867,7 +834,7 @@ export const PortalOrdersView: React.FC = () => {
           }
           processedCount++;
         } catch {
-          // Stop silently incrementing when backend rejects.
+          // Dừng tăng bộ đếm nếu backend từ chối
         }
       }
     }
@@ -888,7 +855,6 @@ export const PortalOrdersView: React.FC = () => {
   return (
     <div className="space-y-6 relative pb-20">
       
-      {/* 3.1. HEADER TRANG & KPI METRICS */}
       <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
           <div>
@@ -920,9 +886,7 @@ export const PortalOrdersView: React.FC = () => {
           </div>
         </div>
 
-        {/* 4 THẺ CHỈ SỐ KPI TỔNG QUAN — TÍNH TỪ DỮ LIỆU THỰC TẾ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Card 1: Tổng đơn hàng */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
             <div>
               <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tổng đơn hàng</p>
@@ -936,7 +900,6 @@ export const PortalOrdersView: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 2: Chờ xác nhận */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
             <div>
               <p className="text-[11px] font-bold text-primary uppercase tracking-wider">Chờ xác nhận </p>
@@ -950,7 +913,6 @@ export const PortalOrdersView: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 3: Đang xử lý & Giao hàng */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
             <div>
               <p className="text-[11px] font-bold text-cyan-600 uppercase tracking-wider">Đang xử lý & Giao</p>
@@ -964,7 +926,6 @@ export const PortalOrdersView: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 4: Hoàn thành */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
             <div>
               <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Đã hoàn thành</p>
@@ -980,7 +941,6 @@ export const PortalOrdersView: React.FC = () => {
         </div>
       </div>
 
-      {/* THÔNG BÁO PHẢN HỒI THAO TÁC */}
       {bulkActionFeedback && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 flex items-center gap-2 shadow-xs animate-in fade-in duration-200">
           <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0" />
@@ -988,13 +948,10 @@ export const PortalOrdersView: React.FC = () => {
         </div>
       )}
 
-      {/* 3.2. BỘ LỌC VÀ THANH TÌM KIẾM CHUYÊN NGHIỆP */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3.5">
         
-        {/* Hàng 1: Ô tìm kiếm đa năng + Dropdown bộ lọc trạng thái */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           
-          {/* Ô tìm kiếm */}
           <div className="md:col-span-5 relative">
             <input
               type="text"
@@ -1014,7 +971,6 @@ export const PortalOrdersView: React.FC = () => {
             )}
           </div>
 
-          {/* Lọc Trạng thái đơn hàng */}
           <div className="md:col-span-3">
             <select
               value={selectedStatus}
@@ -1033,7 +989,6 @@ export const PortalOrdersView: React.FC = () => {
             </select>
           </div>
 
-          {/* Khoảng ngày đặt hàng */}
           <div className="md:col-span-4 flex items-center gap-1.5">
             <div className="relative flex-1">
               <input
@@ -1063,7 +1018,6 @@ export const PortalOrdersView: React.FC = () => {
 
       </div>
 
-      {/* FLOATING ACTION DOCK DUYỆT HÀNG LOẠT */}
       {selectedOrderIds.length > 0 && (
         <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-2rem)] bg-[#243247]/95 text-white backdrop-blur-md px-3.5 sm:px-5 py-3 rounded-2xl shadow-xl border border-[#334155] flex flex-col md:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs animate-in slide-in-from-bottom-5 duration-300">
           <div className="flex items-center gap-3">
@@ -1117,7 +1071,6 @@ export const PortalOrdersView: React.FC = () => {
         </div>
       )}
 
-      {/* 3.3. BẢNG DANH SÁCH ĐƠN HÀNG CHUYÊN NGHIỆP */}
       <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -1171,7 +1124,6 @@ export const PortalOrdersView: React.FC = () => {
                   const primaryItem: OrderItemSnapshot | undefined = order.items[0];
                   const otherItemsCount = order.items.length - 1;
 
-                  // Format ngày đặt
                   const formattedDate = new Date(order.createdAt).toLocaleDateString('vi-VN', {
                     day: '2-digit',
                     month: '2-digit',
@@ -1187,7 +1139,6 @@ export const PortalOrdersView: React.FC = () => {
                       key={order.orderId} 
                       className={`transition-colors ${isChecked? 'bg-red-50/50': 'hover:bg-slate-50/70'}`}
                     >
-                      {/* 1. Checkbox chọn dòng */}
                       <td className="p-3.5 text-center">
                         <input
                           type="checkbox"
@@ -1197,7 +1148,6 @@ export const PortalOrdersView: React.FC = () => {
                         />
                       </td>
 
-                      {/* 2. Mã đơn & Ngày đặt */}
                       <td className="p-3.5 whitespace-nowrap">
                         <button
                           onClick={() => {
@@ -1220,7 +1170,6 @@ export const PortalOrdersView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* 3. Khách hàng / Người nhận */}
                       <td className="p-3.5">
                         <strong className="text-slate-900 block text-xs">{order.recipientName}</strong>
                         <span className="font-mono text-[11px] text-slate-500 block">{order.recipientPhone}</span>
@@ -1229,7 +1178,6 @@ export const PortalOrdersView: React.FC = () => {
                         </p>
                       </td>
 
-                      {/* 4. Chi tiết sản phẩm snapshot */}
                       <td className="p-3.5 max-w-xs">
                         {primaryItem? (
                           <div className="flex items-center gap-2.5">
@@ -1274,7 +1222,6 @@ export const PortalOrdersView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* 5. Tổng thanh toán */}
                       <td className="p-3.5 text-right whitespace-nowrap">
                         <strong className="font-extrabold text-slate-900 block tabular-nums text-xs">
                           {formatVND(order.totalAmount)}
@@ -1290,7 +1237,6 @@ export const PortalOrdersView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* 6. Thanh toán */}
                       <td className="p-3.5 whitespace-nowrap">
                         <span className="block text-[11px] font-medium text-slate-700">
                           {order.paymentMethod === 'COD'? 'Tiền mặt (COD)': 'Chuyển khoản QR'}
@@ -1300,7 +1246,6 @@ export const PortalOrdersView: React.FC = () => {
                         </span>
                       </td>
 
-                      {/* 7. Trạng thái đơn hàng */}
                       <td className="p-3.5 text-center whitespace-nowrap">
                         <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusObj.badgeClass}`}>
                           {statusObj.label}
@@ -1327,11 +1272,9 @@ export const PortalOrdersView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* 8. Thao tác điều phối */}
                       <td className="p-3.5 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1.5">
                           
-                          {/* Nút Xem chi tiết A-G */}
                           <button
                             onClick={() => {
                               setViewDetailModal(order);
@@ -1406,7 +1349,6 @@ export const PortalOrdersView: React.FC = () => {
                             </>
                           )}
 
-                          {/* 2b. WAITING_CONFIRMATION: Chờ xác nhận -> Xác nhận chuyển sang Đã xác nhận */}
                           {order.status === 'WAITING_CONFIRMATION' && (
                             <>
                               <button
@@ -1430,7 +1372,6 @@ export const PortalOrdersView: React.FC = () => {
                             </>
                           )}
 
-                          {/* 3. CONFIRMED: Đã xác nhận -> Chuẩn bị hàng & Đẩy sang Bảng Vận đơn */}
                           {effectiveStatus === 'CONFIRMED' && (
                             <>
                               <button
@@ -1477,7 +1418,6 @@ export const PortalOrdersView: React.FC = () => {
                             </>
                           )}
 
-                          {/* Nút xử lý hoàn tiền cho đơn hủy QR đang ở trạng thái REFUND_PENDING */}
                           {order.paymentStatus === 'REFUND_PENDING' && (
                             <button
                               onClick={() => {
@@ -1493,7 +1433,6 @@ export const PortalOrdersView: React.FC = () => {
                             </button>
                           )}
 
-                          {/* 4.5. PICKED_UP: Đã lấy hàng -> Cập nhật từ Bảng Vận đơn */}
                           {effectiveStatus === 'PICKED_UP' && (
                             <span 
                               className="px-2 py-0.5 bg-red-50 border border-red-200 text-primary rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow-xs"
@@ -1504,7 +1443,6 @@ export const PortalOrdersView: React.FC = () => {
                             </span>
                           )}
 
-                          {/* 5. SHIPPING: Đang giao -> Cập nhật từ Bảng Vận đơn */}
                           {effectiveStatus === 'SHIPPING' && (
                             <span 
                               className="px-2 py-0.5 bg-cyan-50 border border-cyan-200 text-cyan-700 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow-xs"
@@ -1515,7 +1453,6 @@ export const PortalOrdersView: React.FC = () => {
                             </span>
                           )}
 
-                          {/* 5.2. DELIVERED: Đã giao hàng nhưng chưa chốt thu tiền/hoàn tất */}
                           {effectiveStatus === 'DELIVERED' && (
                             <span
                               className="px-2 py-0.5 bg-teal-50 border border-teal-200 text-teal-700 rounded-md text-[10px] font-bold inline-flex items-center gap-1"
@@ -1526,7 +1463,6 @@ export const PortalOrdersView: React.FC = () => {
                             </span>
                           )}
 
-                          {/* 5.5. RETURNING: Đang hoàn về -> Nút Thao tác nhanh nhận hàng hoàn kho ngay ngoài danh sách */}
                           {effectiveStatus === 'RETURNING' && (
                             <button
                               onClick={() => handleReceiveReturn(order)}
@@ -1552,7 +1488,6 @@ export const PortalOrdersView: React.FC = () => {
                             </span>
                           )}
 
-                          {/* Xem nhanh Biểu mẫu số hóa */}
                           <button
                             onClick={() => {
                               const formType = (order.status === 'WAITING_CONFIRMATION' || order.status === 'PENDING' || order.status === 'PENDING_PAYMENT') ? 'ORDER' :
@@ -1577,7 +1512,6 @@ export const PortalOrdersView: React.FC = () => {
           </table>
         </div>
 
-        {/* PHÂN TRANG VÀ LỰA CHỌN SỐ DÒNG MỖI TRANG */}
         <PortalPagination
           currentPage={currentPage}
           totalItems={paginationTotalItems}
@@ -1588,7 +1522,7 @@ export const PortalOrdersView: React.FC = () => {
         />
       </div>
 
-      {/* 4. DRAWER / MODAL CHI TIẾT ĐƠN HÀNG TOÀN DIỆN (KHU VỰC A ĐẾN G) */}
+      {/* Drawer chi tiết đơn hàng */}
       <AccessibleModal
         isOpen={Boolean(viewDetailModal)}
         onClose={() => setViewDetailModal(null)}
@@ -1608,7 +1542,6 @@ export const PortalOrdersView: React.FC = () => {
 
         return (
           <>
-              {/* HEADER MODAL */}
               <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60 flex-shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-red-100 text-primary flex items-center justify-center font-bold flex-shrink-0">
@@ -1629,7 +1562,6 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Nút xem/in biểu mẫu & Đóng */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     onClick={() => setViewFormModal({ type: 'ORDER', order })}
@@ -1663,7 +1595,6 @@ export const PortalOrdersView: React.FC = () => {
                 </div>
               </div>
 
-              {/* TABS ĐIỀU HƯỚNG TRONG CHI TIẾT */}
               <div className="flex items-center gap-1 px-5 border-b border-slate-200 bg-white flex-shrink-0 overflow-x-auto no-scrollbar">
                 <button
                   onClick={() => setActiveDetailTab('OVERVIEW')}
@@ -1719,10 +1650,9 @@ export const PortalOrdersView: React.FC = () => {
                 </button>
               </div>
 
-              {/* NỘI DUNG CUỘN CHI TIẾT */}
               <div className="p-5 overflow-y-auto space-y-5 flex-1">
                 
-                {/* ================= KHU VỰC A: TỔNG QUAN ĐƠN HÀNG ================= */}
+                {/* Tab tổng quan đơn hàng */}
                 {(activeDetailTab === 'OVERVIEW' || activeDetailTab === 'ITEMS') && (
                   <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
@@ -1736,7 +1666,6 @@ export const PortalOrdersView: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Các thao tác hợp lệ theo từng tiến trình */}
                       <div className="flex items-center gap-2 flex-wrap">
                         {/* Thao tác xác nhận tiền: hiển thị khớp bảng cho PENDING / UNPAID / CUSTOMER_NOTIFIED khi đơn PENDING_PAYMENT */}
                         {canAdminConfirmPayment(order) && (
@@ -1903,7 +1832,6 @@ export const PortalOrdersView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Banner lý do hủy nếu có */}
                     {order.cancelReason && (
                       <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-rose-800">
                         <AlertTriangle size={15} className="text-rose-600 flex-shrink-0 mt-0.5" />
@@ -1916,7 +1844,7 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 )}
 
-                {/* ================= KHU VỰC B: DANH SÁCH SẢN PHẨM SNAPSHOT ================= */}
+                {/* Tab danh sách sản phẩm */}
                 {(activeDetailTab === 'ITEMS' || activeDetailTab === 'OVERVIEW') && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -1977,11 +1905,10 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 )}
 
-                {/* ================= KHU VỰC C & D: NGƯỜI NHẬN & TỔNG KẾT THANH TOÁN ================= */}
+                {/* Tab người nhận & thanh toán */}
                 {activeDetailTab === 'OVERVIEW' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     
-                    {/* KHU VỰC C — THÔNG TIN NGƯỜI NHẬN */}
                     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-xs">
                       <div className="flex items-center gap-1.5 text-slate-800 font-semibold text-xs pb-1.5 border-b border-slate-100">
                         <User size={14} className="text-primary" />
@@ -2016,7 +1943,6 @@ export const PortalOrdersView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* KHU VỰC D — TỔNG KẾT THANH TOÁN */}
                     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-xs">
                       <div className="flex items-center gap-1.5 text-slate-800 font-semibold text-xs pb-1.5 border-b border-slate-100">
                         <CreditCard size={14} className="text-emerald-600" />
@@ -2097,7 +2023,7 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 )}
 
-                {/* ================= KHU VỰC E: LỊCH SỬ TRẠNG THÁI (AUDIT TRAIL) ================= */}
+                {/* Tab lịch sử trạng thái */}
                 {activeDetailTab === 'LOGS' && (
                   <div className="space-y-3">
                     <span className="font-semibold text-slate-800 text-xs block">
@@ -2123,10 +2049,9 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 )}
 
-                {/* ================= KHU VỰC F: VẬN CHUYỂN (SHIPMENTS) ================= */}
+                {/* Tab vận chuyển */}
                 {activeDetailTab === 'SHIPMENT' && (
                   <div className="space-y-4">
-                    {/* Hướng dẫn nghiệp vụ đồng bộ */}
                     <div className="p-3 bg-red-50/70 border border-red-200/80 rounded-2xl text-blue-900 text-xs flex items-start gap-2.5">
                       <Truck size={17} className="text-primary flex-shrink-0 mt-0.5" />
                       <div className="space-y-1">
@@ -2139,7 +2064,6 @@ export const PortalOrdersView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* TRƯỜNG HỢP 1: ĐƠN HÀNG CHƯA ĐẨY SANG BẢNG VẬN ĐƠN */}
                     {(order.status === 'PENDING_PAYMENT' || order.status === 'WAITING_CONFIRMATION' || order.status === 'CONFIRMED' || order.status === 'PENDING') &&!shipmentRecord? (
                       <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3">
                         <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
@@ -2170,10 +2094,8 @@ export const PortalOrdersView: React.FC = () => {
                         )}
                       </div>
                     ): (
-                      /* TRƯỜNG HỢP 2: ĐƠN ĐÃ CÓ VẬN ĐƠN */
                       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
                         
-                        {/* 4 Thẻ chỉ số tổng quan vận đơn */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/90">
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Đơn vị vận chuyển</span>
@@ -2214,7 +2136,6 @@ export const PortalOrdersView: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Thông tin người nhận và COD */}
                         <div className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div className="space-y-1">
                             <span className="text-[10px] font-bold uppercase text-slate-400 block">Địa chỉ & Người nhận:</span>
@@ -2232,7 +2153,6 @@ export const PortalOrdersView: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Lý do thất bại nếu có */}
                         {(shipmentRecord?.failReason || order.cancelReason) && (
                           <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1">
                             <strong className="block text-rose-900 font-bold flex items-center gap-1.5">
@@ -2245,7 +2165,6 @@ export const PortalOrdersView: React.FC = () => {
                           </div>
                         )}
 
-                        {/* THÔNG TIN BÀN GIAO QUẢN LÝ VẬN ĐƠN */}
                         {shipmentRecord && (
                           <div className="pt-3 border-t border-slate-200">
                             <div className="p-3.5 bg-red-50/70 border border-red-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
@@ -2277,7 +2196,7 @@ export const PortalOrdersView: React.FC = () => {
                   </div>
                 )}
 
-                {/* ================= KHU VỰC G: ĐỔI TRẢ & HOÀN KHO ================= */}
+                {/* Tab đổi trả & hoàn kho */}
                 {activeDetailTab === 'RETURNS' && (
                   <div className="space-y-3">
                     <span className="font-semibold text-slate-800 text-xs block">
@@ -2342,7 +2261,6 @@ export const PortalOrdersView: React.FC = () => {
 
               </div>
 
-              {/* FOOTER MODAL */}
               <div className="p-3.5 sm:p-4 border-t border-slate-200/80 bg-slate-50/80 flex justify-between items-center flex-shrink-0">
                 <span className="text-[11px] text-slate-500 font-mono">
                   Mã tham chiếu hệ thống: DH-REF-{order.orderId}
@@ -2383,7 +2301,7 @@ export const PortalOrdersView: React.FC = () => {
         onResolve={handleResolveRefund}
       />
 
-      {/* 6. MODAL KÝ DUYỆT HOÀN KHO  */}
+      {/* Modal ký duyệt hoàn kho */}
       <AccessibleModal
         isOpen={Boolean(mb04Modal)}
         onClose={() => setMb04Modal(null)}
@@ -2480,7 +2398,7 @@ export const PortalOrdersView: React.FC = () => {
         )}
       </AccessibleModal>
 
-      {/* 7. MODAL XEM VÀ IN BIỂU MẪU SỐ HÓA ĐƠN HÀNG */}
+      {/* Modal xem & in biểu mẫu đơn hàng */}
       <AccessibleModal
         isOpen={Boolean(viewFormModal)}
         onClose={() => setViewFormModal(null)}

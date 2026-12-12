@@ -43,7 +43,7 @@ export function usePortalAutoRefresh({
       await onRefreshRef.current();
       setLastSyncedAt(new Date());
     } catch {
-      // keep existing UI state on transient errors
+      // Giữ nguyên state hiện tại nếu gặp lỗi mạng tạm thời
     } finally {
       inFlightRef.current = false;
     }
