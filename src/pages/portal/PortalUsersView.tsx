@@ -592,8 +592,8 @@ export const PortalUsersView: React.FC = () => {
                           onChange={e => handleChangeRole(u.userId, e.target.value as any)}
                           className={`text-[11px] font-bold pl-2.5 pr-6 py-1 rounded-lg border appearance-none cursor-pointer transition focus:outline-none focus:ring-1 focus:ring-primary ${
                             u.role === 'ADMIN' ? 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100/80' :
-                            u.role === 'STAFF' ? 'bg-red-50 text-primary border-red-200 hover:bg-red-100/80' :
-                            'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            u.role === 'STAFF' ? 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE] hover:bg-blue-100/80' :
+                            'bg-[#F1F5F9] text-[#526176] border-[#E2E8F0] hover:bg-[#E8EDF4]'
                           }`}
                         >
                           <option value="CUSTOMER">Khách hàng</option>
@@ -633,7 +633,7 @@ export const PortalUsersView: React.FC = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleViewUserDetail(u.userId)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-primary hover:text-primary bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#DBEAFE]/60 border border-[#E2E8F0] hover:border-[#BFDBFE] rounded-lg transition"
                           title="Xem hồ sơ người dùng"
                         >
                           <Eye size={12} />
@@ -857,7 +857,7 @@ export const PortalUsersView: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className={`flex items-start gap-2 p-3 border rounded-xl cursor-pointer transition ${
-                    newRole === 'STAFF'? 'border-blue-500 bg-red-50/50 shadow-xs': 'border-slate-200 hover:border-slate-300'
+                    newRole === 'STAFF'? 'border-[#2563EB] bg-[#DBEAFE]/50 shadow-xs': 'border-[#E2E8F0] hover:border-slate-300'
                   }`}>
                     <input 
                       type="radio" 
@@ -1051,7 +1051,7 @@ export const PortalUsersView: React.FC = () => {
                             </div>
                             <div className="text-right">
                               <div className="font-bold text-slate-900">{(ord.totalAmount).toLocaleString('vi-VN')}₫</div>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-50 text-primary">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#F1F5F9] text-[#526176] border border-[#E2E8F0]">
                                 {ord.status}
                               </span>
                             </div>

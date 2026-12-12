@@ -3016,7 +3016,7 @@ export const PortalProductsView: React.FC = () => {
                 type="button"
                 disabled={isReactivatingProduct}
                 onClick={() => handleConfirmReactivateProduct(true)}
-                className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition"
+                className="px-3.5 py-2 bg-[#243247] hover:bg-[#1B2638] text-white font-bold rounded-xl text-xs transition"
               >
                 Mở bán tất cả SKU
               </button>

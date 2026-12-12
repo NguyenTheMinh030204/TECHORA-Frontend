@@ -322,15 +322,15 @@ export const PortalShipmentsView: React.FC = () => {
         );
       case 'PICKED_UP':
         return (
-          <span className="bg-red-50 text-primary border border-red-200/80 px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1">
-            <Boxes size={11} className="text-primary" />
+          <span className="bg-[#DBEAFE] text-[#2563EB] border border-[#BFDBFE] px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1">
+            <Boxes size={11} className="text-[#2563EB]" />
             <span>Đã lấy hàng</span>
           </span>
         );
       case 'IN_TRANSIT':
         return (
-          <span className="bg-red-50 text-primary border border-red-200/80 px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1">
-            <Truck size={11} className="text-primary" />
+          <span className="bg-teal-50 text-[#0D9488] border border-teal-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1">
+            <Truck size={11} className="text-[#0D9488]" />
             <span>Đang giao hàng</span>
           </span>
         );
@@ -367,11 +367,11 @@ export const PortalShipmentsView: React.FC = () => {
       case 'WAITING_CONFIRMATION':
         return <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md text-[10px] font-bold">Chờ xác nhận</span>;
       case 'CONFIRMED':
-        return <span className="px-2 py-0.5 bg-red-50 text-primary border border-red-200 rounded-md text-[10px] font-bold">Đã xác nhận</span>;
+        return <span className="px-2 py-0.5 bg-[#DBEAFE] text-[#2563EB] border border-[#BFDBFE] rounded-md text-[10px] font-bold">Đã xác nhận</span>;
       case 'PREPARING':
         return <span className="px-2 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-md text-[10px] font-bold">Đang chuẩn bị</span>;
       case 'PICKED_UP':
-        return <span className="px-2 py-0.5 bg-red-50 text-primary border border-red-200 rounded-md text-[10px] font-bold">Đã lấy hàng</span>;
+        return <span className="px-2 py-0.5 bg-[#DBEAFE] text-[#2563EB] border border-[#BFDBFE] rounded-md text-[10px] font-bold">Đã lấy hàng</span>;
       case 'SHIPPING':
         return <span className="px-2 py-0.5 bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-md text-[10px] font-bold">Đang giao hàng</span>;
       case 'RETURNING':
@@ -394,10 +394,10 @@ export const PortalShipmentsView: React.FC = () => {
       return <span className="text-[9px] text-amber-600 font-semibold block">✓ Đã chuyển hoàn kho</span>;
     }
     if (shipStatus === 'IN_TRANSIT' && serverOrderStatus === 'SHIPPING') {
-      return <span className="text-[9px] text-primary font-semibold block">✓ Đang giao bưu cục</span>;
+      return <span className="text-[9px] text-[#0D9488] font-semibold block">✓ Đang giao bưu cục</span>;
     }
     if (shipStatus === 'PICKED_UP' && (serverOrderStatus === 'SHIPPING' || serverOrderStatus === 'PREPARING')) {
-      return <span className="text-[9px] text-primary font-semibold block">✓ Bưu tá đã nhận</span>;
+      return <span className="text-[9px] text-[#2563EB] font-semibold block">✓ Bưu tá đã nhận</span>;
     }
     if ((shipStatus === 'PREPARING' || shipStatus === 'WAITING_PICKUP') && (serverOrderStatus === 'PREPARING' || serverOrderStatus === 'CONFIRMED')) {
       return <span className="text-[9px] text-purple-600 font-semibold block">✓ Kho đang đóng gói</span>;
@@ -412,7 +412,7 @@ export const PortalShipmentsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-red-100 text-primary flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center font-bold">
               <Truck size={18} />
             </div>
             <div>
@@ -448,46 +448,46 @@ export const PortalShipmentsView: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div 
           onClick={() => setStatusFilter('ALL')}
-          className={`p-3.5 rounded-2xl border transition cursor-pointer ${
-            statusFilter === 'ALL' ? 'bg-red-50/80 border-blue-300 ring-2 ring-blue-500/20' : 'bg-white border-slate-200/80 hover:bg-slate-50'
+          className={`p-3.5 rounded-xl border transition cursor-pointer ${
+            statusFilter === 'ALL' ? 'bg-[#FCEBEC] border-[#F3C6C8] ring-2 ring-[#D71920]/15' : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
           }`}
         >
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tổng vận đơn</span>
-          <strong className="text-lg font-black text-slate-900 mt-0.5 block">{totalCount}</strong>
-          <span className="text-[10px] text-slate-500 mt-0.5 block">Tất cả kiện hàng CSDL</span>
+          <span className="text-[10px] font-bold text-[#8995A6] uppercase tracking-wider block">Tổng vận đơn</span>
+          <strong className="text-lg font-black text-[#243247] mt-0.5 block">{totalCount}</strong>
+          <span className="text-[10px] text-[#526176] mt-0.5 block">Tất cả kiện hàng CSDL</span>
         </div>
 
         <div 
           onClick={() => setStatusFilter('PREPARING')}
-          className={`p-3.5 rounded-2xl border transition cursor-pointer ${
-            statusFilter === 'PREPARING' ? 'bg-purple-50/80 border-purple-300 ring-2 ring-purple-500/20' : 'bg-white border-slate-200/80 hover:bg-slate-50'
+          className={`p-3.5 rounded-xl border transition cursor-pointer ${
+            statusFilter === 'PREPARING' ? 'bg-purple-50/80 border-purple-300 ring-2 ring-purple-500/20' : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
           }`}
         >
           <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider block">Đang chuẩn bị</span>
           <strong className="text-lg font-black text-purple-700 mt-0.5 block">{preparingCount}</strong>
-          <span className="text-[10px] text-slate-500 mt-0.5 block">Chờ đóng gói và bàn giao</span>
+          <span className="text-[10px] text-[#526176] mt-0.5 block">Chờ đóng gói và bàn giao</span>
         </div>
 
         <div 
           onClick={() => setStatusFilter('PICKED_UP')}
           className={`p-3.5 rounded-xl border transition cursor-pointer ${
-            statusFilter === 'PICKED_UP' ? 'bg-red-50/80 border-blue-300 ring-2 ring-blue-500/20' : 'bg-white border-slate-200/80 hover:bg-slate-50'
+            statusFilter === 'PICKED_UP' ? 'bg-[#DBEAFE]/70 border-[#93C5FD] ring-2 ring-[#2563EB]/15' : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
           }`}
         >
-          <span className="text-[11px] font-semibold text-primary block">Đã lấy hàng</span>
-          <strong className="text-lg font-bold text-primary mt-0.5 block">{pickedUpCount}</strong>
-          <span className="text-[10px] text-slate-500 mt-0.5 block">Bưu tá đã nhận hàng</span>
+          <span className="text-[11px] font-semibold text-[#2563EB] block">Đã lấy hàng</span>
+          <strong className="text-lg font-bold text-[#2563EB] mt-0.5 block">{pickedUpCount}</strong>
+          <span className="text-[10px] text-[#526176] mt-0.5 block">Bưu tá đã nhận hàng</span>
         </div>
 
         <div 
           onClick={() => setStatusFilter('IN_TRANSIT')}
           className={`p-3.5 rounded-xl border transition cursor-pointer ${
-            statusFilter === 'IN_TRANSIT' ? 'bg-red-50/80 border-indigo-300 ring-2 ring-indigo-500/20' : 'bg-white border-slate-200/80 hover:bg-slate-50'
+            statusFilter === 'IN_TRANSIT' ? 'bg-teal-50/80 border-teal-300 ring-2 ring-[#0D9488]/15' : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
           }`}
         >
-          <span className="text-[11px] font-semibold text-primary block">Đang giao</span>
-          <strong className="text-lg font-bold text-primary mt-0.5 block">{inTransitCount}</strong>
-          <span className="text-[10px] text-slate-500 mt-0.5 block">Đang vận chuyển</span>
+          <span className="text-[11px] font-semibold text-[#0D9488] block">Đang giao</span>
+          <strong className="text-lg font-bold text-[#0D9488] mt-0.5 block">{inTransitCount}</strong>
+          <span className="text-[10px] text-[#526176] mt-0.5 block">Đang vận chuyển</span>
         </div>
 
         <div 
@@ -568,15 +568,15 @@ export const PortalShipmentsView: React.FC = () => {
 
       {/* 4. Bảng danh sách vận đơn */}
       {selectedShipmentIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-2xl text-xs">
-          <div className="font-bold text-blue-900">
-            Đã chọn <span className="font-mono text-primary">{selectedShipmentIds.length}</span> vận đơn
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#DBEAFE]/50 border border-[#BFDBFE] rounded-xl text-xs">
+          <div className="font-bold text-[#243247]">
+            Đã chọn <span className="font-mono text-[#2563EB]">{selectedShipmentIds.length}</span> vận đơn
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <select
               value={bulkStatusTarget}
               onChange={(e) => setBulkStatusTarget(e.target.value as 'PICKED_UP' | 'IN_TRANSIT' | 'DELIVERED' | 'DELIVERY_FAILED')}
-              className="h-9 px-3 bg-white border border-blue-300 rounded-xl text-slate-800 text-xs font-semibold focus:outline-none focus:border-primary"
+              className="h-9 px-3 bg-white border border-[#E2E8F0] rounded-xl text-[#243247] text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
             >
               <option value="PICKED_UP">Đã lấy hàng</option>
               <option value="IN_TRANSIT">Đang giao hàng</option>

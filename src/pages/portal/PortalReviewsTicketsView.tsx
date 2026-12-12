@@ -472,17 +472,17 @@ export const PortalReviewsTicketsView: React.FC = () => {
 
                   {/* Existing Store Reply */}
                   {r.storeReply && replyingReviewId!== r.reviewId && (
-                    <div className="mt-2.5 ml-4 p-3 bg-red-50/60 border-l-2 border-blue-600 rounded-r text-xs space-y-1">
-                      <div className="flex items-center gap-1.5 text-blue-900 font-semibold text-[11px]">
-                        <span className="bg-primary text-on-primary text-[9px] px-1 py-0.2 rounded">QTV</span>
+                    <div className="mt-2.5 ml-4 p-3 bg-[#F8FAFC] border-l-2 border-[#D71920] rounded-r text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 text-[#243247] font-semibold text-[11px]">
+                        <span className="bg-[#D71920] text-white text-[9px] px-1 py-0.2 rounded">QTV</span>
                         <span>Phản hồi từ TECHORA Official</span>
                         {r.repliedAt && (
-                          <span className="text-slate-400 font-normal">
+                          <span className="text-[#8995A6] font-normal">
                             • {new Date(r.repliedAt).toLocaleDateString('vi-VN')}
                           </span>
                         )}
                       </div>
-                      <p className="text-slate-700">{r.storeReply}</p>
+                      <p className="text-[#334155]">{r.storeReply}</p>
                     </div>
                   )}
 
@@ -606,7 +606,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                       <td className="py-3 px-4">
                         <span
                           title={t.category}
-                          className="inline-block max-w-full px-2 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-primary border border-red-200 break-all whitespace-normal line-clamp-2"
+                          className="inline-block max-w-full px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F1F5F9] text-[#526176] border border-[#E2E8F0] break-all whitespace-normal line-clamp-2"
                         >
                           {t.category}
                         </span>
@@ -643,7 +643,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                             setSelectedTicket(t);
                             setTicketReplyText(t.reply || '');
                           }}
-                          className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-blue-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded transition"
+                          className="px-2.5 py-1 text-xs font-semibold text-[#D71920] hover:text-[#B9151B] bg-[#FCEBEC] hover:bg-[#F9D7D9] border border-[#F3C6C8] rounded transition"
                         >
                           {isTicketWaiting(t.status)? 'Xử lý ngay': 'Xem chi tiết'}
                         </button>

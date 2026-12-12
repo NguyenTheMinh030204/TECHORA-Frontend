@@ -28,7 +28,6 @@ import {
 
 import { portalRealtime, PortalConnectionState, PortalRealtimeEvent } from '../services/portalRealtime';
 import { useAuthStore } from '../stores/authStore';
-import { ThemeToggle } from '../components/common/ThemeToggle';
 import { BrandLogo } from '../components/common/BrandLogo';
 
 // Tách mã (code-splitting) theo từng phân hệ quản trị để giảm dung lượng tải ban đầu
@@ -47,7 +46,7 @@ const PortalReturnRequestsView = lazy(() => import('./portal/PortalReturnRequest
 const PortalFaqManagerView = lazy(() => import('./portal/PortalFaqManagerView').then((m) => ({ default: m.PortalFaqManagerView })));
 
 const PortalTabLoadingFallback: React.FC = () => (
-  <div className="bg-canvas border border-hairline-soft rounded-xl p-10 text-center text-sm text-steel">
+  <div className="bg-white border border-[#E8EDF4] rounded-xl p-10 text-center text-sm text-[#526176]">
     Đang tải dữ liệu phân hệ quản trị...
   </div>
 );
@@ -110,24 +109,24 @@ class PortalErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBound
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-slate-800 space-y-4">
-          <div className="flex items-center gap-3 text-rose-600">
+        <div className="bg-[#FEE2E2]/60 border border-[#FCA5A5] rounded-2xl p-6 text-[#243247] space-y-4">
+          <div className="flex items-center gap-3 text-[#DC2626]">
             <AlertTriangle size={24} />
             <h2 className="text-lg font-bold">Đã xảy ra lỗi khi hiển thị giao diện này</h2>
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#526176]">
             Giao diện gặp sự cố tạm thời khi hiển thị dữ liệu. Vui lòng thử lại hoặc tải lại trang.
           </p>
           <div className="flex items-center gap-3 pt-2">
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition shadow-xs"
+              className="px-4 py-2 bg-[#D71920] hover:bg-[#B9151B] text-white font-bold text-xs rounded-xl transition shadow-xs"
             >
               Tải lại trang
             </button>
             <button
               onClick={() => this.setState({ hasError: false })}
-              className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition"
+              className="px-4 py-2 bg-white hover:bg-[#F4F6FA] border border-[#E2E8F0] text-[#334155] font-bold text-xs rounded-xl transition"
             >
               Thử lại màn hình này
             </button>
@@ -325,17 +324,17 @@ export const AdminPortalPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-surface-soft dark:bg-[#0b0f19] flex flex-col font-sans text-ink antialiased">
+    <div className="admin-portal-theme min-h-screen bg-[#F4F6FA] flex flex-col font-sans text-[#334155] antialiased">
       
       {/* Top Navbar */}
-      <header className="bg-canvas dark:bg-[#111827] text-ink sticky top-0 z-40 border-b border-hairline-soft dark:border-[#1e293b]">
+      <header className="bg-white text-[#243247] sticky top-0 z-40 border-b border-[#E8EDF4]">
         <div className="w-full px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
-              className="lg:hidden p-2 text-steel hover:text-ink rounded-full hover:bg-surface-soft transition flex-shrink-0"
+              className="lg:hidden p-2 text-[#526176] hover:text-[#243247] rounded-lg hover:bg-[#F4F6FA] transition flex-shrink-0"
               aria-label={isMobileSidebarOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
               aria-expanded={isMobileSidebarOpen}
             >
@@ -346,22 +345,22 @@ export const AdminPortalPage: React.FC = () => {
               <BrandLogo />
             </Link>
 
-            <div className="hidden lg:flex items-center gap-2 ml-4 pl-4 border-l border-hairline-soft text-xs text-steel">
-              <span className="w-2 h-2 rounded-full bg-success"></span>
-              <span className="font-medium text-charcoal">Phân hệ quản trị & điều phối bán lẻ</span>
+            <div className="hidden lg:flex items-center gap-2 ml-4 pl-4 border-l border-[#E8EDF4] text-xs text-[#526176]">
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+              <span className="font-medium text-[#334155]">Phân hệ quản trị & điều phối bán lẻ</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-4 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             {/* Trạng thái đồng bộ Realtime SSE & nút Làm mới nhanh (hiển thị gọn trên mobile < md, đầy đủ trên md+) */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold border ${
                   sseState === 'LIVE'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                    ? 'bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]'
                     : sseState === 'RECONNECTING'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                    ? 'bg-[#FEF3C7] text-[#D97706] border-[#FDE68A]'
+                    : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
                 }`}
                 title={
                   sseState === 'LIVE'
@@ -372,10 +371,10 @@ export const AdminPortalPage: React.FC = () => {
                 <span
                   className={`w-2 h-2 rounded-full flex-shrink-0 ${
                     sseState === 'LIVE'
-                      ? 'bg-emerald-500 animate-pulse'
+                      ? 'bg-[#16A34A] animate-pulse'
                       : sseState === 'RECONNECTING'
-                      ? 'bg-amber-500 animate-ping'
-                      : 'bg-slate-400'
+                      ? 'bg-[#D97706] animate-ping'
+                      : 'bg-[#64748B]'
                   }`}
                 />
                 <span className="md:hidden">{sseState === 'LIVE' ? 'Live' : sseState === 'RECONNECTING' ? 'Nối lại' : 'Auto'}</span>
@@ -385,46 +384,44 @@ export const AdminPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleManualPortalRefresh}
-                className="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1 text-[11px] font-semibold text-charcoal hover:text-primary bg-surface-soft hover:bg-canvas border border-hairline-soft rounded-lg transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1 text-[11px] font-semibold text-[#526176] hover:text-[#243247] bg-[#F8FAFC] hover:bg-[#F4F6FA] border border-[#E2E8F0] rounded-lg transition cursor-pointer"
                 title={`Làm mới dữ liệu ngay (cập nhật lúc ${formattedLastUpdated})`}
                 aria-label="Làm mới dữ liệu"
               >
-                <RefreshCw size={13} className={isManualRefreshing ? 'animate-spin text-primary' : ''} />
+                <RefreshCw size={13} className={isManualRefreshing ? 'animate-spin text-[#D71920]' : ''} />
                 <span className="hidden md:inline">Làm mới</span>
               </button>
             </div>
 
             {/* RBAC Role Indicator Badge */}
-            <div className="hidden sm:flex items-center gap-2 bg-surface-soft border border-hairline-soft px-3 py-1.5 rounded-lg text-xs">
-              <ShieldCheck size={14} className={userRole === 'ADMIN'? 'text-attention': 'text-primary'} />
-              <span className="text-steel text-[11px] font-medium">Vai trò:</span>
+            <div className="hidden sm:flex items-center gap-2 bg-[#F8FAFC] border border-[#E8EDF4] px-3 py-1.5 rounded-lg text-xs">
+              <ShieldCheck size={14} className={userRole === 'ADMIN'? 'text-[#D71920]': 'text-[#2563EB]'} />
+              <span className="text-[#8995A6] text-[11px] font-medium">Vai trò:</span>
               <span className={`font-semibold text-[11px] ${
-                userRole === 'ADMIN'? 'text-attention': 'text-primary'
+                userRole === 'ADMIN'? 'text-[#243247]': 'text-[#2563EB]'
               }`}>
                 {userRole === 'ADMIN'? 'Quản trị viên': 'Nhân viên vận hành'}
               </span>
             </div>
 
-            <ThemeToggle />
-
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-charcoal hover:text-ink bg-canvas hover:bg-surface-soft border border-hairline-soft rounded-lg transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#334155] hover:text-[#243247] bg-white hover:bg-[#F4F6FA] border border-[#E2E8F0] rounded-lg transition"
               title="Mở trang bán hàng"
             >
-              <Store size={14} className="text-primary" />
+              <Store size={14} className="text-[#D71920]" />
               <span className="hidden md:inline">Xem cửa hàng</span>
-              <ExternalLink size={12} className="text-steel" />
+              <ExternalLink size={12} className="text-[#8995A6]" />
             </Link>
 
             {/* User Profile Badge */}
-            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-hairline-soft">
-              <div className="w-8 h-8 rounded-full bg-surface-soft border border-hairline-soft text-ink font-bold text-xs flex items-center justify-center">
+            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#E8EDF4]">
+              <div className="w-8 h-8 rounded-full bg-[#E8EDF4] border border-[#E2E8F0] text-[#243247] font-bold text-xs flex items-center justify-center">
                 {user.fullName.charAt(0)}
               </div>
               <div className="hidden sm:block text-left">
-                <div className="text-xs font-bold text-ink-deep line-clamp-1">{user.fullName}</div>
-                <div className="text-[10px] text-steel font-mono">{user.phone}</div>
+                <div className="text-xs font-bold text-[#243247] line-clamp-1">{user.fullName}</div>
+                <div className="text-[10px] text-[#8995A6] font-mono">{user.phone}</div>
               </div>
             </div>
           </div>
@@ -436,7 +433,7 @@ export const AdminPortalPage: React.FC = () => {
       <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 flex gap-6 items-start">
         
         {/* Desktop Sidebar */}
-        <aside className="w-64 bg-canvas dark:bg-[#171717] border border-hairline-soft dark:border-[#2A2A2A] rounded-xl p-3.5 shadow-none flex-shrink-0 hidden lg:block sticky top-20">
+        <aside className="w-64 bg-white border border-[#E8EDF4] rounded-xl p-3.5 shadow-[0_1px_2px_rgba(36,50,71,0.04)] flex-shrink-0 hidden lg:block sticky top-20">
           
           <div className="space-y-5">
             {navSections.map((section, idx) => {
@@ -445,7 +442,7 @@ export const AdminPortalPage: React.FC = () => {
 
               return (
                 <div key={idx} className="space-y-1.5">
-                  <div className="text-[10px] font-bold text-steel dark:text-neutral-400 uppercase tracking-wider px-3 py-1">
+                  <div className="text-[10px] font-bold text-[#8995A6] uppercase tracking-wider px-3 py-1">
                     {section.sectionTitle}
                   </div>
 
@@ -458,13 +455,21 @@ export const AdminPortalPage: React.FC = () => {
                         <button
                           key={item.id}
                           onClick={() => setActiveTab(item.id)}
-                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all text-left group ${
-                            isActive? 'bg-primary text-on-primary shadow-xs font-bold': 'text-charcoal dark:text-neutral-300 hover:bg-surface-soft dark:hover:bg-[#242424] hover:text-ink dark:hover:text-white'
+                          className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left group ${
+                            isActive
+                              ? 'bg-[#FCEBEC] text-[#D71920] font-bold'
+                              : 'text-[#526176] hover:bg-[#F4F6FA] hover:text-[#243247]'
                           }`}
                         >
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#D71920]"
+                            />
+                          )}
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon size={16} className={`flex-shrink-0 transition-colors ${
-                              isActive? 'text-on-primary': 'text-steel group-hover:text-charcoal dark:group-hover:text-white'
+                              isActive ? 'text-[#D71920]' : 'text-[#8995A6] group-hover:text-[#334155]'
                             }`} />
                             <span className="truncate">{item.label}</span>
                           </div>
@@ -476,10 +481,10 @@ export const AdminPortalPage: React.FC = () => {
                             return (
                               <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold flex-shrink-0 ${
                                 unreadCount > 0
-                                  ? 'bg-primary text-white animate-pulse'
+                                  ? 'bg-[#D71920] text-white animate-pulse'
                                   : isActive
-                                  ? 'bg-canvas/20 text-canvas'
-                                  : 'bg-surface-soft dark:bg-[#242424] text-steel dark:text-neutral-300 group-hover:bg-hairline-soft'
+                                  ? 'bg-[#F3C6C8]/60 text-[#D71920]'
+                                  : 'bg-[#E8EDF4] text-[#526176]'
                               }`}>
                                 {badgeText}
                               </span>
@@ -500,16 +505,16 @@ export const AdminPortalPage: React.FC = () => {
           isOpen={isMobileSidebarOpen}
           onClose={() => setIsMobileSidebarOpen(false)}
           label="Menu điều hướng quản trị"
-          backdropClassName="bg-slate-950/65 lg:hidden !justify-start !items-stretch !p-0"
-          className="w-72 max-w-[85vw] bg-canvas h-full p-5 space-y-4 shadow-elevated overflow-y-auto"
+          backdropClassName="bg-[#243247]/45 backdrop-blur-[2px] lg:hidden !justify-start !items-stretch !p-0"
+          className="admin-portal-theme w-72 max-w-[85vw] bg-white border-r border-[#E8EDF4] h-full p-5 space-y-4 shadow-elevated overflow-y-auto"
         >
-              <div className="flex items-center justify-between pb-3 border-b border-hairline-soft gap-2">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E8EDF4] gap-2">
                 <div className="flex items-center gap-2 min-w-0 group">
                   <BrandLogo showSubtitle={false} compact />
                 </div>
                 <button 
                   onClick={() => setIsMobileSidebarOpen(false)} 
-                  className="p-1.5 text-steel hover:text-ink rounded-full hover:bg-surface-soft transition flex-shrink-0"
+                  className="p-1.5 text-[#526176] hover:text-[#243247] rounded-lg hover:bg-[#F4F6FA] transition flex-shrink-0"
                   aria-label="Đóng menu điều hướng"
                 >
                   <X size={18} />
@@ -517,43 +522,43 @@ export const AdminPortalPage: React.FC = () => {
               </div>
 
               {/* Mobile Role, SSE/Polling status & Manual Refresh */}
-              <div className="bg-surface-soft/80 border border-hairline-soft rounded-xl p-3 space-y-2.5 text-xs">
+              <div className="bg-[#F8FAFC] border border-[#E8EDF4] rounded-xl p-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <ShieldCheck size={14} className={userRole === 'ADMIN' ? 'text-attention flex-shrink-0' : 'text-primary flex-shrink-0'} />
-                    <span className="text-[11px] text-steel">Vai trò:</span>
-                    <span className={`font-bold text-[11px] truncate ${userRole === 'ADMIN' ? 'text-attention' : 'text-primary'}`}>
+                    <ShieldCheck size={14} className={userRole === 'ADMIN' ? 'text-[#D71920] flex-shrink-0' : 'text-[#2563EB] flex-shrink-0'} />
+                    <span className="text-[11px] text-[#8995A6]">Vai trò:</span>
+                    <span className={`font-bold text-[11px] truncate ${userRole === 'ADMIN' ? 'text-[#243247]' : 'text-[#2563EB]'}`}>
                       {userRole === 'ADMIN' ? 'Quản trị viên (ADMIN)' : 'Nhân viên (STAFF)'}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-hairline-soft/80">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E8EDF4]">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`w-2 h-2 rounded-full flex-shrink-0 ${
                           sseState === 'LIVE'
-                            ? 'bg-emerald-500 animate-pulse'
+                            ? 'bg-[#16A34A] animate-pulse'
                             : sseState === 'RECONNECTING'
-                            ? 'bg-amber-500 animate-ping'
-                            : 'bg-slate-400'
+                            ? 'bg-[#D97706] animate-ping'
+                            : 'bg-[#64748B]'
                         }`}
                       />
-                      <span className="text-[11px] font-semibold text-ink-deep truncate">
+                      <span className="text-[11px] font-semibold text-[#243247] truncate">
                         {sseState === 'LIVE' ? 'SSE Live' : sseState === 'RECONNECTING' ? 'Đang nối lại SSE' : 'Polling 10s'}
                       </span>
                     </div>
-                    <div className="text-[10px] text-steel font-mono mt-0.5">
+                    <div className="text-[10px] text-[#8995A6] font-mono mt-0.5">
                       Cập nhật: {formattedLastUpdated}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleManualPortalRefresh}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-charcoal hover:text-primary bg-canvas border border-hairline-soft rounded-lg transition flex-shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#526176] hover:text-[#243247] bg-white border border-[#E2E8F0] rounded-lg transition flex-shrink-0"
                   >
-                    <RefreshCw size={12} className={isManualRefreshing ? 'animate-spin text-primary' : ''} />
+                    <RefreshCw size={12} className={isManualRefreshing ? 'animate-spin text-[#D71920]' : ''} />
                     <span>Làm mới</span>
                   </button>
                 </div>
@@ -566,7 +571,7 @@ export const AdminPortalPage: React.FC = () => {
 
                   return (
                     <div key={idx} className="space-y-1">
-                      <div className="text-[10px] font-bold text-steel dark:text-neutral-400 uppercase tracking-wider px-2">
+                      <div className="text-[10px] font-bold text-[#8995A6] uppercase tracking-wider px-2">
                         {section.sectionTitle}
                       </div>
                       <nav className="space-y-1">
@@ -580,17 +585,27 @@ export const AdminPortalPage: React.FC = () => {
                                 setActiveTab(item.id);
                                 setIsMobileSidebarOpen(false);
                               }}
-                              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-semibold text-left transition ${
-                                isActive? 'bg-primary text-on-primary font-bold': 'text-charcoal dark:text-neutral-300 hover:bg-surface-soft dark:hover:bg-[#242424]'
+                              className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold text-left transition ${
+                                isActive
+                                  ? 'bg-[#FCEBEC] text-[#D71920] font-bold'
+                                  : 'text-[#526176] hover:bg-[#F4F6FA] hover:text-[#243247]'
                               }`}
                             >
+                              {isActive && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#D71920]"
+                                />
+                              )}
                               <div className="flex items-center gap-2.5">
-                                <Icon size={16} className={isActive ? 'text-on-primary' : ''} />
+                                <Icon size={16} className={isActive ? 'text-[#D71920]' : 'text-[#8995A6]'} />
                                 <span>{item.label}</span>
                               </div>
                               {item.badge && (
                                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                                  isActive? 'bg-canvas/20 text-canvas': 'bg-surface-soft dark:bg-[#242424] text-steel dark:text-neutral-300'
+                                  isActive
+                                    ? 'bg-[#F3C6C8]/60 text-[#D71920]'
+                                    : 'bg-[#E8EDF4] text-[#526176]'
                                 }`}>
                                   {item.badge}
                                 </span>
@@ -608,9 +623,9 @@ export const AdminPortalPage: React.FC = () => {
         {/* Dynamic Content Panel */}
         <main className="flex-1 min-w-0">
           {realtimeBanner && (
-            <div className="mb-4 px-4 py-2.5 bg-surface-soft border border-hairline rounded-xl flex items-center justify-between gap-3 text-xs text-ink-deep shadow-xs animate-in fade-in duration-200">
+            <div className="mb-4 px-4 py-2.5 bg-white border border-[#E2E8F0] rounded-xl flex items-center justify-between gap-3 text-xs text-[#243247] shadow-[0_1px_2px_rgba(36,50,71,0.05)] animate-in fade-in duration-200">
               <div className="flex items-center gap-2 min-w-0">
-                <BellRing size={15} className="text-primary flex-shrink-0 animate-bounce" />
+                <BellRing size={15} className="text-[#D71920] flex-shrink-0 animate-bounce" />
                 <span className="font-semibold truncate">
                   {realtimeBanner.message || `Có cập nhật mới từ hệ thống (${realtimeBanner.domain})`}
                 </span>
@@ -625,7 +640,7 @@ export const AdminPortalPage: React.FC = () => {
                         setActiveTab(realtimeBanner.domain as PortalTab);
                         setRealtimeBanner(null);
                       }}
-                      className="px-2.5 py-1 bg-primary hover:bg-primary-deep text-on-primary rounded-lg font-bold text-[11px] transition"
+                      className="px-2.5 py-1 bg-[#D71920] hover:bg-[#B9151B] text-white rounded-lg font-bold text-[11px] transition"
                     >
                       Xem ngay
                     </button>
@@ -633,7 +648,7 @@ export const AdminPortalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRealtimeBanner(null)}
-                  className="p-1 text-steel hover:text-ink-deep rounded"
+                  className="p-1 text-[#8995A6] hover:text-[#243247] rounded"
                   aria-label="Đóng thông báo"
                 >
                   <X size={14} />

@@ -89,7 +89,7 @@ export const PaymentLedgerModal: React.FC<PaymentLedgerModalProps> = ({ isOpen, 
     >
         <div className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
               <CreditCard size={18} />
             </div>
             <div>

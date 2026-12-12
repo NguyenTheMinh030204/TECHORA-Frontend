@@ -26,7 +26,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ de
 const AdminPortalPage = lazy(() => import('./pages/AdminPortalPage').then((m) => ({ default: m.AdminPortalPage })));
 
 const AdminLoadingFallback: React.FC = () => (
-  <div className="min-h-screen bg-slate-900 flex items-center justify-center text-xs font-medium text-slate-400">
+  <div className="min-h-screen bg-[#F4F6FA] flex items-center justify-center text-xs font-medium text-[#526176]">
     Đang tải cổng quản trị...
   </div>
 );

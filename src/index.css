@@ -339,7 +339,7 @@
 }
 
 /* Global Dark theme overrides for Admin portal and nested standard cards */
-.dark .bg-white:not(.brand-logo-plate) {
+.dark .bg-white:not(.brand-logo-plate):not(.flash-sale-card):not(.flash-sale-digit):not(.flash-sale-nav-btn) {
   background-color: #171717 !important;
   border-color: #2A2A2A !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
@@ -3311,5 +3311,362 @@
 @media (prefers-reduced-motion: reduce) {
   .ng-f424-a, .ng-f424-body, .ng-f424-pm, .ng-f424-pm::before, .ng-f424-pm::after {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   TECHORA Admin Dashboard Design Tokens & Scoped Theme
+   Style: Light Slate – White – Navy – Red Accent (Isolated from Client)
+   ========================================================================== */
+:root {
+  /* Background & Surface */
+  --admin-bg: #F4F6FA;
+  --admin-surface: #FFFFFF;
+  --admin-surface-secondary: #F8FAFC;
+  --admin-surface-subtle: #E8EDF4;
+  --admin-border: #E2E8F0;
+  --admin-divider: #E8EDF4;
+
+  /* Typography */
+  --admin-text-primary: #243247;
+  --admin-text-body: #334155;
+  --admin-text-secondary: #526176;
+  --admin-text-muted: #8995A6;
+  --admin-text-disabled: #AAB3C0;
+
+  /* Brand Accent */
+  --admin-brand: #D71920;
+  --admin-brand-hover: #B9151B;
+  --admin-brand-light: #FCEBEC;
+  --admin-brand-border: #F3C6C8;
+
+  /* Functional Colors */
+  --admin-success: #16A34A;
+  --admin-success-bg: #DCFCE7;
+  --admin-warning: #D97706;
+  --admin-warning-bg: #FEF3C7;
+  --admin-danger: #DC2626;
+  --admin-danger-bg: #FEE2E2;
+  --admin-info: #2563EB;
+  --admin-info-bg: #DBEAFE;
+  --admin-neutral: #64748B;
+  --admin-neutral-bg: #F1F5F9;
+
+  /* Chart Palette */
+  --admin-chart-revenue: #2563EB;
+  --admin-chart-orders: #0D9488;
+  --admin-chart-customers: #8B5CF6;
+  --admin-chart-products: #D97706;
+  --admin-chart-brand: #D71920;
+}
+
+.admin-portal-theme,
+.dark .admin-portal-theme {
+  color-scheme: light;
+  background-color: var(--admin-bg);
+  color: var(--admin-text-body);
+
+  /* Remap shared semantic RGB tokens inside Admin Portal only */
+  --color-primary: var(--admin-brand);
+  --color-primary-hover: var(--admin-brand-hover);
+  --color-primary-rgb: 215 25 32;        /* #D71920 */
+  --color-primary-deep-rgb: 185 21 27;   /* #B9151B */
+  --color-primary-soft-rgb: 252 235 236; /* #FCEBEC */
+  --color-secondary: var(--admin-text-primary);
+  --color-background: var(--admin-bg);
+  --color-surface: var(--admin-surface);
+  --color-surface-secondary: var(--admin-surface-secondary);
+  --color-text: var(--admin-text-body);
+  --color-text-muted: var(--admin-text-secondary);
+  --color-border: var(--admin-border);
+
+  --color-canvas-rgb: 255 255 255;       /* #FFFFFF */
+  --color-page-bg-rgb: 244 246 250;      /* #F4F6FA */
+  --color-surface-soft-rgb: 248 250 252; /* #F8FAFC */
+  --color-ink-deep-rgb: 36 50 71;        /* #243247 */
+  --color-ink-rgb: 51 65 85;             /* #334155 */
+  --color-charcoal-rgb: 51 65 85;        /* #334155 */
+  --color-slate-rgb: 82 97 118;          /* #526176 */
+  --color-steel-rgb: 82 97 118;          /* #526176 */
+  --color-stone-rgb: 137 149 166;        /* #8995A6 */
+  --color-hairline-rgb: 226 232 240;     /* #E2E8F0 */
+  --color-hairline-soft-rgb: 232 237 244;/* #E8EDF4 */
+  --color-disabled-text-rgb: 170 179 192;/* #AAB3C0 */
+  --color-ink-button-rgb: 215 25 32;     /* #D71920 */
+}
+
+/* Always render original light-background TECHORA eagle logo inside Admin Portal */
+.dark .admin-portal-theme img[src="/techora-symbol.png"],
+.dark .admin-portal-theme img[src="/techora-wordmark.png"] {
+  display: block !important;
+}
+.dark .admin-portal-theme img[src="/techora-symbol-dark.png"],
+.dark .admin-portal-theme img[src="/techora-wordmark-dark.png"] {
+  display: none !important;
+}
+
+/* Harmonize typography, borders, and surfaces inside Admin Portal */
+.admin-portal-theme h1,
+.admin-portal-theme h2,
+.admin-portal-theme h3,
+.admin-portal-theme h4 {
+  color: var(--admin-text-primary);
+}
+
+.admin-portal-theme .text-slate-900,
+.admin-portal-theme .text-slate-800,
+.dark .admin-portal-theme .text-slate-900,
+.dark .admin-portal-theme .text-slate-800 {
+  color: var(--admin-text-primary) !important;
+}
+.admin-portal-theme .text-slate-700,
+.dark .admin-portal-theme .text-slate-700 {
+  color: var(--admin-text-body) !important;
+}
+.admin-portal-theme .text-slate-600,
+.admin-portal-theme .text-slate-500,
+.dark .admin-portal-theme .text-slate-600,
+.dark .admin-portal-theme .text-slate-500 {
+  color: var(--admin-text-secondary) !important;
+}
+.admin-portal-theme .text-slate-400,
+.dark .admin-portal-theme .text-slate-400 {
+  color: var(--admin-text-muted) !important;
+}
+
+.admin-portal-theme .bg-white,
+.dark .admin-portal-theme .bg-white:not(.brand-logo-plate) {
+  background-color: var(--admin-surface) !important;
+  box-shadow: none !important;
+}
+.dark .admin-portal-theme .bg-white\/80,
+.dark .admin-portal-theme .bg-white\/85,
+.dark .admin-portal-theme .bg-white\/90,
+.dark .admin-portal-theme .bg-white\/95 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+.admin-portal-theme .bg-slate-50,
+.dark .admin-portal-theme .bg-slate-50,
+.dark .admin-portal-theme [class*="bg-slate-50"]:not([class*="-500"]),
+.dark .admin-portal-theme .bg-gray-50 {
+  background-color: var(--admin-surface-secondary) !important;
+}
+.admin-portal-theme .bg-slate-100,
+.dark .admin-portal-theme .bg-slate-100,
+.dark .admin-portal-theme [class*="bg-slate-100"],
+.dark .admin-portal-theme .bg-gray-100 {
+  background-color: var(--admin-surface-subtle) !important;
+}
+.admin-portal-theme .border-slate-200,
+.dark .admin-portal-theme .border-slate-200,
+.dark .admin-portal-theme [class*="border-slate-200"] {
+  border-color: var(--admin-border) !important;
+}
+.admin-portal-theme .border-slate-100,
+.dark .admin-portal-theme .border-slate-100,
+.dark .admin-portal-theme [class*="border-slate-100"] {
+  border-color: var(--admin-divider) !important;
+}
+.admin-portal-theme .border-slate-300,
+.dark .admin-portal-theme .border-slate-300,
+.dark .admin-portal-theme [class*="border-slate-300"] {
+  border-color: #CBD5E1 !important;
+}
+.admin-portal-theme .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.admin-portal-theme .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.dark .admin-portal-theme .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.dark .admin-portal-theme .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--admin-divider) !important;
+}
+
+/* Preserve light-mode functional text colors when html.dark is active */
+.dark .admin-portal-theme .text-primary {
+  color: var(--admin-brand) !important;
+}
+.dark .admin-portal-theme .text-emerald-600,
+.dark .admin-portal-theme .text-emerald-700,
+.dark .admin-portal-theme .text-green-600,
+.dark .admin-portal-theme .text-green-700 {
+  color: var(--admin-success) !important;
+}
+.dark .admin-portal-theme .text-amber-600,
+.dark .admin-portal-theme .text-amber-700,
+.dark .admin-portal-theme .text-amber-800 {
+  color: var(--admin-warning) !important;
+}
+.dark .admin-portal-theme .text-rose-600,
+.dark .admin-portal-theme .text-rose-700,
+.dark .admin-portal-theme .text-red-600,
+.dark .admin-portal-theme .text-red-700 {
+  color: var(--admin-danger) !important;
+}
+.dark .admin-portal-theme .text-blue-600,
+.dark .admin-portal-theme .text-blue-700 {
+  color: var(--admin-info) !important;
+}
+.dark .admin-portal-theme .text-teal-700,
+.dark .admin-portal-theme .text-teal-800 {
+  color: #0D9488 !important;
+}
+.dark .admin-portal-theme .text-purple-600,
+.dark .admin-portal-theme .text-purple-700,
+.dark .admin-portal-theme .text-indigo-600,
+.dark .admin-portal-theme .text-indigo-700 {
+  color: #7C3AED !important;
+}
+
+/* Keep brand-red light badges aligned with official #FCEBEC / #F3C6C8 */
+.admin-portal-theme .bg-red-50 {
+  background-color: var(--admin-brand-light);
+}
+.admin-portal-theme .border-red-200 {
+  border-color: var(--admin-brand-border);
+}
+
+/* Data tables: light header, white rows, #F8FAFC hover */
+.admin-portal-theme table thead {
+  background-color: var(--admin-surface-secondary);
+}
+.admin-portal-theme table tbody tr:hover {
+  background-color: var(--admin-surface-secondary);
+}
+
+/* Focus rings inside Admin Portal */
+.admin-portal-theme a:focus-visible,
+.admin-portal-theme button:focus-visible,
+.admin-portal-theme input:focus-visible,
+.admin-portal-theme select:focus-visible,
+.admin-portal-theme textarea:focus-visible {
+  outline-color: var(--admin-brand);
+}
+
+/* Keep AnimatedPagination in Light Slate – Navy inside Admin Portal */
+.admin-portal-theme .ng-p449-nav,
+.dark .admin-portal-theme .ng-p449-nav {
+  background: var(--admin-surface);
+  box-shadow: inset 0 0 0 1px var(--admin-border), 0 1px 2px rgba(36, 50, 71, 0.05);
+}
+.admin-portal-theme .ng-p449-ar,
+.dark .admin-portal-theme .ng-p449-ar,
+.admin-portal-theme .ng-p449-n,
+.dark .admin-portal-theme .ng-p449-n {
+  color: var(--admin-text-secondary);
+}
+.admin-portal-theme .ng-p449-ar:hover:not(:disabled),
+.dark .admin-portal-theme .ng-p449-ar:hover:not(:disabled),
+.admin-portal-theme .ng-p449-n:hover:not(.is-dots):not([aria-current]),
+.dark .admin-portal-theme .ng-p449-n:hover:not(.is-dots):not([aria-current]) {
+  background: var(--admin-bg);
+  color: var(--admin-text-primary);
+}
+.admin-portal-theme .ng-p449-pill,
+.dark .admin-portal-theme .ng-p449-pill {
+  background: var(--admin-text-primary);
+}
+.admin-portal-theme .ng-p449-n[aria-current],
+.dark .admin-portal-theme .ng-p449-n[aria-current] {
+  color: #FFFFFF;
+}
+
+/* Admin scrollbar */
+.admin-portal-theme ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+.admin-portal-theme ::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ==========================================================================
+   TECHORA Flash Sale Section (Red #D71920 – White – Yellow #FFC928)
+   ========================================================================== */
+.flash-sale-tech-pattern {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%);
+  background-size: 48px 48px;
+}
+
+/* Keep Flash Sale header, cards & countdown digits crisp and high-contrast in Dark Mode */
+.dark .flash-sale-section h2 {
+  color: #FFFFFF !important;
+}
+
+.dark .flash-sale-section .flash-sale-card,
+.dark .flash-sale-section .flash-sale-nav-btn,
+.dark .flash-sale-section .flash-sale-digit,
+.dark .flash-sale-card.bg-white,
+.dark .flash-sale-nav-btn.bg-white,
+.dark .flash-sale-digit.bg-white {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(110, 12, 17, 0.14) !important;
+}
+
+.dark .flash-sale-card {
+  color-scheme: light;
+  --color-canvas-rgb: 255 255 255;
+  --color-page-bg-rgb: 247 247 247;
+  --color-surface-soft-rgb: 244 244 245;
+  --color-ink-deep-rgb: 23 23 23;
+  --color-ink-rgb: 32 32 32;
+  --color-charcoal-rgb: 64 64 64;
+  --color-slate-rgb: 82 82 82;
+  --color-steel-rgb: 102 102 102;
+  --color-stone-rgb: 115 115 115;
+  --color-hairline-rgb: 212 212 212;
+  --color-hairline-soft-rgb: 229 229 229;
+  --color-primary-rgb: 215 25 32;
+  --color-primary-deep-rgb: 185 21 27;
+  border-color: #F3C6C8 !important;
+  color: #171717 !important;
+}
+.dark .flash-sale-card:hover {
+  border-color: #FFC928 !important;
+}
+.dark .flash-sale-card .flash-sale-image-stage {
+  background-color: #FFF5F5 !important;
+  border-color: rgba(243, 198, 200, 0.6) !important;
+}
+.dark .flash-sale-card .flash-sale-image-stage img {
+  mix-blend-mode: multiply !important;
+}
+.dark .flash-sale-card h3 {
+  color: #171717 !important;
+}
+.dark .flash-sale-card h3:hover {
+  color: #D71920 !important;
+}
+.dark .flash-sale-card .text-steel {
+  color: #525252 !important;
+}
+.dark .flash-sale-card .dark\:text-amber-300 {
+  color: #171717 !important;
+}
+.dark .flash-sale-card .dark\:text-stone-600 {
+  color: #D6D3D1 !important;
+}
+.dark .flash-sale-card .bg-surface-soft,
+.dark .flash-sale-card .bg-surface-soft\/70,
+.dark .flash-sale-card .bg-surface-soft\/60 {
+  background-color: #F4F4F5 !important;
+  color: #525252 !important;
+  border-color: #E5E5E5 !important;
+}
+.dark .flash-sale-nav-btn {
+  color: #171717 !important;
+  border-color: #F3C6C8 !important;
+}
+.dark .flash-sale-nav-btn:hover {
+  color: #D71920 !important;
+}
+.dark .flash-sale-digit {
+  color: #D71920 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-sale-section,
+  .flash-sale-card,
+  .flash-sale-card * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
   }
 }

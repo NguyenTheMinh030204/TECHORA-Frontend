@@ -64,13 +64,13 @@ const STATUS_PIPELINE: { key: OrderStatus; label: string; badgeClass: string; de
   { 
     key: 'WAITING_CONFIRMATION', 
     label: 'Chờ xác nhận', 
-    badgeClass: 'bg-red-50 text-primary border-red-200',
+    badgeClass: 'bg-[#FEF3C7] text-[#D97706] border-amber-200',
     desc: 'Đơn COD mới tạo, chờ điện thoại thoại xác minh và duyệt đơn'
   },
   { 
     key: 'CONFIRMED', 
     label: 'Đã xác nhận', 
-    badgeClass: 'bg-red-50 text-primary border-red-200',
+    badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
     desc: 'Đã duyệt xác nhận đơn, chuyển lệnh đóng gói cho thủ kho'
   },
   { 
@@ -82,7 +82,7 @@ const STATUS_PIPELINE: { key: OrderStatus; label: string; badgeClass: string; de
   { 
     key: 'PICKED_UP', 
     label: 'Đã lấy hàng', 
-    badgeClass: 'bg-red-50 text-primary border-red-200',
+    badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
     desc: 'Bưu tá đã lấy hàng từ kho thành công'
   },
   { 
@@ -125,7 +125,7 @@ const PAYMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string }> 
   UNPAID: { label: 'Chưa thanh toán', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' },
   REFUND_PENDING: { label: 'Chờ hoàn tiền', badgeClass: 'bg-orange-100 text-orange-800 border-orange-300 font-bold' },
   REFUNDED: { label: 'Đã hoàn tiền', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
-  PARTIALLY_REFUNDED: { label: 'Hoàn tiền 1 phần', badgeClass: 'bg-red-50 text-primary border-red-200' },
+  PARTIALLY_REFUNDED: { label: 'Hoàn tiền 1 phần', badgeClass: 'bg-[#FEF3C7] text-[#D97706] border-amber-200' },
   CANCELLED: { label: 'Đã hủy TT', badgeClass: 'bg-slate-100 text-slate-500 border-slate-200' }
 };
 
@@ -153,12 +153,12 @@ const SHIPMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string; d
   },
   PICKED_UP: { 
     label: 'Đã lấy hàng', 
-    badgeClass: 'bg-red-50 text-primary border-blue-300',
+    badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
     desc: 'Bưu tá đã lấy hàng từ kho vật lý thành công'
   },
   IN_TRANSIT: { 
     label: 'Đang giao hàng', 
-    badgeClass: 'bg-red-50 text-primary border-indigo-300',
+    badgeClass: 'bg-teal-50 text-[#0D9488] border-teal-200',
     desc: 'Kiện hàng đang trên đường giao tới người nhận'
   },
   DELIVERED: { 
@@ -1065,13 +1065,13 @@ export const PortalOrdersView: React.FC = () => {
 
       {/* FLOATING ACTION DOCK DUYỆT HÀNG LOẠT */}
       {selectedOrderIds.length > 0 && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-2rem)] bg-slate-900/95 text-white backdrop-blur-md px-3.5 sm:px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/80 flex flex-col md:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs animate-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-2rem)] bg-[#243247]/95 text-white backdrop-blur-md px-3.5 sm:px-5 py-3 rounded-2xl shadow-xl border border-[#334155] flex flex-col md:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs animate-in slide-in-from-bottom-5 duration-300">
           <div className="flex items-center gap-3">
-            <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-[11px] font-mono font-bold">
+            <span className="w-6 h-6 rounded-full bg-[#D71920] text-white flex items-center justify-center text-[11px] font-mono font-bold">
               {selectedOrderIds.length}
             </span>
             <span className="font-bold whitespace-nowrap">
-              Đã chọn <span className="text-blue-400">{selectedOrderIds.length}</span> đơn hàng
+              Đã chọn <span className="text-[#93C5FD]">{selectedOrderIds.length}</span> đơn hàng
             </span>
           </div>
 
@@ -2351,7 +2351,7 @@ export const PortalOrdersView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setViewDetailModal(null)}
-                    className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition"
+                    className="px-4 py-2 bg-[#243247] hover:bg-[#1B2638] text-white font-bold rounded-xl text-xs transition"
                   >
                     Đóng cửa sổ
                   </button>

@@ -882,7 +882,7 @@ export const PortalInventoryView: React.FC = () => {
               </button>
               <button
                 onClick={() => setViewMb05Record(null)}
-                className="px-4 py-1.5 bg-slate-800 text-white font-bold rounded"
+                className="px-4 py-1.5 bg-[#243247] hover:bg-[#1B2638] text-white font-bold rounded-lg transition"
               >
                 Đóng
               </button>

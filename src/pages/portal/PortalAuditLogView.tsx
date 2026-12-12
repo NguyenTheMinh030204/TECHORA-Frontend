@@ -115,7 +115,7 @@ export const PortalAuditLogView: React.FC = () => {
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'RESTOCK':
       case 'RESTOCK_MB04':
-        return 'bg-red-50 text-primary border-red-200';
+        return 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]';
       case 'UPDATE_PRICE_POLICY':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'TRANSITION_ORDER':

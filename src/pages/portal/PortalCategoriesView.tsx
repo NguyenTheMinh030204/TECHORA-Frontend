@@ -614,7 +614,7 @@ export const PortalCategoriesView: React.FC = () => {
                           {cat.depth < 4 && (
                             <button
                               onClick={() => handleOpenAddModal(cat.categoryId)}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-primary hover:text-primary bg-red-50 hover:bg-blue-100 border border-red-200 rounded-lg transition"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#D71920] bg-[#FCEBEC] hover:bg-[#F9D7D9] border border-[#F3C6C8] rounded-lg transition"
                               title="Thêm danh mục con cấp dưới"
                             >
                               <Plus size={12} />
@@ -792,7 +792,7 @@ export const PortalCategoriesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowSchemaSection((prev) => !prev)}
-                      className="px-2.5 py-1 text-[10px] font-semibold text-primary bg-red-50 hover:bg-blue-100 border border-red-200 rounded-lg transition"
+                      className="px-2.5 py-1 text-[10px] font-semibold text-[#D71920] bg-[#FCEBEC] hover:bg-[#F9D7D9] border border-[#F3C6C8] rounded-lg transition"
                     >
                       {showSchemaSection ? 'Thu gọn' : 'Xem / Chỉnh sửa'}
                     </button>
