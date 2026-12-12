@@ -628,12 +628,12 @@ export const ProductDetailPage: React.FC = () => {
           
           <div className="rounded-xl border border-hairline-soft overflow-hidden">
             {product.isFlashSale && (
-              <div className="bg-[#0b0f19] dark:bg-[#111827] border-b border-amber-400/30 text-white px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+              <div className="bg-gradient-to-r from-[#D71920] to-[#E3262E] border-b border-[#F3C6C8]/40 text-white px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-400 text-[#0b0f19]">
-                    Flash Sale
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#FFC928] text-[#171717]">
+                    FLASH SALE
                   </span>
-                  <span className="text-xs font-bold text-amber-400">Giờ vàng giá sốc</span>
+                  <span className="text-xs font-bold text-white">Giờ vàng giá sốc</span>
                 </div>
                 <FlashSaleCountdown endAt={flashSaleEndAt} label="Kết thúc sau:" />
               </div>

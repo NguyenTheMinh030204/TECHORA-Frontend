@@ -22,28 +22,40 @@ export const FlashSaleCountdown: React.FC<FlashSaleCountdownProps> = React.memo(
     const countdown = getCountdownParts(endAt, nowMs);
 
     return (
-      <div className="flex items-center gap-2 text-xs bg-amber-400/15 border border-amber-400/35 px-3 py-1.5 rounded-lg">
-        <span className="text-amber-300 font-semibold text-[11px] whitespace-nowrap">
+      <div className="inline-flex items-center gap-2.5 bg-[#9E1117]/55 border border-white/20 px-3 py-1.5 rounded-xl">
+        <span className="text-white/95 font-semibold text-[11px] sm:text-xs whitespace-nowrap tracking-tight">
           {label}
         </span>
-        <div className="flex items-center gap-1 font-mono font-bold text-xs sm:text-sm tabular-nums">
+        <div className="flex items-center gap-1 font-mono font-extrabold text-sm sm:text-base tabular-nums">
           {countdown.hasDays && (
             <>
-              <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded" title="Ngày">
+              <span
+                className="flash-sale-digit min-w-[28px] sm:min-w-[32px] h-7 sm:h-8 px-1.5 inline-flex items-center justify-center bg-white text-[#D71920] rounded-lg shadow-xs"
+                title="Ngày"
+              >
                 {countdown.days}
               </span>
-              <span className="text-amber-400">:</span>
+              <span className="text-[#FFC928] font-black select-none">:</span>
             </>
           )}
-          <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded" title="Giờ">
+          <span
+            className="flash-sale-digit min-w-[28px] sm:min-w-[32px] h-7 sm:h-8 px-1.5 inline-flex items-center justify-center bg-white text-[#D71920] rounded-lg shadow-xs"
+            title="Giờ"
+          >
             {countdown.hours}
           </span>
-          <span className="text-amber-400">:</span>
-          <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded" title="Phút">
+          <span className="text-[#FFC928] font-black select-none">:</span>
+          <span
+            className="flash-sale-digit min-w-[28px] sm:min-w-[32px] h-7 sm:h-8 px-1.5 inline-flex items-center justify-center bg-white text-[#D71920] rounded-lg shadow-xs"
+            title="Phút"
+          >
             {countdown.minutes}
           </span>
-          <span className="text-amber-400">:</span>
-          <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded" title="Giây">
+          <span className="text-[#FFC928] font-black select-none">:</span>
+          <span
+            className="flash-sale-digit min-w-[28px] sm:min-w-[32px] h-7 sm:h-8 px-1.5 inline-flex items-center justify-center bg-white text-[#D71920] rounded-lg shadow-xs"
+            title="Giây"
+          >
             {countdown.seconds}
           </span>
         </div>
