@@ -54,7 +54,15 @@ export const variantSchemaService = {
     try {
       const res = await apiClient.get<{ success: boolean; data: VariantSchemaField[] }>(`/categories/${categoryId}/variant-schema`);
       if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        return res.data.data;
+        const normalized = res.data.data
+          .filter((f): f is VariantSchemaField => Boolean(f && f.key))
+          .map((f) => ({
+            ...f,
+            label: f.label || f.key,
+            storage: f.storage || (['color', 'ramGb', 'romGb', 'connectionType'].includes(f.key) ? 'COLUMN' : 'ATTRIBUTE'),
+            type: f.type || 'text',
+          }));
+        if (normalized.length > 0) return normalized;
       }
     } catch {
       // Backend offline hoặc chưa có schema -> suy luận theo tên danh mục

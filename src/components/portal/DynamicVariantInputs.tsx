@@ -84,16 +84,21 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
     onChange(next);
   };
 
+  const safeSchema = Array.isArray(schema)
+    ? schema.filter((f): f is VariantSchemaField => Boolean(f && f.key))
+    : [];
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-      {schema.map((field) => {
+      {safeSchema.map((field) => {
         const value = getFieldValue(field);
         const inputId = `field-${field.key}`;
+        const displayLabel = (field.label || field.key || '').trim();
 
         return (
           <div key={field.key} className="space-y-1">
             <label htmlFor={inputId} className="text-[10px] font-bold text-slate-600 block">
-              {field.label} {field.required && <span className="text-rose-500">*</span>}
+              {displayLabel} {field.required && <span className="text-rose-500">*</span>}
               {field.unit && <span className="text-slate-400 font-normal ml-0.5">({field.unit})</span>}
             </label>
 
@@ -106,7 +111,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 onChange={(e) => handleFieldChange(field, e.target.value)}
                 className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               >
-                <option value="">-- Chọn {field.label} --</option>
+                <option value="">-- Chọn {displayLabel} --</option>
                 {field.options.map((opt) => (
                   <option key={String(opt)} value={String(opt)}>
                     {field.unit && typeof opt === 'number'
@@ -122,7 +127,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 disabled={disabled}
                 required={field.required}
                 value={value}
-                placeholder={`Nhập ${field.label.toLowerCase()}...`}
+                placeholder={`Nhập ${displayLabel.toLowerCase()}...`}
                 onChange={(e) => handleFieldChange(field, e.target.value)}
                 className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 font-mono focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               />
@@ -133,7 +138,7 @@ export const DynamicVariantInputs: React.FC<DynamicVariantInputsProps> = ({
                 disabled={disabled}
                 required={field.required}
                 value={value}
-                placeholder={`Nhập ${field.label.toLowerCase()}...`}
+                placeholder={`Nhập ${displayLabel.toLowerCase()}...`}
                 onChange={(e) => handleFieldChange(field, e.target.value)}
                 className="w-full h-8 px-2 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-none focus:border-primary disabled:bg-slate-100 disabled:text-slate-400"
               />

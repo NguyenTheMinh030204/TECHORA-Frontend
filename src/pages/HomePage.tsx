@@ -1,68 +1,33 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../services/apiClient';
 import { productService, applyActivePromotionsToProducts } from '../services/productService';
 import { categoryService, CategoryItem } from '../services/categoryService';
-import { promotionService, getCountdownParts } from '../services/promotionService';
+import { promotionService } from '../services/promotionService';
 import { Product, Brand } from '../types/product';
-import { resolveBrandLogo } from '../utils/brandUtils';
 import {
   DEFAULT_ROOT_CATEGORIES,
   resolveLegacyCategoryKey,
   getRootCategoryPath,
   collectCategoryTreeIds,
-  getCategoryIcon,
   productMatchesCategoryBranch,
   rankHotProducts,
 } from '../utils/categoryUtils';
-import { ProductCard } from '../components/product/ProductCard';
-import { FlashSaleCountdown } from '../components/common/FlashSaleCountdown';
 import { ProductCardSkeleton } from '../components/product/ProductCardSkeleton';
-import {
-  HomeCategorySection,
-  HomeCategorySectionData,
-  CategoryLayoutVariant,
-} from '../components/home/HomeCategorySection';
+import { BrandsSection } from '../components/home/BrandsSection';
+import { FlashSaleSection } from '../components/home/FlashSaleSection';
+import { FeaturedPhonesSection } from '../components/home/FeaturedPhonesSection';
+import { LaptopSection, TabletSection } from '../components/home/LaptopTabletSections';
+import { AccessoriesSection, ExtraCategorySection } from '../components/home/AccessoriesSection';
+import { NewAndBestSellerSection } from '../components/home/NewAndBestSellerSection';
 import { useNoelStore } from '../stores/noelStore';
 import { NoelPineTreeSvg } from '../components/common/NoelOverlay';
-import { formatVND } from '../components/common/PriceDisplay';
-import { 
-  Zap, 
-  ShieldCheck, 
-  Truck, 
-  RotateCcw, 
-  ChevronRight, 
+import {
+  Zap,
+  ChevronRight,
   ChevronLeft,
-  ChevronDown, 
-  CreditCard,
-  Cpu,
   Laptop,
-  Flame,
-  Star
 } from 'lucide-react';
-
-const SECTION_META_BY_KEY: Record<string, { title: string; subtitle: string; ctaText: string }> = {
-  phone: {
-    title: 'Điện thoại nổi bật & Bán chạy',
-    subtitle: 'Điện thoại chính hãng 100% • Bảo hành 12 tháng • Hỗ trợ trả góp 0%',
-    ctaText: 'Xem tất cả điện thoại',
-  },
-  laptop: {
-    title: 'Laptop',
-    subtitle: 'Thiết kế mỏng nhẹ cho văn phòng, đồ họa và chơi game hiệu năng cao',
-    ctaText: 'Xem tất cả Laptop',
-  },
-  tablet: {
-    title: 'Máy tính bảng',
-    subtitle: 'Màn hình sắc nét, phục vụ học tập, làm việc và giải trí tiện lợi',
-    ctaText: 'Xem tất cả máy tính bảng',
-  },
-  accessory: {
-    title: 'Phụ kiện công nghệ chính hãng',
-    subtitle: 'Củ cáp sạc nhanh, tai nghe không dây, pin dự phòng và loa di động',
-    ctaText: 'Xem tất cả phụ kiện',
-  },
-};
 
 interface HeroBannerSlide {
   id: number;
@@ -124,24 +89,18 @@ export const HomePage: React.FC = () => {
   const isNoel = useNoelStore((s) => s.isNoel);
   const [products, setProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [selectedBrand, setSelectedBrand] = useState<string>('all');
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState<number>(12);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [categoriesTree, setCategoriesTree] = useState<CategoryItem[]>(DEFAULT_ROOT_CATEGORIES);
   const [banners, setBanners] = useState<HeroBannerSlide[]>(HERO_BANNERS);
 
-  const flashSaleSliderRef = useRef<HTMLDivElement>(null);
-  const [isFlashSalePaused, setIsFlashSalePaused] = useState(false);
-  const [isFlashSaleFocused, setIsFlashSaleFocused] = useState(false);
-  const [isFlashSaleInView, setIsFlashSaleInView] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
   );
   const [flashSaleEndAt, setFlashSaleEndAt] = useState<string | null>(null);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -253,148 +212,77 @@ export const HomePage: React.FC = () => {
     setCurrentBannerSlide(prev => (prev + 1) % banners.length);
   };
 
-  const flashSaleProducts = useMemo(() => products.filter((p) => p.isFlashSale), [products]);
-  // Phân bổ sản phẩm theo toàn bộ danh mục gốc từ DB với bố cục đa dạng theo từng ngành hàng
-  const categorySections = useMemo<HomeCategorySectionData[]>(() => {
-    const baseList = selectedBrand === 'all'
-      ? products
-      : products.filter(p => p.brandName.toLowerCase() === selectedBrand.toLowerCase());
+  const bestSellerIds = useMemo(
+    () => new Set(bestSellers.map((b) => b.productId)),
+    [bestSellers]
+  );
 
-    const bestSellerIds = new Set(bestSellers.map(b => b.productId));
-    const seenTitles = new Set<string>();
+  const handleToggleBrand = (brandName: string) => {
+    setSelectedBrands((prev) => {
+      const exists = prev.some((b) => b.toLowerCase() === brandName.toLowerCase());
+      return exists
+        ? prev.filter((b) => b.toLowerCase() !== brandName.toLowerCase())
+        : [...prev, brandName];
+    });
+  };
 
-    const resolveLayout = (cat: CategoryItem, legacyKey: ReturnType<typeof resolveLegacyCategoryKey>): CategoryLayoutVariant => {
-      if (legacyKey === 'phone' || legacyKey === 'laptop') return 'spotlight';
-      if (legacyKey === 'accessory') return 'accessory';
-      const slug = (cat.slug || '').toLowerCase();
-      const name = (cat.name || '').toLowerCase();
-      if (Number(cat.categoryId) === 15 || slug.includes('dong-ho') || name.includes('đồng hồ') || name.includes('watch')) {
-        return 'wearable';
-      }
-      return 'standard';
-    };
+  const selectedBrandSet = useMemo(
+    () => new Set(selectedBrands.map((b) => b.toLowerCase())),
+    [selectedBrands]
+  );
 
-    return categoriesTree
-      .filter(cat => cat.isVisible !== false)
-      .map(cat => {
-        const branchIds = collectCategoryTreeIds(cat);
-        const ranked = rankHotProducts(
-          baseList.filter(p => productMatchesCategoryBranch(p, cat.categoryId, branchIds)),
-          bestSellerIds
-        );
-        const legacyKey = resolveLegacyCategoryKey(cat);
-        const meta = legacyKey ? SECTION_META_BY_KEY[legacyKey] : undefined;
-        const title = meta?.title || cat.name;
+  const filteredProducts = useMemo(() => {
+    if (selectedBrandSet.size === 0) return products;
+    return products.filter((p) => selectedBrandSet.has(p.brandName.toLowerCase()));
+  }, [products, selectedBrandSet]);
 
-        return {
-          id: String(cat.categoryId),
-          categoryId: Number(cat.categoryId),
-          name: cat.name,
-          title,
-          subtitle: meta?.subtitle || cat.description || `${cat.name} chính hãng • Bảo hành 12 tháng • Giá tốt mỗi ngày`,
-          icon: getCategoryIcon(cat),
-          targetUrl: getRootCategoryPath(cat),
-          ctaText: meta?.ctaText || `Xem tất cả ${cat.name}`,
-          layout: resolveLayout(cat, legacyKey),
-          subcategories: (cat.children || []).filter(c => c.isVisible !== false),
-          allItems: ranked,
-        };
-      })
-      .filter(sec => {
-        if (sec.allItems.length === 0) return false;
-        const normalizedTitle = sec.title.trim().toLowerCase();
-        if (seenTitles.has(normalizedTitle)) return false;
-        seenTitles.add(normalizedTitle);
-        return true;
-      });
-  }, [products, selectedBrand, bestSellers, categoriesTree]);
+  const filteredBestSellers = useMemo(() => {
+    if (selectedBrandSet.size === 0) return bestSellers;
+    return bestSellers.filter((p) => selectedBrandSet.has(p.brandName.toLowerCase()));
+  }, [bestSellers, selectedBrandSet]);
 
-  // Theo dõi khi khu vực Flash Sale lọt vào viewport để bật auto-slide
-  useEffect(() => {
-    const el = flashSaleSliderRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsFlashSaleInView(true);
-      return;
-    }
+  const flashSaleProducts = useMemo(
+    () => filteredProducts.filter((p) => p.isFlashSale),
+    [filteredProducts]
+  );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setIsFlashSaleInView(entry.isIntersecting);
-      },
-      { threshold: 0.15 }
+  const categoryData = useMemo(() => {
+    const visibleRoots = categoriesTree.filter((c) => c.isVisible !== false);
+
+    const bucketed = visibleRoots.map((cat) => {
+      const branchIds = collectCategoryTreeIds(cat);
+      const ranked = rankHotProducts(
+        filteredProducts.filter((p) => productMatchesCategoryBranch(p, cat.categoryId, branchIds)),
+        bestSellerIds
+      );
+
+      return {
+        category: cat,
+        legacyKey: resolveLegacyCategoryKey(cat),
+        targetUrl: getRootCategoryPath(cat),
+        ranked,
+      };
+    });
+
+    const phoneBucket = bucketed.find((b) => b.legacyKey === 'phone');
+    const laptopBucket = bucketed.find((b) => b.legacyKey === 'laptop');
+    const tabletBucket = bucketed.find((b) => b.legacyKey === 'tablet');
+    const accessoryBucket = bucketed.find((b) => b.legacyKey === 'accessory');
+    const extraBuckets = bucketed.filter(
+      (b) => !b.legacyKey && b.ranked.length > 0
     );
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [flashSaleProducts.length]);
-
-  const scrollNext = () => {
-    if (!flashSaleSliderRef.current) return;
-    const container = flashSaleSliderRef.current;
-    const firstCard = container.firstElementChild as HTMLElement | null;
-    const cardWidth = firstCard?.offsetWidth || 245;
-    const gap = 16; // gap-4 = 16px
-    const step = cardWidth + gap;
-    const maxScroll = container.scrollWidth - container.clientWidth;
-
-    if (container.scrollLeft >= maxScroll - 10) {
-      container.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      container.scrollBy({ left: step, behavior: 'smooth' });
-    }
-  };
-
-  const scrollPrev = () => {
-    if (!flashSaleSliderRef.current) return;
-    const container = flashSaleSliderRef.current;
-    const firstCard = container.firstElementChild as HTMLElement | null;
-    const cardWidth = firstCard?.offsetWidth || 245;
-    const gap = 16;
-    const step = cardWidth + gap;
-
-    if (container.scrollLeft <= 10) {
-      container.scrollTo({ left: container.scrollWidth, behavior: 'smooth' });
-    } else {
-      container.scrollBy({ left: -step, behavior: 'smooth' });
-    }
-  };
-
-  // Tự động lướt ngay khi người dùng cuộn tới (không delay), lặp lại mượt mà mỗi 2.2 giây
-  useEffect(() => {
-    if (
-      !isFlashSaleInView ||
-      isFlashSalePaused ||
-      isFlashSaleFocused ||
-      prefersReducedMotion ||
-      flashSaleProducts.length <= 1
-    ) {
-      return;
-    }
-
-    // Kích hoạt lướt ngay sau 400ms khi vừa lướt đến vùng Flash Sale
-    const kickTimer = setTimeout(() => {
-      scrollNext();
-    }, 400);
-
-    const timer = setInterval(() => {
-      scrollNext();
-    }, 2200);
-
-    return () => {
-      clearTimeout(kickTimer);
-      clearInterval(timer);
+    return {
+      phoneBucket,
+      laptopBucket,
+      tabletBucket,
+      accessoryBucket,
+      extraBuckets,
     };
-  }, [
-    isFlashSaleInView,
-    isFlashSalePaused,
-    isFlashSaleFocused,
-    prefersReducedMotion,
-    flashSaleProducts.length,
-  ]);
+  }, [categoriesTree, filteredProducts, bestSellerIds]);
 
   return (
-    <div className="space-y-12 pb-20">
+    <div className="space-y-8 sm:space-y-10 pb-16">
       <h1 className="sr-only">TECHORA — Hệ thống bán lẻ điện thoại &amp; công nghệ chính hãng</h1>
       
       {/* Hero Banner */}
@@ -573,134 +461,101 @@ export const HomePage: React.FC = () => {
 
 
 
-      {/* Khu vực Flash Sale */}
-      {flashSaleProducts.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flash-sale-section rounded-2xl p-4 sm:p-6 lg:p-7 text-white relative overflow-hidden bg-gradient-to-br from-[#D71920] via-[#DC1F26] to-[#E3262E] border border-[#B9151B]/50 shadow-[0_12px_32px_-12px_rgba(215,25,32,0.45)]">
-            <div className="flash-sale-tech-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
+      {/* 2. THƯƠNG HIỆU NỔI BẬT (NGAY DƯỚI BANNER) */}
+      <BrandsSection
+        brands={brands}
+        selectedBrands={selectedBrands}
+        onToggleBrand={handleToggleBrand}
+        onClearBrands={() => setSelectedBrands([])}
+      />
 
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/20">
-              <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0">
-                  <Zap size={22} className="fill-[#FFC928] text-[#FFC928]" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase">
-                      FLASH SALE
-                    </h2>
-                    <span className="text-[11px] bg-[#FFC928] text-[#171717] font-extrabold px-2.5 py-0.5 rounded-md tracking-tight whitespace-nowrap">
-                      Giờ vàng hôm nay
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-[13px] text-white/90 mt-0.5">
-                    Số lượng giới hạn, khóa giữ chỗ kho khả dụng 30 phút ngay khi đặt mua
-                  </p>
-                </div>
-              </div>
+      {/* 3. FLASH SALE */}
+      <FlashSaleSection
+        products={flashSaleProducts}
+        endAt={flashSaleEndAt}
+        prefersReducedMotion={prefersReducedMotion}
+      />
 
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start lg:self-auto">
-                <FlashSaleCountdown endAt={flashSaleEndAt} />
-                <Link
-                  to="/products?sale=true"
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#D71920] border border-white/30 text-xs font-bold transition-colors whitespace-nowrap"
-                >
-                  <span>Xem tất cả</span>
-                  <ChevronRight size={14} />
-                </Link>
-              </div>
-            </div>
-
-            <div 
-              className="relative z-10 group/slider"
-              onMouseEnter={() => setIsFlashSalePaused(true)}
-              onMouseLeave={() => setIsFlashSalePaused(false)}
-              onFocus={() => setIsFlashSaleFocused(true)}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                  setIsFlashSaleFocused(false);
-                }
-              }}
-            >
-              <button
-                type="button"
-                onClick={scrollPrev}
-                aria-label="Trượt sang trái"
-                className="flash-sale-nav-btn absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors"
-              >
-                <ChevronLeft size={18} />
-              </button>
-
-              <div
-                ref={flashSaleSliderRef}
-                className="flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity py-2 px-1"
-                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-              >
-                {flashSaleProducts.map((product) => (
-                  <div
-                    key={product.productId}
-                    className="w-[210px] sm:w-[224px] md:w-[236px] flex-shrink-0 snap-start flex flex-col h-auto self-stretch"
-                  >
-                    <ProductCard product={product} compact={true} flashSaleTheme={true} />
-                  </div>
+      {isLoading ? (
+        <div className="space-y-10">
+          {[1, 2].map((idx) => (
+            <section key={idx} className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="h-6 w-48 ng-shimmer rounded mb-4" />
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <ProductCardSkeleton key={i} />
                 ))}
               </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* 4. ĐIỆN THOẠI NỔI BẬT */}
+          {categoryData.phoneBucket && (
+            <FeaturedPhonesSection
+              phones={categoryData.phoneBucket.ranked}
+              targetUrl={categoryData.phoneBucket.targetUrl}
+            />
+          )}
 
-              <button
-                type="button"
-                onClick={scrollNext}
-                aria-label="Trượt sang phải"
-                className="flash-sale-nav-btn absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
+          {/* 5. LAPTOP & MÁY TÍNH BẢNG */}
+          {categoryData.laptopBucket && (
+            <LaptopSection
+              laptops={categoryData.laptopBucket.ranked}
+              targetUrl={categoryData.laptopBucket.targetUrl}
+            />
+          )}
 
-          </div>
-        </section>
+          {categoryData.tabletBucket && (
+            <TabletSection
+              tablets={categoryData.tabletBucket.ranked}
+              targetUrl={categoryData.tabletBucket.targetUrl}
+            />
+          )}
+
+          {/* 6. PHỤ KIỆN CÔNG NGHỆ & DANH MỤC KHÁC */}
+          {categoryData.accessoryBucket && (
+            <AccessoriesSection
+              accessories={categoryData.accessoryBucket.ranked}
+              accessoryCategory={categoryData.accessoryBucket.category}
+              targetUrl={categoryData.accessoryBucket.targetUrl}
+            />
+          )}
+
+          {categoryData.extraBuckets.map((extra) => (
+            <ExtraCategorySection
+              key={extra.category.categoryId}
+              title={extra.category.name}
+              targetUrl={extra.targetUrl}
+              products={extra.ranked}
+            />
+          ))}
+
+          {/* 7. SẢN PHẨM MỚI & BÁN CHẠY */}
+          <NewAndBestSellerSection
+            products={filteredProducts}
+            bestSellers={filteredBestSellers}
+          />
+
+          {filteredProducts.length === 0 && selectedBrands.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="py-12 bg-surface-soft rounded-xl border border-hairline-soft text-center px-4">
+                <p className="text-ink-deep font-bold text-base">
+                  Không có sản phẩm nào thuộc thương hiệu {selectedBrands.join(', ')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBrands([])}
+                  className="mt-3 px-4 py-2 rounded-lg text-xs font-bold bg-primary text-on-primary hover:bg-primary-deep transition-colors cursor-pointer"
+                >
+                  Xem tất cả thương hiệu
+                </button>
+              </div>
+            </section>
+          )}
+        </>
       )}
-
-      {/* Danh sách sản phẩm theo từng ngành hàng */}
-      <div className="space-y-12 sm:space-y-16">
-        {isLoading ? (
-          <div className="space-y-12 sm:space-y-16">
-            {[1, 2].map((idx) => (
-              <section key={idx} className="max-w-7xl mx-auto px-4 sm:px-6 animate-pulse motion-reduce:animate-none">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 pb-4 border-b border-hairline-soft">
-                  <div className="space-y-2">
-                    <div className="h-6 w-48 bg-surface-soft rounded-lg" />
-                    <div className="h-4 w-72 bg-surface-soft rounded" />
-                  </div>
-                  <div className="h-9 w-32 bg-surface-soft rounded-full" />
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <ProductCardSkeleton key={i} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : categorySections.length === 0 ? (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="py-16 bg-surface-soft rounded-xxxl border border-hairline-soft text-center text-steel text-sm px-4">
-              <p className="text-ink-deep font-bold text-base">Không tìm thấy sản phẩm nào</p>
-              <p className="text-steel text-xs mt-1">Vui lòng chọn thương hiệu khác để xem thêm thiết bị.</p>
-              <button
-                type="button"
-                onClick={() => setSelectedBrand('all')}
-                className="mt-4 px-4 py-2 rounded-full text-xs font-bold bg-ink-deep text-canvas hover:opacity-90 transition-opacity"
-              >
-                Xem tất cả thương hiệu
-              </button>
-            </div>
-          </section>
-        ) : (
-          categorySections.map((sec, idx) => (
-            <HomeCategorySection key={sec.id} section={sec} index={idx} />
-          ))
-        )}
-      </div>
 
     </div>
   );
