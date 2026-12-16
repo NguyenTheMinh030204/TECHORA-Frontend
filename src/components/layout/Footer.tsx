@@ -42,15 +42,6 @@ const FOOTER_COLUMNS: FooterColumnGroup[] = [
       { label: 'Kho Hà Nội & TP.HCM' },
     ],
   },
-  {
-    title: 'Khóa luận CNTT',
-    links: [
-      { label: 'ĐH Mở Hà Nội (HOU)' },
-      { label: 'Khoa CNTT • 2022–2026' },
-      { label: 'Mã: KLVLVHHK1262704' },
-      { label: 'Hội đồng chấm 2026' },
-    ],
-  },
 ];
 
 const LEGAL_LINKS: FooterLinkItem[] = [
@@ -185,10 +176,10 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* 4 cột liên kết (mỗi mục giữ trên 1 dòng) */}
+          {/* 3 cột liên kết căn đều chiều ngang */}
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 xl:gap-x-10 gap-y-6"
+            className="w-full lg:flex-1 lg:max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-x-8 sm:gap-x-12 gap-y-6"
           >
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title} className="min-w-0">
