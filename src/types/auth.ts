@@ -52,6 +52,12 @@ export interface LoginVerifyOtpData {
   expiresIn: number;
 }
 
+export interface GoogleLoginRequest {
+  idToken: string;
+}
+
+export type GoogleLoginData = LoginVerifyOtpData;
+
 // 3. POST /api/v1/auth/login-resend-otp
 export interface LoginResendOtpRequest {
   sessionToken: string;

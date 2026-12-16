@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { GoogleOAuthProvider, GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { useAuthStore } from '../stores/authStore';
 import { useToastStore } from '../stores/toastStore';
 import { OtpInput, OtpInputStatus } from '../components/common/OtpInput';
@@ -37,6 +38,7 @@ const REG_FIELD_LABELS: Record<RegFieldKey, string> = {
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
 const PASSWORD_POLICY_MSG = 'Mật khẩu phải có tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt.';
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
@@ -47,6 +49,7 @@ export const AuthPage: React.FC = () => {
   const { 
     initiateLogin,
     verifyLoginOtp,
+    loginWithGoogle,
     resendLoginOtp,
     initiateRegister,
     verifyRegisterOtp,
@@ -257,6 +260,60 @@ export const AuthPage: React.FC = () => {
     setLoginShakeCount((c) => c + 1);
     const target = field === 'identity' ? identityInputRef.current : passwordInputRef.current;
     window.requestAnimationFrame(() => target?.focus({ preventScroll: true }));
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
+    if (loading) return;
+    const idToken = credentialResponse.credential;
+    if (!idToken) {
+      setErrorMsg('Không nhận được mã xác thực từ Google.');
+      return;
+    }
+
+    setErrorMsg('');
+    setLockReason(null);
+    setLoading(true);
+    try {
+      await loginWithGoogle(idToken);
+      showToast('Đăng nhập bằng Google thành công!', 'success');
+      navigate(redirect);
+    } catch (err: any) {
+      if (err.statusCode === 403) {
+        setErrorMsg('Tài khoản của bạn đã bị khóa.');
+        setLockReason(err.reason || 'Vui lòng liên hệ bộ phận hỗ trợ chăm sóc khách hàng để được mở khóa.');
+      } else {
+        setErrorMsg(err.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderGoogleSocialBlock = () => {
+    if (!GOOGLE_CLIENT_ID) return null;
+    return (
+      <div className="pt-2 space-y-3">
+        <div className="relative flex items-center justify-center">
+          <div className="border-t border-hairline-soft w-full" />
+          <span className="px-3 text-[11px] font-medium text-steel bg-white dark:bg-card whitespace-nowrap">
+            Hoặc tiếp tục với
+          </span>
+          <div className="border-t border-hairline-soft w-full" />
+        </div>
+        <div className="flex justify-center">
+          <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => setErrorMsg('Không thể kết nối với Google. Vui lòng thử lại.')}
+              text={activeTab === 'register' ? 'signup_with' : 'signin_with'}
+              shape="rectangular"
+              size="large"
+              width="320"
+            />
+          </GoogleOAuthProvider>
+        </div>
+      </div>
+    );
   };
 
   const handleInitiateLogin = async (e: React.FormEvent) => {
@@ -863,6 +920,7 @@ export const AuthPage: React.FC = () => {
                     ? 'Đăng nhập thành công'
                     : ''}
                 </p>
+                {renderGoogleSocialBlock()}
               </div>
             ) : (
               /* Bước 2: Xác thực OTP đăng nhập */
@@ -1260,6 +1318,7 @@ export const AuthPage: React.FC = () => {
                       )}
                     </button>
                   </form>
+                  {renderGoogleSocialBlock()}
                 </div>
               );
             })() : (

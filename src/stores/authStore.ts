@@ -4,6 +4,7 @@ import {
   AuthUserDTO,
   LoginInitiateData,
   LoginVerifyOtpData,
+  GoogleLoginData,
   LoginResendOtpData,
   RegisterInitiateRequest,
   RegisterInitiateData,
@@ -41,6 +42,7 @@ interface AuthStore {
   // Các action Auth API
   initiateLogin: (identity: string, password: string) => Promise<LoginInitiateData>;
   verifyLoginOtp: (sessionToken: string, otpCode: string) => Promise<LoginVerifyOtpData>;
+  loginWithGoogle: (idToken: string) => Promise<GoogleLoginData>;
   resendLoginOtp: (sessionToken: string) => Promise<LoginResendOtpData>;
 
   initiateRegister: (data: RegisterInitiateRequest) => Promise<RegisterInitiateData>;
@@ -234,6 +236,23 @@ export const useAuthStore = create<AuthStore>((set, get) => {
         return res.data;
       } catch (err: any) {
         set({ isLoading: false, error: err.message || 'Mã OTP không hợp lệ' });
+        throw err;
+      }
+    },
+
+    loginWithGoogle: async (idToken: string) => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await authService.googleLogin({ idToken });
+        set({ isLoading: false });
+        if (!res.data) throw new Error(res.message || 'Đăng nhập Google thất bại');
+
+        const { user: userDto, accessToken, refreshToken: newRefreshToken } = res.data;
+        commitAuthenticatedSession(userDto, accessToken, newRefreshToken);
+
+        return res.data;
+      } catch (err: any) {
+        set({ isLoading: false, error: err.message || 'Đăng nhập Google thất bại' });
         throw err;
       }
     },

@@ -5,6 +5,8 @@ import {
   LoginInitiateData,
   LoginVerifyOtpRequest,
   LoginVerifyOtpData,
+  GoogleLoginRequest,
+  GoogleLoginData,
   LoginResendOtpRequest,
   LoginResendOtpData,
   RegisterInitiateRequest,
@@ -63,6 +65,25 @@ export const authService = {
         success: false,
         statusCode: error.response?.status || 500,
         message: error.message || 'Lỗi xác thực mã OTP',
+      };
+    }
+  },
+
+  /**
+   * Đăng nhập / Đăng ký nhanh bằng Google ID Token
+   */
+  async googleLogin(payload: GoogleLoginRequest): Promise<ApiResponse<GoogleLoginData>> {
+    try {
+      const response = await apiClient.post<ApiResponse<GoogleLoginData>>('/auth/google', payload);
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.data) {
+        throw error.response.data;
+      }
+      throw {
+        success: false,
+        statusCode: error.response?.status || 500,
+        message: error.message || 'Không thể đăng nhập bằng Google. Vui lòng thử lại sau.',
       };
     }
   },
