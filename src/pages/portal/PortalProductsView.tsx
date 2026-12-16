@@ -116,9 +116,13 @@ export const PortalProductsView: React.FC = () => {
   const { showToast } = useToastStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<
+    Array<{ id: number; name: string; count: number; isVisible: boolean; parentId: number | null; rootId: number }>
+  >([]);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedParentCategoryId, setSelectedParentCategoryId] = useState<number | 'all'>('all');
+  const [selectedChildCategoryId, setSelectedChildCategoryId] = useState<number | 'all'>('all');
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newProdName, setNewProdName] = useState('');
@@ -236,21 +240,31 @@ export const PortalProductsView: React.FC = () => {
           ? res
           : (Array.isArray(res?.data) ? res.data : (Array.isArray(res?.data?.data) ? res.data.data : null));
         if (rawCats) {
-          const list: Array<{ id: number; name: string; count: number; isVisible: boolean }> = [];
-          const traverse = (nodes: any[]) => {
+          const list: Array<{
+            id: number;
+            name: string;
+            count: number;
+            isVisible: boolean;
+            parentId: number | null;
+            rootId: number;
+          }> = [];
+          const traverse = (nodes: any[], parentId: number | null, rootId: number | null) => {
             for (const n of nodes) {
+              const currentRootId = rootId ?? n.categoryId;
               list.push({
                 id: n.categoryId,
                 name: n.name,
                 count: n.productCount || 0,
                 isVisible: n.isVisible,
+                parentId,
+                rootId: currentRootId,
               });
               if (n.children && n.children.length > 0) {
-                traverse(n.children);
+                traverse(n.children, n.categoryId, currentRootId);
               }
             }
           };
-          traverse(rawCats);
+          traverse(rawCats, null, null);
           if (list.length > 0) {
             setCategories(list);
             const fallbackCat = list[0];
@@ -643,16 +657,47 @@ export const PortalProductsView: React.FC = () => {
         }
 
         if (detail.specs && detail.specs.length > 0) {
-          const groupMap = new Map<string, { specId?: number; name: string; value: string }[]>();
-          detail.specs.forEach(s => {
-            const grp = s.groupName || 'Thông số chung';
-            if (!groupMap.has(grp)) groupMap.set(grp, []);
-            groupMap.get(grp)!.push({ specId: s.specId, name: s.specName, value: s.specValue });
-          });
-          setEditProdSpecGroups(Array.from(groupMap.entries()).map(([groupName, items]) => ({
-            groupName,
-            items
-          })));
+          const isGroupedSpecs = detail.specs.some(s => Array.isArray(s.items));
+          if (isGroupedSpecs) {
+            setEditProdSpecGroups(
+              detail.specs.map(g => ({
+                groupName: g.groupName || 'Thông số chung',
+                items: (g.items || []).map(it => ({
+                  specId: it.specId,
+                  name: it.name || it.specName || '',
+                  value: it.value || it.specValue || '',
+                })),
+              }))
+            );
+          } else {
+            const groupMap = new Map<string, { specId?: number; name: string; value: string }[]>();
+            detail.specs.forEach(s => {
+              const grp = s.groupName || 'Thông số chung';
+              if (!groupMap.has(grp)) groupMap.set(grp, []);
+              groupMap.get(grp)!.push({
+                specId: s.specId,
+                name: s.specName || '',
+                value: s.specValue || '',
+              });
+            });
+            setEditProdSpecGroups(Array.from(groupMap.entries()).map(([groupName, items]) => ({
+              groupName,
+              items
+            })));
+          }
+        } else if (detail.specGroups && detail.specGroups.length > 0) {
+          setEditProdSpecGroups(
+            detail.specGroups.map(g => ({
+              groupName: g.groupName || 'Thông số chung',
+              items: (g.items || []).map(it => ({
+                specId: it.specId,
+                name: it.name || it.specName || '',
+                value: it.value || it.specValue || '',
+              })),
+            }))
+          );
+        } else if (detail.specs || detail.specGroups) {
+          setEditProdSpecGroups([]);
         }
 
         if (detail.variants && detail.variants.length > 0) {
@@ -1187,9 +1232,47 @@ export const PortalProductsView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
 
+  const parentCategories = useMemo(
+    () => categories.filter(c => c.parentId === null),
+    [categories]
+  );
+
+  const childCategories = useMemo(() => {
+    if (selectedParentCategoryId === 'all') return [];
+    return categories.filter(c => c.rootId === selectedParentCategoryId && c.id !== selectedParentCategoryId);
+  }, [categories, selectedParentCategoryId]);
+
+  const categoryFilterMatch = useMemo(() => {
+    if (selectedParentCategoryId === 'all') return null;
+    if (selectedChildCategoryId !== 'all') {
+      const target = categories.find(c => c.id === selectedChildCategoryId);
+      return {
+        ids: new Set<number>([selectedChildCategoryId]),
+        names: new Set<string>(target ? [target.name.toLowerCase()] : []),
+        rootId: null as number | null,
+      };
+    }
+    const matching = categories.filter(
+      c => c.id === selectedParentCategoryId || c.rootId === selectedParentCategoryId
+    );
+    return {
+      ids: new Set<number>(matching.map(c => c.id)),
+      names: new Set<string>(matching.map(c => c.name.toLowerCase())),
+      rootId: selectedParentCategoryId,
+    };
+  }, [categories, selectedParentCategoryId, selectedChildCategoryId]);
+
   const filteredProducts = useMemo(() => {
     return (products || []).filter(p => {
       if (!p) return false;
+      if (categoryFilterMatch) {
+        const matchById =
+          (p.categoryId !== undefined && categoryFilterMatch.ids.has(p.categoryId)) ||
+          (categoryFilterMatch.rootId !== null && p.rootCategoryId === categoryFilterMatch.rootId);
+        const matchByName = categoryFilterMatch.names.has((p.categoryName || '').toLowerCase());
+        if (!matchById && !matchByName) return false;
+      }
+
       const name = (p.name || '').toLowerCase();
       const brand = (p.brandName || '').toLowerCase();
       const cat = (p.categoryName || '').toLowerCase();
@@ -1201,7 +1284,7 @@ export const PortalProductsView: React.FC = () => {
       const matchSku = Array.isArray(p.variants) && p.variants.some(v => v && (v.sku || '').toLowerCase().includes(search));
       return matchName || matchBrand || matchCat || matchSku;
     });
-  }, [products, searchTerm]);
+  }, [products, searchTerm, categoryFilterMatch]);
 
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -1210,7 +1293,7 @@ export const PortalProductsView: React.FC = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+  }, [searchTerm, selectedParentCategoryId, selectedChildCategoryId]);
 
   return (
     <div className="space-y-6">
@@ -1243,8 +1326,8 @@ export const PortalProductsView: React.FC = () => {
 
       <div className="space-y-4">
           
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="w-full sm:w-80 relative">
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="w-full lg:w-80 relative">
               <input
                 type="text"
                 placeholder="Tìm theo tên máy, hãng, SKU..."
@@ -1253,6 +1336,58 @@ export const PortalProductsView: React.FC = () => {
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:outline-none focus:border-primary font-medium transition"
               />
               <Search size={14} className="text-slate-400 absolute left-3 top-2.5" />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+              <select
+                aria-label="Lọc theo danh mục cha"
+                value={selectedParentCategoryId}
+                onChange={(e) => {
+                  const val = e.target.value === 'all' ? 'all' : Number(e.target.value);
+                  setSelectedParentCategoryId(val);
+                  setSelectedChildCategoryId('all');
+                }}
+                className="h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-primary transition min-w-[170px]"
+              >
+                <option value="all">Tất cả danh mục cha</option>
+                {parentCategories.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+
+              {childCategories.length > 0 && (
+                <select
+                  aria-label="Lọc theo danh mục con"
+                  value={selectedChildCategoryId}
+                  onChange={(e) =>
+                    setSelectedChildCategoryId(e.target.value === 'all' ? 'all' : Number(e.target.value))
+                  }
+                  className="h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-primary transition min-w-[170px]"
+                >
+                  <option value="all">Tất cả danh mục con</option>
+                  {childCategories.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {(selectedParentCategoryId !== 'all' || searchTerm.trim() !== '') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setSelectedParentCategoryId('all');
+                    setSelectedChildCategoryId('all');
+                  }}
+                  className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap"
+                >
+                  Xóa lọc
+                </button>
+              )}
             </div>
           </div>
 

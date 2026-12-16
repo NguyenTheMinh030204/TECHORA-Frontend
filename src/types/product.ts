@@ -113,12 +113,31 @@ export interface AdminProductDetailResponse {
     isPrimary: boolean;
     sortOrder: number;
   }[];
-  specs: {
-    specId: number;
+  specs?: Array<{
+    specId?: number;
     groupName: string;
-    specName: string;
-    specValue: string;
-    sortOrder: number;
+    specName?: string;
+    specValue?: string;
+    sortOrder?: number;
+    items?: {
+      specId?: number;
+      specName?: string;
+      name?: string;
+      specValue?: string;
+      value?: string;
+      sortOrder?: number;
+    }[];
+  }>;
+  specGroups?: {
+    groupName: string;
+    items: {
+      specId?: number;
+      specName?: string;
+      name?: string;
+      specValue?: string;
+      value?: string;
+      sortOrder?: number;
+    }[];
   }[];
   variants: {
     variantId: number;
