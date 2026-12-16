@@ -291,24 +291,33 @@ export const AuthPage: React.FC = () => {
 
   const renderGoogleSocialBlock = () => {
     if (!GOOGLE_CLIENT_ID) return null;
+    const isDarkMode =
+      typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+
     return (
-      <div className="pt-2 space-y-3">
-        <div className="relative flex items-center justify-center">
-          <div className="border-t border-hairline-soft w-full" />
-          <span className="px-3 text-[11px] font-medium text-steel bg-white dark:bg-card whitespace-nowrap">
+      <div className="pt-4 space-y-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-px bg-hairline-soft" />
+          <span className="text-[11px] font-medium uppercase tracking-wider text-steel/80 whitespace-nowrap">
             Hoặc tiếp tục với
           </span>
-          <div className="border-t border-hairline-soft w-full" />
+          <div className="flex-1 h-px bg-hairline-soft" />
         </div>
-        <div className="flex justify-center">
+        <div
+          className={`flex justify-center transition-opacity ${
+            loading ? 'opacity-60 pointer-events-none' : ''
+          }`}
+        >
           <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
               onError={() => setErrorMsg('Không thể kết nối với Google. Vui lòng thử lại.')}
               text={activeTab === 'register' ? 'signup_with' : 'signin_with'}
-              shape="rectangular"
+              theme={isDarkMode ? 'filled_black' : 'outline'}
+              shape="pill"
               size="large"
-              width="320"
+              logo_alignment="center"
+              width="360"
             />
           </GoogleOAuthProvider>
         </div>
