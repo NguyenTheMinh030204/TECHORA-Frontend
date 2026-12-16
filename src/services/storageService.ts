@@ -142,6 +142,32 @@ export const storageService = {
     return res.data;
   },
 
+  async uploadDirect(
+    storageType: string,
+    file: File | Blob,
+    fileName?: string
+  ): Promise<{ uploadId: string; objectKey: string; imageUrl: string }> {
+    const formData = new FormData();
+    formData.append('storageType', storageType);
+    formData.append('file', file, fileName || (file instanceof File ? file.name : `image-${Date.now()}.png`));
+
+    const res = await apiClient.post<StorageApiResponse<StorageFileResponse>>('/storage/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    const data = res.data?.data;
+    const finalUrl = data?.imageUrl || data?.canonicalUrl || data?.accessUrl;
+    if (!finalUrl) {
+      throw new Error('Máy chủ không trả về đường dẫn ảnh sau khi tải lên!');
+    }
+
+    return {
+      uploadId: data.uploadId,
+      objectKey: data.objectKey,
+      imageUrl: finalUrl,
+    };
+  },
+
   async uploadImageFile(options: {
     storageType: 'PRODUCTS' | 'BRANDS' | 'REVIEWS' | 'RETURNS' | string;
     file: File | Blob;
@@ -160,50 +186,55 @@ export const storageService = {
     const defaultExt = MIME_TO_EXT[contentType] || 'png';
     const fileName = rawName.includes('.') ? rawName : `${rawName}.${defaultExt}`;
 
-    const presignedRes = await this.createPresignedUrls({
-      storageType: options.storageType,
-      ...(options.productId !== undefined ? { productId: options.productId } : {}),
-      ...(options.brandId !== undefined ? { brandId: options.brandId } : {}),
-      files: [
-        {
-          fileName,
-          contentType,
-          fileSize: options.file.size,
-        },
-      ],
-    });
+    try {
+      const presignedRes = await this.createPresignedUrls({
+        storageType: options.storageType,
+        ...(options.productId !== undefined ? { productId: options.productId } : {}),
+        ...(options.brandId !== undefined ? { brandId: options.brandId } : {}),
+        files: [
+          {
+            fileName,
+            contentType,
+            fileSize: options.file.size,
+          },
+        ],
+      });
 
-    const item = presignedRes.data?.[0];
-    if (!item || !item.uploadUrl) {
-      throw new Error('Không nhận được liên kết tải lên từ máy chủ MinIO!');
+      const item = presignedRes.data?.[0];
+      if (!item || !item.uploadUrl) {
+        throw new Error('Không nhận được liên kết tải lên từ máy chủ MinIO!');
+      }
+
+      await this.uploadBinaryToMinio(
+        item.uploadUrl,
+        options.file,
+        item.requiredHeaders,
+        options.errorContext
+      );
+
+      const confirmRes = await this.confirmUpload({
+        uploadId: item.uploadId,
+        objectKey: item.objectKey,
+        ...(options.isPrimary !== undefined ? { isPrimary: options.isPrimary } : {}),
+        ...(options.sortOrder !== undefined ? { sortOrder: options.sortOrder } : {}),
+      });
+
+      const finalUrl =
+        confirmRes.data?.imageUrl ||
+        confirmRes.data?.canonicalUrl ||
+        confirmRes.data?.accessUrl;
+      if (!finalUrl) {
+        throw new Error('Máy chủ không trả về đường dẫn ảnh sau khi xác nhận!');
+      }
+
+      return {
+        uploadId: confirmRes.data?.uploadId || item.uploadId,
+        objectKey: confirmRes.data?.objectKey || item.objectKey,
+        imageUrl: finalUrl,
+      };
+    } catch {
+      // Fallback via backend API when browser-to-MinIO direct PUT fails (CORS / presign host mismatch).
+      return this.uploadDirect(options.storageType, options.file, fileName);
     }
-
-    await this.uploadBinaryToMinio(
-      item.uploadUrl,
-      options.file,
-      item.requiredHeaders,
-      options.errorContext
-    );
-
-    const confirmRes = await this.confirmUpload({
-      uploadId: item.uploadId,
-      objectKey: item.objectKey,
-      ...(options.isPrimary !== undefined ? { isPrimary: options.isPrimary } : {}),
-      ...(options.sortOrder !== undefined ? { sortOrder: options.sortOrder } : {}),
-    });
-
-    const finalUrl =
-      confirmRes.data?.imageUrl ||
-      confirmRes.data?.canonicalUrl ||
-      confirmRes.data?.accessUrl;
-    if (!finalUrl) {
-      throw new Error('Máy chủ không trả về đường dẫn ảnh sau khi xác nhận!');
-    }
-
-    return {
-      uploadId: confirmRes.data?.uploadId || item.uploadId,
-      objectKey: confirmRes.data?.objectKey || item.objectKey,
-      imageUrl: finalUrl,
-    };
   },
 };

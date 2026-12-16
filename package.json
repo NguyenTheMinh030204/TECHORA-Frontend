@@ -10,6 +10,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.js"
   },
   "dependencies": {
+    "@microsoft/signalr": "^11.0.0",
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.7.9",
     "lucide-react": "^0.475.0",
