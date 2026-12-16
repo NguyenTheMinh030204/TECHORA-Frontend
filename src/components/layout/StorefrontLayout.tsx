@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { MobileBottomNav } from './MobileBottomNav';
 import { NoelSnowfall } from '../common/NoelOverlay';
+import { LiveChatWidget } from '../chat/LiveChatWidget';
 
 const PageContentSkeleton: React.FC = () => (
   <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -36,6 +37,7 @@ export const StorefrontLayout: React.FC = () => {
 
       <Footer />
       <MobileBottomNav />
+      <LiveChatWidget />
     </div>
   );
 };

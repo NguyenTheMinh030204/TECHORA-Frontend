@@ -23,10 +23,12 @@ import {
   AlertTriangle,
   RefreshCw,
   BellRing,
+  Headphones,
   LucideIcon
 } from 'lucide-react';
 
 import { portalRealtime, PortalConnectionState, PortalRealtimeEvent } from '../services/portalRealtime';
+import { chatRealtime, chatService } from '../services/chatService';
 import { useAuthStore } from '../stores/authStore';
 import { BrandLogo } from '../components/common/BrandLogo';
 
@@ -44,6 +46,7 @@ const PortalBrandsView = lazy(() => import('./portal/PortalBrandsView').then((m)
 const PortalShipmentsView = lazy(() => import('./portal/PortalShipmentsView').then((m) => ({ default: m.PortalShipmentsView })));
 const PortalReturnRequestsView = lazy(() => import('./portal/PortalReturnRequestsView').then((m) => ({ default: m.PortalReturnRequestsView })));
 const PortalFaqManagerView = lazy(() => import('./portal/PortalFaqManagerView').then((m) => ({ default: m.PortalFaqManagerView })));
+const PortalLiveChatView = lazy(() => import('./portal/PortalLiveChatView').then((m) => ({ default: m.PortalLiveChatView })));
 
 const PortalTabLoadingFallback: React.FC = () => (
   <div className="bg-white border border-[#E8EDF4] rounded-xl p-10 text-center text-sm text-[#526176]">
@@ -63,6 +66,7 @@ type PortalTab =
   | 'PROMOTIONS' 
   | 'USERS' 
   | 'REVIEWS' 
+  | 'LIVE_CHAT'
   | 'FAQS'
   | 'AUDIT';
 
@@ -78,11 +82,13 @@ const VALID_PORTAL_TABS: readonly PortalTab[] = [
   'PROMOTIONS',
   'USERS',
   'REVIEWS',
+  'LIVE_CHAT',
   'FAQS',
   'AUDIT',
 ];
 
 const ADMIN_ONLY_TABS: readonly PortalTab[] = ['DASHBOARD', 'PROMOTIONS', 'USERS', 'AUDIT'];
+const STAFF_ONLY_TABS: readonly PortalTab[] = ['LIVE_CHAT'];
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -152,7 +158,9 @@ export const AdminPortalPage: React.FC = () => {
   const rawTab = (searchParams.get('tab') || '').trim().toUpperCase() as PortalTab;
   const isValidTab = VALID_PORTAL_TABS.includes(rawTab);
   const activeTab: PortalTab =
-    isValidTab && !(isStaffOnly && ADMIN_ONLY_TABS.includes(rawTab))
+    isValidTab &&
+    !(isStaffOnly && ADMIN_ONLY_TABS.includes(rawTab)) &&
+    !(isAdmin && STAFF_ONLY_TABS.includes(rawTab))
       ? rawTab
       : defaultTab;
 
@@ -209,6 +217,51 @@ export const AdminPortalPage: React.FC = () => {
     };
   }, [isAuthenticated, token, userRole]);
 
+  // Theo dõi tin nhắn Live Chat mới qua SignalR để cập nhật badge tab Trò chuyện (chỉ STAFF)
+  useEffect(() => {
+    if (!isAuthenticated || !token || userRole !== 'STAFF') {
+      return;
+    }
+
+    chatRealtime.ensureConnected();
+    chatService.getStaffConversations({ page: 1, size: 1 })
+      .then((res) => {
+        if ((res.totalUnreadForStaff || 0) > 0 && activeTabRef.current !== 'LIVE_CHAT') {
+          setUnreadByTab((prev) => ({ ...prev, LIVE_CHAT: res.totalUnreadForStaff }));
+        }
+      })
+      .catch(() => {});
+
+    const unsubChat = chatRealtime.onConversationUpdated((conv) => {
+      if (conv.staffUnreadCount > 0 && activeTabRef.current !== 'LIVE_CHAT') {
+        setUnreadByTab((prev) => ({
+          ...prev,
+          LIVE_CHAT: (prev.LIVE_CHAT || 0) + 1,
+        }));
+      }
+    });
+
+    const handleUnreadEvent = (e: Event) => {
+      const count = Number((e as CustomEvent<number>).detail || 0);
+      setUnreadByTab((prev) => {
+        if (count <= 0) {
+          if (!prev.LIVE_CHAT) return prev;
+          const copy = { ...prev };
+          delete copy.LIVE_CHAT;
+          return copy;
+        }
+        if (activeTabRef.current === 'LIVE_CHAT') return prev;
+        return { ...prev, LIVE_CHAT: count };
+      });
+    };
+    window.addEventListener('portal:chat-unread', handleUnreadEvent);
+
+    return () => {
+      unsubChat();
+      window.removeEventListener('portal:chat-unread', handleUnreadEvent);
+    };
+  }, [isAuthenticated, token, userRole]);
+
   useEffect(() => {
     return () => {
       portalRealtime.stop();
@@ -228,11 +281,13 @@ export const AdminPortalPage: React.FC = () => {
     second: '2-digit',
   });
 
-  // Chuẩn hóa URL nếu ?tab= không hợp lệ hoặc tài khoản STAFF trỏ vào mục chỉ dành cho ADMIN
+  // Chuẩn hóa URL nếu ?tab= không hợp lệ hoặc tài khoản STAFF/ADMIN trỏ vào mục không thuộc vai trò của mình
   useEffect(() => {
     if (
       searchParams.get('tab') &&
-      (!isValidTab || (isStaffOnly && ADMIN_ONLY_TABS.includes(rawTab)))
+      (!isValidTab ||
+        (isStaffOnly && ADMIN_ONLY_TABS.includes(rawTab)) ||
+        (isAdmin && STAFF_ONLY_TABS.includes(rawTab)))
     ) {
       const next = new URLSearchParams(searchParams);
       next.set('tab', defaultTab.toLowerCase());
@@ -283,6 +338,7 @@ export const AdminPortalPage: React.FC = () => {
       icon: LucideIcon;
       badge?: string;
       adminOnly?: boolean;
+      staffOnly?: boolean;
       description?: string;
     }[];
   }
@@ -316,6 +372,7 @@ export const AdminPortalPage: React.FC = () => {
       sectionTitle: 'Hệ thống & Khách hàng',
       items: [
         { id: 'USERS', label: 'Người dùng & Phân quyền', icon: Users, adminOnly: true, description: 'Quản lý tài khoản & vai trò' },
+        { id: 'LIVE_CHAT', label: 'Trò chuyện trực tuyến', icon: Headphones, staffOnly: true, description: 'Tư vấn khách hàng qua Live Chat' },
         { id: 'REVIEWS', label: 'Đánh giá & Hỗ trợ', icon: MessageSquare, description: 'Phản hồi & yêu cầu hỗ trợ khách hàng' },
         { id: 'FAQS', label: 'Câu hỏi thường gặp', icon: HelpCircle, description: 'Biên tập câu hỏi trợ giúp khách hàng' },
         { id: 'AUDIT', label: 'Nhật ký hệ thống', icon: History, adminOnly: true, description: 'Lịch sử thao tác quản trị' },
@@ -433,7 +490,9 @@ export const AdminPortalPage: React.FC = () => {
           
           <div className="space-y-5">
             {navSections.map((section, idx) => {
-              const visibleItems = section.items.filter(item =>!(isStaffOnly && item.adminOnly));
+              const visibleItems = section.items.filter(
+                item => !(isStaffOnly && item.adminOnly) && !(isAdmin && item.staffOnly)
+              );
               if (visibleItems.length === 0) return null;
 
               return (
@@ -561,7 +620,9 @@ export const AdminPortalPage: React.FC = () => {
 
               <div className="space-y-4">
                 {navSections.map((section, idx) => {
-                  const visibleItems = section.items.filter(item =>!(isStaffOnly && item.adminOnly));
+                  const visibleItems = section.items.filter(
+                    item => !(isStaffOnly && item.adminOnly) && !(isAdmin && item.staffOnly)
+                  );
                   if (visibleItems.length === 0) return null;
 
                   return (
@@ -662,6 +723,7 @@ export const AdminPortalPage: React.FC = () => {
               {activeTab === 'BRANDS' && <PortalBrandsView />}
               {activeTab === 'PROMOTIONS' && isAdmin && <PortalPromotionsView />}
               {activeTab === 'USERS' && isAdmin && <PortalUsersView />}
+              {activeTab === 'LIVE_CHAT' && isStaffOnly && <PortalLiveChatView />}
               {activeTab === 'REVIEWS' && <PortalReviewsTicketsView />}
               {activeTab === 'FAQS' && <PortalFaqManagerView />}
               {activeTab === 'AUDIT' && isAdmin && <PortalAuditLogView />}

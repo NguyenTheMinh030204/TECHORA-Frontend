@@ -22,6 +22,7 @@ import { useWishlistStore } from '../stores/wishlistStore';
 import { useCompareStore } from '../stores/compareStore';
 import { useToastStore } from '../stores/toastStore';
 import { useAuthStore } from '../stores/authStore';
+import { useChatStore } from '../stores/chatStore';
 import { 
   ShieldCheck, 
   RotateCcw, 
@@ -766,6 +767,32 @@ export const ProductDetailPage: React.FC = () => {
                 : 'MUA NGAY'}
             </button>
             </div>
+            {user?.role !== 'STAFF' && user?.role !== 'ADMIN' && (
+              <button
+                type="button"
+                onClick={() =>
+                  useChatStore.getState().openWithProduct({
+                    productId: product.productId,
+                    name: product.name,
+                    price: selectedVariant.salePrice || selectedVariant.listPrice || 0,
+                    thumbnail: selectedVariant.imageUrl || activeImage || product.thumbnail,
+                    variantId: selectedVariant.variantId,
+                    sku: selectedVariant.sku,
+                    variantName: selectedVariant.variantName,
+                    color: selectedVariant.color,
+                    ramGb: selectedVariant.ramGb,
+                    romGb: selectedVariant.romGb,
+                    connectionType: selectedVariant.connectionType,
+                    availableQty: effectiveAvailableQty,
+                    attributes: selectedVariant.attributes as Record<string, string | number | boolean> | undefined,
+                  })
+                }
+                className="w-full py-3 px-5 rounded-full border border-hairline hover:border-primary/70 bg-surface-soft/70 hover:bg-surface-soft text-xs font-bold text-ink-deep hover:text-primary transition flex items-center justify-center gap-2"
+              >
+                <MessageSquare size={15} className="text-primary" />
+                <span>Tư vấn thêm về sản phẩm này</span>
+              </button>
+            )}
           </div>
 
           <div className="bg-canvas border border-hairline-soft rounded-xl p-5">
