@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../common/BrandLogo';
-import { NoelFooterScene, NoelBottomSnowBank } from '../common/NoelOverlay';
+import { NoelFooterDecor, NoelBottomSnowBank } from '../common/NoelOverlay';
+import { useNoelStore } from '../../stores/noelStore';
 
 interface FooterLinkItem {
   label: string;
@@ -86,6 +87,12 @@ const FOOTER_HOVER_CSS = `
 .dark .ng-footer-squiggle path {
   stroke: #EF4444;
 }
+.ng-footer-noel .ng-footer-squiggle path {
+  stroke: #B0141B;
+}
+.dark .ng-footer-noel .ng-footer-squiggle path {
+  stroke: #DFC07F;
+}
 .ng-footer-link:hover .ng-footer-squiggle path,
 .ng-footer-link:focus-visible .ng-footer-squiggle path {
   stroke-dashoffset: 0;
@@ -104,6 +111,7 @@ const FOOTER_HOVER_CSS = `
 
 export const Footer: React.FC = () => {
   const navigate = useNavigate();
+  const isNoel = useNoelStore((s) => s.isNoel);
 
   const handleSpaNavigate = (to: string) => {
     navigate(to);
@@ -122,7 +130,13 @@ export const Footer: React.FC = () => {
   );
 
   const renderLink = (item: FooterLinkItem, extraClass = '') => {
-    const baseClass = `ng-footer-link whitespace-nowrap text-[13px] font-medium text-steel hover:text-ink-deep ${extraClass}`;
+    const textTone = isNoel
+      ? 'text-[#374151] hover:text-[#9B1B2B] dark:text-[#F3EBE3]/85 dark:hover:text-[#F5E4B8]'
+      : 'text-steel hover:text-ink-deep';
+    const staticTone = isNoel
+      ? 'text-[#4B5563] dark:text-[#E6DDD5]/75'
+      : 'text-steel';
+    const baseClass = `ng-footer-link whitespace-nowrap text-[13px] font-medium ${textTone} ${extraClass}`;
     if (item.to) {
       return (
         <a
@@ -147,19 +161,24 @@ export const Footer: React.FC = () => {
       );
     }
     return (
-      <span className={`inline-block whitespace-nowrap text-[13px] font-medium text-steel ${extraClass}`}>
+      <span className={`inline-block whitespace-nowrap text-[13px] font-medium ${staticTone} ${extraClass}`}>
         {item.label}
       </span>
     );
   };
 
   return (
-    <>
-      <NoelFooterScene />
-      <footer className="w-full mt-0 border-t border-hairline-soft bg-canvas text-ink font-sans">
+    <footer
+      className={`w-full mt-0 font-sans transition-colors ${
+        isNoel
+          ? 'ng-footer-noel relative overflow-hidden border-t-2 border-[#8E1827] dark:border-[#C5A46A]/45 bg-gradient-to-b from-[#FDF8F2] via-[#FAF1E6] to-[#F5E9DA] dark:from-[#2B0E14] dark:via-[#210B10] dark:to-[#18080B] text-ink dark:text-[#F5EFE9]'
+          : 'border-t border-hairline-soft bg-canvas text-ink'
+      }`}
+    >
       <style>{FOOTER_HOVER_CSS}</style>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 lg:gap-10 pb-8">
+      <NoelFooterDecor />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-9 pb-6">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 lg:gap-12 pb-8">
           <div className="max-w-xs shrink-0 space-y-3">
             <a
               href="/"
@@ -171,7 +190,9 @@ export const Footer: React.FC = () => {
             >
               <BrandLogo showSubtitle={false} compact />
             </a>
-            <p className="text-[13px] leading-relaxed text-steel font-normal">
+            <p className={`text-[13px] leading-relaxed font-normal ${
+              isNoel ? 'text-[#4B5563] dark:text-[#E6DDD5]/80' : 'text-steel'
+            }`}>
               Hệ thống bán lẻ thiết bị di động chính hãng — giữ chỗ kho thời gian thực, thanh toán COD & QR, giao nhanh 2H toàn quốc.
             </p>
           </div>
@@ -183,9 +204,17 @@ export const Footer: React.FC = () => {
           >
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title} className="min-w-0">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink-deep mb-3 whitespace-nowrap">
+                <h3 className={`text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${
+                  isNoel ? 'text-[#881624] dark:text-[#E5C98E] mb-1.5' : 'text-ink-deep mb-3'
+                }`}>
                   {col.title}
                 </h3>
+                {isNoel && (
+                  <span
+                    aria-hidden="true"
+                    className="block w-5 h-[1.5px] bg-[#C5A46A]/85 mb-3"
+                  />
+                )}
                 <ul className="space-y-2">
                   {col.links.map((item) => (
                     <li key={item.label} className="leading-snug">
@@ -198,8 +227,24 @@ export const Footer: React.FC = () => {
           </nav>
         </div>
 
-        <div className="pt-5 border-t border-dashed border-hairline-soft flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 text-xs">
-          <p className="text-steel whitespace-nowrap">
+        <div className={`relative pt-5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 text-xs ${
+          isNoel
+            ? 'border-t border-[#8E1827]/20 dark:border-[#C5A46A]/30'
+            : 'border-t border-dashed border-hairline-soft'
+        }`}>
+          {isNoel && (
+            <svg
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute -top-[6px] left-1/2 -translate-x-1/2 w-3 h-3 text-[#9B1B2B] dark:text-[#E5C98E] bg-[#F7ECDF] dark:bg-[#1E0A0E] px-0.5"
+              fill="currentColor"
+            >
+              <path d="M6 0.5 L7.1 4.9 L11.5 6 L7.1 7.1 L6 11.5 L4.9 7.1 L0.5 6 L4.9 4.9 Z" />
+            </svg>
+          )}
+          <p className={`whitespace-nowrap ${
+            isNoel ? 'text-[#4B5563] dark:text-[#E6DDD5]/75' : 'text-steel'
+          }`}>
             © 2026 TECHORA. Hệ thống bán lẻ thiết bị công nghệ chính hãng.
           </p>
 
@@ -210,12 +255,22 @@ export const Footer: React.FC = () => {
               ))}
             </ul>
 
-            <span className="hidden lg:inline-block h-3.5 w-px bg-hairline-soft" aria-hidden="true" />
+            <span
+              className={`hidden lg:inline-block h-3.5 w-px ${
+                isNoel ? 'bg-[#8E1827]/25 dark:bg-[#C5A46A]/35' : 'bg-hairline-soft'
+              }`}
+              aria-hidden="true"
+            />
 
             <ul className="flex items-center gap-4">
               {PARTNER_ITEMS.map((item) => (
                 <li key={item.label}>
-                  {renderLink(item, 'text-xs font-semibold text-ink-deep')}
+                  {renderLink(
+                    item,
+                    isNoel
+                      ? 'text-xs font-semibold text-[#1F2937] dark:text-[#FFF8F0]'
+                      : 'text-xs font-semibold text-ink-deep'
+                  )}
                 </li>
               ))}
             </ul>
@@ -223,7 +278,11 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="ng-footer-totop inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-ink-deep px-3 py-1.5 rounded-full border border-ink-deep/80 hover:border-primary hover:text-primary transition-all duration-200 cursor-pointer"
+              className={`ng-footer-totop inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold px-3 py-1.5 rounded-full border transition-all duration-200 cursor-pointer ${
+                isNoel
+                  ? 'text-[#881624] border-[#881624]/45 bg-white/70 hover:bg-[#881624] hover:text-[#FFF8F0] hover:border-[#881624] dark:text-[#FFF8F0] dark:border-[#C5A46A]/55 dark:bg-white/5 dark:hover:bg-[#C5A46A]/20 dark:hover:border-[#E5C98E] dark:hover:text-[#F5E4B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46A]/50'
+                  : 'text-ink-deep border-ink-deep/80 hover:border-primary hover:text-primary'
+              }`}
             >
               <span>Lên đầu trang</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -235,6 +294,5 @@ export const Footer: React.FC = () => {
       </div>
       <NoelBottomSnowBank />
     </footer>
-    </>
   );
 };

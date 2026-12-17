@@ -6,7 +6,11 @@ import { useAuthStore } from '../../stores/authStore';
 import { useStorefrontRevalidate } from '../../hooks/useStorefrontRevalidate';
 import { NotificationItem, NotificationType } from '../../types/notification';
 
-export const NotificationBell: React.FC = () => {
+interface NotificationBellProps {
+  christmasHeader?: boolean;
+}
+
+export const NotificationBell: React.FC<NotificationBellProps> = ({ christmasHeader = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -121,13 +125,23 @@ export const NotificationBell: React.FC = () => {
             loadNotifications(effectiveUserId);
           }
         }}
-        className="btn-icon-circular relative text-ink hover:text-ink-deep hover:bg-surface-soft transition"
+        className={`relative transition cursor-pointer ${
+          christmasHeader
+            ? 'w-10 h-10 rounded-full border border-[#E5C98E]/35 bg-white/10 hover:bg-white/20 active:bg-white/25 text-[#FFF8F0] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/50'
+            : 'btn-icon-circular text-ink hover:text-ink-deep hover:bg-surface-soft'
+        }`}
         title="Trung tâm Thông báo"
         aria-label="Thông báo"
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-critical text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+          <span
+            className={`absolute -top-1 -right-1 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center ${
+              christmasHeader
+                ? 'bg-[#E5C98E] text-[#3B0A11] ring-1 ring-[#5E101B]'
+                : 'bg-critical text-on-primary'
+            }`}
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

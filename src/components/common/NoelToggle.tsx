@@ -21,7 +21,7 @@ export const NoelToggle: React.FC<NoelToggleProps> = ({ className = '' }) => {
       aria-label={isNoel ? 'Tắt hiệu ứng Giáng Sinh' : 'Bật giao diện Giáng Sinh'}
       className={`relative inline-flex items-center justify-center p-2 rounded-full border transition-all shadow-xs cursor-pointer ${
         isNoel
-          ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60'
+          ? 'border-[#E5C98E]/65 bg-[#C5A46A]/22 hover:bg-[#C5A46A]/35 active:bg-[#C5A46A]/40 text-[#F7E3B5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/55'
           : 'border-hairline-soft bg-canvas hover:bg-surface-soft text-steel hover:text-ink-deep'
       } ${className}`}
     >

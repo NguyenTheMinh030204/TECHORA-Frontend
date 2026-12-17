@@ -18,8 +18,19 @@ import { BrandLogo } from '../common/BrandLogo';
 import { getRoleLabel, getRoleBadgeClass } from '../../utils/vietnameseLabels';
 import { useNoelStore } from '../../stores/noelStore';
 
-const HEADER_BULB_COLORS = ['#FBBF24', '#E11D48', '#10B981', '#F59E0B'] as const;
-const HEADER_BULB_POSITIONS = Array.from({ length: 20 }, (_, idx) => 30 + idx * 60);
+// Restrained warm-white & Champagne Gold micro-lights along the Christmas Header's bottom hairline
+const HEADER_CHRISTMAS_LIGHTS = [
+  { x: 96, y: 6.2, delay: '0s' },
+  { x: 214, y: 8.6, delay: '1.3s' },
+  { x: 356, y: 5.8, delay: '0.6s' },
+  { x: 492, y: 8.4, delay: '2.1s' },
+  { x: 634, y: 6.0, delay: '0.9s' },
+  { x: 768, y: 8.8, delay: '1.7s' },
+  { x: 904, y: 5.9, delay: '0.3s' },
+  { x: 1038, y: 8.3, delay: '2.4s' },
+  { x: 1172, y: 6.4, delay: '1.1s' },
+  { x: 1316, y: 8.0, delay: '1.9s' },
+] as const;
 
 export const Header: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -123,14 +134,20 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="bg-canvas border-b border-hairline-soft sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
+    <header
+      className={`sticky top-0 z-40 transition-colors ${
+        isNoel
+          ? 'bg-gradient-to-b from-[#9E1C2C] via-[#8A1625] to-[#76121F] dark:from-[#6A121E] dark:via-[#580E18] dark:to-[#470B13] border-b border-[#E5C98E]/50 shadow-[0_2px_12px_rgba(118,18,31,0.2)]'
+          : 'bg-canvas border-b border-hairline-soft'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6 relative">
         
         <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 group">
-          <BrandLogo />
+          <BrandLogo forceDarkSurface={isNoel} />
         </Link>
 
-        <CategoryMegaMenu />
+        <CategoryMegaMenu christmasTheme={isNoel} />
 
         {/* Thanh tìm kiếm & dropdown gợi ý */}
         <form ref={searchContainerRef} onSubmit={handleSearch} className="flex-1 max-w-xl relative">
@@ -148,16 +165,29 @@ export const Header: React.FC = () => {
               if (e.key === 'Escape') setShowSuggestions(false);
             }}
             placeholder="Bạn muốn mua gì hôm nay?"
-            className="w-full h-10 pl-10 pr-20 sm:pr-32 bg-surface-soft hover:bg-hairline-soft/30 focus:bg-canvas text-sm text-ink placeholder:text-steel rounded-full border border-hairline-soft focus:border-fb-blue focus:outline-none transition-all"
+            className={`w-full h-10 pl-10 pr-20 sm:pr-32 text-sm rounded-full border focus:outline-none transition-all ${
+              isNoel
+                ? 'bg-[#FFFDF9] hover:bg-white focus:bg-white text-[#1F2937] placeholder:text-[#6B7280] border-[#E5C98E]/45 focus:border-[#E5C98E] focus:ring-2 focus:ring-[#E5C98E]/25 shadow-xs'
+                : 'bg-surface-soft hover:bg-hairline-soft/30 focus:bg-canvas text-ink placeholder:text-steel border-hairline-soft focus:border-fb-blue'
+            }`}
           />
-          <Search size={16} className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-steel" />
+          <Search
+            size={16}
+            className={`absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 ${
+              isNoel ? 'text-[#741D27]/70' : 'text-steel'
+            }`}
+          />
           {searchTerm && (
             <button
               type="button"
               onClick={handleClearSearch}
               aria-label="Xóa tìm kiếm"
               title="Xóa tìm kiếm"
-              className="absolute right-10 sm:right-24 top-1/2 -translate-y-1/2 p-2 text-steel hover:text-ink rounded-full hover:bg-hairline-soft/50 transition-colors"
+              className={`absolute right-10 sm:right-24 top-1/2 -translate-y-1/2 p-2 rounded-full transition-colors ${
+                isNoel
+                  ? 'text-[#6B7280] hover:text-[#1F2937] hover:bg-black/5'
+                  : 'text-steel hover:text-ink hover:bg-hairline-soft/50'
+              }`}
             >
               <X size={14} />
             </button>
@@ -166,7 +196,11 @@ export const Header: React.FC = () => {
             type="submit"
             aria-label="Tìm kiếm sản phẩm"
             title="Tìm kiếm sản phẩm"
-            className="absolute right-1 top-1/2 -translate-y-1/2 bg-primary hover:bg-primary-deep active:bg-primary-deep text-on-primary text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-full transition-colors flex items-center justify-center gap-1"
+            className={`absolute right-1 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-full transition-colors flex items-center justify-center gap-1 cursor-pointer ${
+              isNoel
+                ? 'bg-[#941928] hover:bg-[#7A1320] active:bg-[#640F1A] text-[#FFF8F0]'
+                : 'bg-primary hover:bg-primary-deep active:bg-primary-deep text-on-primary'
+            }`}
           >
             <Search size={13} className="sm:hidden" />
             <span className="hidden sm:inline">Tìm kiếm</span>
@@ -260,13 +294,21 @@ export const Header: React.FC = () => {
           
           <Link
             to="/compare"
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas border border-hairline-soft text-ink flex items-center justify-center hover:bg-surface-soft active:bg-hairline-soft transition-colors relative flex-shrink-0"
+            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors relative flex-shrink-0 ${
+              isNoel
+                ? 'bg-white/10 border-[#E5C98E]/35 text-[#FFF8F0] hover:bg-white/20 active:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/50'
+                : 'bg-canvas border-hairline-soft text-ink hover:bg-surface-soft active:bg-hairline-soft'
+            }`}
             title="So sánh cấu hình sản phẩm"
             aria-label={compareCount > 0 ? `So sánh cấu hình sản phẩm (${compareCount})` : 'So sánh cấu hình sản phẩm'}
           >
             <Scale size={16} className="sm:w-[18px] sm:h-[18px]" />
             {compareCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-primary text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span
+                className={`absolute -top-1 -right-1 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center ${
+                  isNoel ? 'bg-[#E5C98E] text-[#3B0A11] ring-1 ring-[#5B0F1A]' : 'bg-primary text-on-primary'
+                }`}
+              >
                 {compareCount}
               </span>
             )}
@@ -274,24 +316,32 @@ export const Header: React.FC = () => {
 
           <Link
             to="/wishlist"
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas border border-hairline-soft text-ink flex items-center justify-center hover:bg-surface-soft active:bg-hairline-soft transition-colors relative flex-shrink-0"
+            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors relative flex-shrink-0 ${
+              isNoel
+                ? 'bg-white/10 border-[#E5C98E]/35 text-[#FFF8F0] hover:bg-white/20 active:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/50'
+                : 'bg-canvas border-hairline-soft text-ink hover:bg-surface-soft active:bg-hairline-soft'
+            }`}
             title="Danh sách sản phẩm yêu thích"
             aria-label={wishlistCount > 0 ? `Danh sách sản phẩm yêu thích (${wishlistCount})` : 'Danh sách sản phẩm yêu thích'}
           >
             <Heart size={16} className="sm:w-[18px] sm:h-[18px]" />
             {wishlistCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-critical text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span
+                className={`absolute -top-1 -right-1 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center ${
+                  isNoel ? 'bg-[#E5C98E] text-[#3B0A11] ring-1 ring-[#5B0F1A]' : 'bg-critical text-on-primary'
+                }`}
+              >
                 {wishlistCount}
               </span>
             )}
           </Link>
 
           <NoelToggle />
-          <ThemeToggle />
+          <ThemeToggle christmasHeader={isNoel} />
 
           {/* Thông báo (Bảng Notifications - hiện trên màn hình tablet/desktop, mobile xem trong Account) */}
           <div className="hidden md:flex items-center">
-            <NotificationBell />
+            <NotificationBell christmasHeader={isNoel} />
           </div>
 
           {/* Menu tài khoản (tablet/desktop; mobile dùng MobileBottomNav) */}
@@ -318,15 +368,30 @@ export const Header: React.FC = () => {
               to={isAuthenticated? "/account": "/auth"}
               aria-haspopup="menu"
               aria-expanded={isAccountMenuOpen}
-              className="flex items-center gap-2 text-xs font-bold text-ink hover:text-ink-deep px-3 py-1.5 rounded-full border border-hairline-soft hover:bg-surface-soft transition-colors"
+              className={`flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border transition-colors ${
+                isNoel
+                  ? 'bg-white/10 hover:bg-white/20 text-[#FFF8F0] border-[#E5C98E]/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/50'
+                  : 'text-ink hover:text-ink-deep border-hairline-soft hover:bg-surface-soft'
+              }`}
             >
-              <div className="w-6 h-6 rounded-full bg-surface-soft flex items-center justify-center text-ink font-bold text-xs">
-                {isAuthenticated && user? user.fullName.charAt(0): <User size={14} className="text-steel" />}
+              <div
+                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
+                  isNoel ? 'bg-[#C5A46A]/25 text-[#FFF8F0]' : 'bg-surface-soft text-ink'
+                }`}
+              >
+                {isAuthenticated && user ? (
+                  user.fullName.charAt(0)
+                ) : (
+                  <User size={14} className={isNoel ? 'text-[#F5E4B8]' : 'text-steel'} />
+                )}
               </div>
               <span className="hidden sm:inline">
                 {isAuthenticated && user? user.fullName.split(' ').slice(-1)[0]: 'Tài khoản'}
               </span>
-              <ChevronDown size={12} className="text-steel hidden sm:block" />
+              <ChevronDown
+                size={12}
+                className={`hidden sm:block ${isNoel ? 'text-[#E5C98E]/80' : 'text-steel'}`}
+              />
             </Link>
 
             <div
@@ -418,15 +483,19 @@ export const Header: React.FC = () => {
             to="/cart"
             data-cart-target="true"
             aria-label={totalCartCount > 0 ? `Giỏ hàng (${totalCartCount} sản phẩm)` : 'Giỏ hàng'}
-            className="hidden md:flex items-center gap-2 bg-primary hover:bg-primary-deep active:bg-primary-deep text-on-primary px-4 py-2 rounded-full transition-colors flex-shrink-0"
+            className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-full transition-colors flex-shrink-0 ${
+              isNoel
+                ? 'bg-[#FFFDF9] hover:bg-white active:bg-[#F5ECE0] text-[#881624] border border-[#E5C98E]/70 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/60'
+                : 'bg-primary hover:bg-primary-deep active:bg-primary-deep text-on-primary'
+            }`}
           >
             <div className="relative">
               <ShoppingBag size={17} />
               {totalCartCount > 0 && (
                 <span
-                  className={`ng-cart-badge absolute -top-2 -right-2 bg-warning text-slate-950 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center transition-transform duration-300 ease-out ${
-                    cartPop ? 'ng-cart-bump ring-2 ring-warning/50' : 'scale-100'
-                  }`}
+                  className={`ng-cart-badge absolute -top-2 -right-2 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center transition-transform duration-300 ease-out ${
+                    isNoel ? 'bg-[#B0141B] text-[#FFF8F0]' : 'bg-warning text-slate-950'
+                  } ${cartPop ? 'ng-cart-bump ring-2 ring-warning/50' : 'scale-100'}`}
                 >
                   {totalCartCount}
                 </span>
@@ -491,34 +560,30 @@ export const Header: React.FC = () => {
       {isNoel && (
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute left-0 right-0 -bottom-[11px] h-[12px] overflow-hidden z-10"
+          className="pointer-events-none select-none absolute left-0 right-0 -bottom-[9px] h-[10px] overflow-hidden z-10"
         >
           <svg
-            viewBox="0 0 1200 12"
+            viewBox="0 0 1440 10"
             preserveAspectRatio="xMidYMin slice"
-            className="w-full h-[12px] block"
+            className="w-full h-[10px] block"
           >
             <path
-              d="M0 1 Q30 6 60 1 T120 1 T180 1 T240 1 T300 1 T360 1 T420 1 T480 1 T540 1 T600 1 T660 1 T720 1 T780 1 T840 1 T900 1 T960 1 T1020 1 T1080 1 T1140 1 T1200 1"
+              d="M0 1 Q180 8 360 2 T720 3 T1080 3 T1440 1"
               fill="none"
-              stroke="currentColor"
-              strokeWidth="0.9"
-              className="text-steel/40"
+              stroke="#DFC07F"
+              strokeWidth="0.85"
+              strokeOpacity="0.55"
             />
-            {HEADER_BULB_POSITIONS.map((x, idx) => {
-              const color = HEADER_BULB_COLORS[idx % HEADER_BULB_COLORS.length];
-              return (
-                <g
-                  key={x}
-                  className="ng-header-bulb"
-                  style={{ animationDelay: `${(idx % 4) * 0.75}s` }}
-                >
-                  <rect x={x - 1.4} y={3} width={2.8} height={2} rx={0.5} fill="#475569" />
-                  <circle cx={x} cy={7.2} r={4.2} fill={color} opacity={0.18} />
-                  <circle cx={x} cy={7.2} r={2.3} fill={color} />
-                </g>
-              );
-            })}
+            {HEADER_CHRISTMAS_LIGHTS.map((pt, idx) => (
+              <g
+                key={pt.x}
+                className={`ng-header-bulb ${idx % 2 === 1 ? 'hidden sm:inline' : ''}`}
+                style={{ animationDelay: pt.delay }}
+              >
+                <circle cx={pt.x} cy={pt.y} r={3.6} fill="#DFC07F" opacity={0.22} />
+                <circle cx={pt.x} cy={pt.y} r={1.45} fill="#FFF7DF" />
+              </g>
+            ))}
           </svg>
         </div>
       )}
