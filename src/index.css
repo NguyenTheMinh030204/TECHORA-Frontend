@@ -339,7 +339,7 @@
 }
 
 /* Ghi đè Dark theme cho Admin portal và các card chuẩn */
-.dark .bg-white:not(.brand-logo-plate):not(.flash-sale-card):not(.flash-sale-digit):not(.flash-sale-nav-btn) {
+.dark .bg-white:not(.brand-logo-plate):not(.flash-sale-card):not(.flash-sale-digit):not(.flash-sale-nav-btn):not(.flash-sale-view-all) {
   background-color: #171717 !important;
   border-color: #2A2A2A !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
@@ -693,7 +693,7 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 45s linear infinite;
 }
 
 .animate-marquee-smooth:hover {
@@ -3577,7 +3577,7 @@
 }
 
 /* ==========================================================================
-   Khu vực Flash Sale TECHORA (Đỏ #D71920 – Trắng – Vàng #FFC928)
+   Khu vực Flash Sale TECHORA (Đỏ đậm #9E1118 – Trắng – Vàng #FFC928)
    ========================================================================== */
 .flash-sale-tech-pattern {
   background-image:
@@ -3594,11 +3594,20 @@
 .dark .flash-sale-section .flash-sale-card,
 .dark .flash-sale-section .flash-sale-nav-btn,
 .dark .flash-sale-section .flash-sale-digit,
+.dark .flash-sale-section .flash-sale-view-all,
 .dark .flash-sale-card.bg-white,
 .dark .flash-sale-nav-btn.bg-white,
-.dark .flash-sale-digit.bg-white {
+.dark .flash-sale-digit.bg-white,
+.dark .flash-sale-view-all.bg-white {
   background-color: #FFFFFF !important;
   box-shadow: 0 2px 10px rgba(110, 12, 17, 0.14) !important;
+}
+.dark .flash-sale-section .flash-sale-view-all {
+  color: #9E1118 !important;
+}
+.dark .flash-sale-section .flash-sale-view-all:hover {
+  background-color: #FFC928 !important;
+  color: #171717 !important;
 }
 
 .dark .flash-sale-card {
@@ -3614,8 +3623,8 @@
   --color-stone-rgb: 115 115 115;
   --color-hairline-rgb: 212 212 212;
   --color-hairline-soft-rgb: 229 229 229;
-  --color-primary-rgb: 215 25 32;
-  --color-primary-deep-rgb: 185 21 27;
+  --color-primary-rgb: 180 22 30;
+  --color-primary-deep-rgb: 158 17 24;
   border-color: #F3C6C8 !important;
   color: #171717 !important;
 }
@@ -3633,7 +3642,7 @@
   color: #171717 !important;
 }
 .dark .flash-sale-card h3:hover {
-  color: #D71920 !important;
+  color: #9E1118 !important;
 }
 .dark .flash-sale-card .text-steel {
   color: #525252 !important;
@@ -3656,10 +3665,10 @@
   border-color: #F3C6C8 !important;
 }
 .dark .flash-sale-nav-btn:hover {
-  color: #D71920 !important;
+  color: #9E1118 !important;
 }
 .dark .flash-sale-digit {
-  color: #D71920 !important;
+  color: #9E1118 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

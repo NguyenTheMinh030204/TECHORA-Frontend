@@ -7,7 +7,6 @@ import { Heart, Gift, ShieldCheck, Zap, Smartphone, Laptop, Tablet, Headphones, 
 import { useWishlistStore } from '../../stores/wishlistStore';
 import { useToastStore } from '../../stores/toastStore';
 import { useNoelStore } from '../../stores/noelStore';
-import { NoelPineTreeSvg } from '../common/NoelOverlay';
 
 function resolveCategoryPlaceholder(categoryName?: string): { Icon: React.ElementType; label: string } {
   const name = (categoryName || '').toLowerCase();
@@ -125,42 +124,75 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
     }
   };
 
+  const hasReviews = (product.reviewCount ?? 0) > 0 || (product.rating ?? 0) > 0;
+
+  const specSummaryItems = useMemo(() => {
+    const list: string[] = [];
+    if (ramOptions.length > 0 && romOptions.length > 0) {
+      const ramLabel = `${ramOptions[0]}GB`;
+      const romLabel = romOptions.map((r) => (r >= 1024 ? '1TB' : `${r}GB`)).join('/');
+      list.push(`${ramLabel} · ${romLabel}`);
+    } else if (ramOptions.length > 0) {
+      list.push(`${ramOptions[0]}GB RAM`);
+    } else if (romOptions.length > 0) {
+      list.push(romOptions.map((r) => (r >= 1024 ? '1TB' : `${r}GB`)).join(' / '));
+    }
+    if (displaySpec) {
+      list.push(displaySpec.split('-')[0].trim());
+    }
+    if (!compact && chipSpec && list.length < 3) {
+      list.push(chipSpec);
+    }
+    return list.slice(0, compact ? 2 : 3);
+  }, [ramOptions, romOptions, displaySpec, chipSpec, compact]);
+
   return (
     <div
-      className={`group ng-card-lift rounded-2xl flex flex-col justify-between relative h-full w-full transition-all duration-200 ${
+      className={`group ng-card-lift rounded-2xl flex flex-col justify-between relative h-full w-full overflow-hidden transition-all duration-200 ${
         flashSaleTheme
-          ? 'flash-sale-card bg-white text-[#171717] border border-[#F3C6C8] hover:border-[#FFC928] shadow-[0_2px_10px_rgba(110,12,17,0.14)] hover:shadow-[0_10px_22px_rgba(110,12,17,0.22)] p-3'
-          : `bg-canvas text-ink border border-hairline-soft shadow-xs hover:shadow-summary ${
-              isNoel ? 'hover:border-rose-500/45' : 'hover:border-primary/40'
-            } ${compact ? 'p-2.5 sm:p-3' : 'p-3.5 sm:p-4'}`
+          ? 'flash-sale-card bg-white text-[#171717] border border-[#F3C6C8] hover:border-[#FFC928] shadow-[0_2px_10px_rgba(110,12,17,0.14)] hover:shadow-[0_10px_22px_rgba(110,12,17,0.22)] p-3.5'
+          : `bg-canvas text-ink border shadow-xs ${
+              isNoel
+                ? 'border-[#C5A46A]/45 hover:border-[#C5A46A] hover:shadow-[0_12px_26px_-14px_rgba(20,69,47,0.24)]'
+                : 'border-hairline-soft hover:border-primary/40 hover:shadow-summary'
+            } ${compact ? 'p-3' : 'p-4'}`
       } ${isInactive ? 'opacity-90' : ''}`}
     >
-      <div className={`flex items-center justify-between gap-1 mb-1 z-10 ${compact ? 'min-h-[22px]' : 'min-h-[26px]'}`}>
-        <div className="flex flex-wrap gap-1">
+      {/* Dải nhấn mảnh Champagne Gold – Pine Green trên mép card khi bật Christmas Mode */}
+      {isNoel && !flashSaleTheme && (
+        <span
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#14452F]/75 via-[#C5A46A] to-[#741D27]/75 pointer-events-none"
+        />
+      )}
+
+      {/* Hàng badge trạng thái & nút yêu thích */}
+      <div className={`flex items-center justify-between gap-2 z-10 ${compact ? 'mb-2 min-h-[24px]' : 'mb-2.5 min-h-[28px]'}`}>
+        <div className="flex flex-wrap items-center gap-1.5">
           {isInactive ? (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
               Ngừng kinh doanh
             </span>
           ) : (
             <>
               {product.isFlashSale && (
                 <span
-                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 ${
                     flashSaleTheme
                       ? 'bg-[#FFC928] text-[#171717]'
                       : isNoel
-                      ? 'ng-sheen-cta bg-rose-700 text-white border border-rose-800/30'
-                      : 'ng-sheen-cta bg-amber-400 text-[#0b0f19]'
+                      ? 'bg-[#741D27] text-[#F7F2E9]'
+                      : 'bg-amber-400 text-[#171717]'
                   }`}
                 >
                   <Zap
-                    size={10}
+                    size={11}
                     className={
                       flashSaleTheme
                         ? 'fill-[#171717] text-[#171717]'
                         : isNoel
-                        ? 'fill-amber-300 text-amber-300'
-                        : 'fill-[#0b0f19] text-[#0b0f19]'
+                        ? 'fill-[#DFC07F] text-[#DFC07F]'
+                        : 'fill-[#171717] text-[#171717]'
                     }
                   />
                   <span>{flashSaleTheme && discountPercent > 0 ? `-${discountPercent}%` : 'Flash Sale'}</span>
@@ -168,10 +200,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
               )}
               {product.isInstallment0 && !compact && (
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                     isNoel
-                      ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60'
-                      : 'bg-surface-soft text-ink border-hairline-soft'
+                      ? 'bg-[#14452F]/10 dark:bg-[#14452F]/40 text-[#14452F] dark:text-[#A7E3C3] border-[#14452F]/20 dark:border-[#2A7A56]/50'
+                      : 'bg-surface-soft text-charcoal border-hairline-soft'
                   }`}
                 >
                   Trả góp 0%
@@ -181,67 +213,70 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
           )}
         </div>
 
-        <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
-          <button
-            type="button"
-            aria-label={isFavorited ? `Bỏ yêu thích ${product.name}` : `Yêu thích ${product.name}`}
-            aria-pressed={isFavorited}
-            onClick={handleFavoriteClick}
-            className={`${compact ? 'w-6 h-6' : 'w-7 h-7'} rounded-full flex items-center justify-center transition-colors ${
-              isFavorited
-                ? 'text-critical bg-critical/10 border border-critical'
-                : 'text-steel hover:text-critical hover:bg-surface-soft border border-hairline-soft'
-            }`}
-          >
-            <Heart
-              key={isFavorited ? 'fav' : 'unfav'}
-              size={compact ? 11 : 13}
-              className={isFavorited ? 'fill-critical ng-heart-pop' : ''}
-            />
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label={isFavorited ? `Bỏ yêu thích ${product.name}` : `Yêu thích ${product.name}`}
+          aria-pressed={isFavorited}
+          onClick={handleFavoriteClick}
+          className={`${compact ? 'w-7 h-7' : 'w-8 h-8'} rounded-full flex items-center justify-center shrink-0 transition-colors ${
+            isFavorited
+              ? 'text-critical bg-critical/10 border border-critical/50'
+              : 'text-steel hover:text-critical hover:bg-surface-soft border border-hairline-soft/80'
+          }`}
+        >
+          <Heart
+            key={isFavorited ? 'fav' : 'unfav'}
+            size={compact ? 13 : 14}
+            className={isFavorited ? 'fill-critical ng-heart-pop' : ''}
+          />
+        </button>
       </div>
 
-      {/* Ảnh sản phẩm (hover đổi sang ảnh phụ nếu có) */}
+      {/* Vùng ảnh sản phẩm thoáng, sạch, không vật thể trang trí đè lên ảnh */}
       <Link
         to={`/product/${product.productId}`}
         viewTransition
-        className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl p-2 ${
+        className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl transition-colors ${
           flashSaleTheme
-            ? 'flash-sale-image-stage bg-[#FFF5F5] border border-[#F3C6C8]/60 my-1 h-32 sm:h-36'
+            ? 'flash-sale-image-stage bg-[#FFF7F7] border border-[#F3C6C8]/50 p-3 h-36 sm:h-40'
             : `product-image-stage ${
-                isNoel ? 'bg-surface-soft border border-hairline-soft dark:border-neutral-700/60' : ''
-              } ${compact ? 'my-1 h-32 sm:h-36' : 'my-1.5 h-40 sm:h-44'}`
+                isNoel
+                  ? 'bg-[#FAF8F4] dark:bg-surface-soft border border-[#C5A46A]/20 dark:border-neutral-700/60'
+                  : 'bg-[#F8F8F9] dark:bg-surface-soft/80'
+              } ${compact ? 'p-3 h-36 sm:h-40' : 'p-4 h-44 sm:h-52'}`
         }`}
       >
-        {isNoel && (
-          <>
-            <NoelPineTreeSvg
-              className={`absolute bottom-0.5 left-1.5 pointer-events-none z-[1] opacity-90 ${
-                compact ? 'w-5 h-6' : 'w-6 h-8'
-              }`}
-            />
-            <NoelPineTreeSvg
-              className={`absolute bottom-0.5 right-1.5 pointer-events-none z-[1] opacity-90 ${
-                compact ? 'w-5 h-6' : 'w-6 h-8'
-              }`}
-            />
-          </>
-        )}
         {!primaryDisplayImage || imgFailed ? (
-          <div className="relative z-[2] flex flex-col items-center justify-center gap-1.5 text-steel/70 select-none px-2 text-center">
-            <PlaceholderIcon size={compact ? 30 : 38} strokeWidth={1.5} className="text-steel/60" />
-            <span className="text-[10px] font-medium text-steel/75 line-clamp-1">{placeholderLabel}</span>
+          <div className="relative z-[2] flex flex-col items-center justify-center gap-2 text-steel select-none px-3 text-center">
+            <div
+              className={`${compact ? 'w-12 h-12' : 'w-14 h-14'} rounded-2xl flex items-center justify-center border ${
+                isNoel && !flashSaleTheme
+                  ? 'bg-[#F7F2E9] dark:bg-canvas/70 border-[#C5A46A]/40 text-[#14452F] dark:text-[#DFC07F]'
+                  : 'bg-canvas/85 border-hairline-soft/80 text-steel/75'
+              }`}
+            >
+              <PlaceholderIcon size={compact ? 22 : 26} strokeWidth={1.6} />
+            </div>
+            <div className="space-y-0.5">
+              <span className="block text-[11px] font-semibold text-charcoal/80 dark:text-ink/80 line-clamp-1">
+                {placeholderLabel}
+              </span>
+              {product.brandName && (
+                <span className="block text-[10px] font-medium uppercase tracking-wider text-steel/75 line-clamp-1">
+                  {product.brandName}
+                </span>
+              )}
+            </div>
           </div>
         ) : (
           <img
             src={primaryDisplayImage}
             alt={product.name}
-            width={180}
-            height={180}
+            width={200}
+            height={200}
             loading="lazy"
             decoding="async"
-            className={`relative z-[2] max-h-full max-w-full object-contain mix-blend-multiply transition-all duration-300 ${
+            className={`relative z-[2] max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 ${
               secondaryImage ? 'group-hover:opacity-0 group-hover:scale-105' : 'group-hover:scale-105'
             }`}
             onError={() => setImgFailed(true)}
@@ -253,7 +288,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             alt={`${product.name} góc nhìn khác`}
             loading="lazy"
             decoding="async"
-            className="absolute inset-2 z-[2] m-auto max-h-[calc(100%-16px)] max-w-[calc(100%-16px)] object-contain mix-blend-multiply opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+            className="absolute inset-3 z-[2] m-auto max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] object-contain mix-blend-multiply opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';
             }}
@@ -261,76 +296,69 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         )}
       </Link>
 
-      <div className={`flex flex-col flex-1 justify-between ${compact ? 'pt-1 space-y-1' : 'pt-1.5 space-y-1.5'}`}>
-        <div>
-          <div className={`flex items-center gap-1 overflow-x-auto no-scrollbar text-[10px] ${compact ? 'mb-1 min-h-[20px]' : 'mb-1.5 min-h-[22px]'}`}>
-            {ramOptions.length > 0 ? (
-              ramOptions.map((ram) => (
-                <span
-                  key={ram}
-                  className="px-2 py-0.5 rounded-full font-semibold border border-hairline-soft text-steel bg-surface-soft/70 flex-shrink-0"
-                >
-                  {ram}GB RAM
-                </span>
-              ))
-            ) : (
-              <span className="text-[10px] font-semibold text-steel/80 bg-surface-soft/60 px-2 py-0.5 rounded-full border border-hairline-soft/40 truncate">
-                {product.categoryName?.trim()
-                  ? `${product.categoryName.trim()} chính hãng`
-                  : 'Sản phẩm chính hãng'}
-              </span>
-            )}
+      {/* Thông tin sản phẩm với thứ bậc thị giác rõ ràng */}
+      <div className={`flex flex-col flex-1 justify-between ${compact ? 'pt-2.5 space-y-2' : 'pt-3 space-y-2.5'}`}>
+        <div className="space-y-1.5">
+          {/* Thương hiệu / danh mục */}
+          <div className="flex items-center justify-between gap-2 min-h-[16px]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-steel truncate">
+              {product.brandName || product.categoryName || 'TECHORA'}
+            </span>
           </div>
 
+          {/* Tên sản phẩm */}
           <Link to={`/product/${product.productId}`} className="block">
             <h3
               className={`font-bold line-clamp-2 leading-snug transition-colors ${
                 flashSaleTheme
-                  ? 'text-[#171717] hover:text-[#D71920] text-xs sm:text-[13px] min-h-[2.25rem]'
-                  : `text-ink-deep hover:text-primary ${compact ? 'text-xs h-8' : 'text-xs sm:text-sm h-9'}`
+                  ? 'text-[#171717] hover:text-[#9E1118] text-[13px] sm:text-sm min-h-[2.45rem]'
+                  : `text-ink-deep hover:text-primary ${
+                      compact ? 'text-[13px] min-h-[2.35rem]' : 'text-sm sm:text-[15px] min-h-[2.6rem]'
+                    }`
               }`}
             >
               {product.name}
             </h3>
           </Link>
 
-          <div className={`flex flex-wrap gap-1 mt-1 text-[10px] text-steel items-center ${compact ? 'min-h-[18px]' : 'min-h-[20px]'}`}>
-            {romOptions.length > 0 && (
-              <span className="bg-surface-soft border border-hairline-soft px-1.5 py-0.5 rounded font-medium">
-                {romOptions.map((r) => (r >= 1024 ? '1TB' : `${r}GB`)).join(' / ')}
-              </span>
-            )}
-            {displaySpec && (
-              <span className="bg-surface-soft border border-hairline-soft px-1.5 py-0.5 rounded">
-                {displaySpec.split('-')[0].trim()}
-              </span>
-            )}
-            {!compact && chipSpec && (
-              <span className="bg-surface-soft border border-hairline-soft px-1.5 py-0.5 rounded truncate max-w-[120px]">
-                {chipSpec}
+          {/* 1 dòng thông số chọn lọc, không viền nặng */}
+          <div className={`flex flex-wrap items-center gap-1.5 ${compact ? 'min-h-[22px]' : 'min-h-[24px]'}`}>
+            {specSummaryItems.length > 0 ? (
+              specSummaryItems.map((spec, idx) => (
+                <span
+                  key={idx}
+                  className="text-[11px] font-medium text-charcoal/85 dark:text-steel bg-surface-soft px-2 py-0.5 rounded-md truncate max-w-[155px]"
+                >
+                  {spec}
+                </span>
+              ))
+            ) : (
+              <span className="text-[11px] font-medium text-steel bg-surface-soft/75 px-2 py-0.5 rounded-md truncate">
+                {product.categoryName?.trim() || 'Chính hãng'}
               </span>
             )}
           </div>
         </div>
 
-        <div className={compact ? 'pt-0.5' : 'pt-1'}>
-          <div className={`${compact ? 'min-h-[28px]' : 'min-h-[36px]'} flex flex-col justify-center`}>
+        {/* Khu vực giá bán, chính sách & đánh giá */}
+        <div className="space-y-2 pt-1">
+          <div className={`${compact ? 'min-h-[34px]' : 'min-h-[40px]'} flex flex-col justify-center`}>
             {flashSaleTheme ? (
               <div className="space-y-0.5">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  {isMultiPrice && <span className="text-[10px] font-semibold text-[#737373]">Từ</span>}
-                  <span className="text-sm sm:text-base font-extrabold text-[#D71920] tabular-nums">
+                  {isMultiPrice && <span className="text-[11px] font-medium text-[#737373]">Từ</span>}
+                  <span className="text-base font-extrabold text-[#B4161E] tabular-nums">
                     {formatVND(effectiveSalePrice)}
                   </span>
                 </div>
                 {listPrice > effectiveSalePrice && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-[#737373] line-through tabular-nums">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs text-[#737373] line-through tabular-nums">
                       {formatVND(listPrice)}
                     </span>
                     {discountPercent > 0 && (
-                      <span className="text-[10px] font-bold text-[#D71920] bg-[#FFF5F5] border border-[#F3C6C8] px-1.5 py-0.2 rounded">
-                        Tiết kiệm {discountPercent}%
+                      <span className="text-[10px] font-bold text-[#B4161E] bg-[#FFF5F5] border border-[#F3C6C8] px-1.5 py-0.5 rounded">
+                        -{discountPercent}%
                       </span>
                     )}
                   </div>
@@ -339,26 +367,32 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             ) : isMultiPrice ? (
               <div className="space-y-0.5">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-semibold text-steel">Từ</span>
+                  <span className="text-[11px] font-medium text-steel">Từ</span>
                   <span
-                    className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-bold tabular-nums ${
+                    className={`${compact ? 'text-[15px]' : 'text-base sm:text-[17px]'} font-extrabold tabular-nums ${
                       listPrice > minPrice ? 'text-primary' : 'text-ink-deep'
                     }`}
                   >
                     {formatVND(minPrice)}
                   </span>
-                  {listPrice > minPrice && (
-                    <span className="text-[11px] text-steel line-through tabular-nums">
-                      {formatVND(listPrice)}
-                    </span>
-                  )}
                   {discountPercent > 0 && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFC928] text-[#171717]">
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        isNoel ? 'bg-[#741D27] text-[#F7F2E9]' : 'bg-[#FFC928] text-[#171717]'
+                      }`}
+                    >
                       -{discountPercent}%
                     </span>
                   )}
                 </div>
-                {!compact && <div className="text-[10px] text-steel">(Đến {formatVND(maxPrice)})</div>}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {listPrice > minPrice && (
+                    <span className="text-xs text-steel line-through tabular-nums">
+                      {formatVND(listPrice)}
+                    </span>
+                  )}
+                  {!compact && <span className="text-[11px] text-steel">(Đến {formatVND(maxPrice)})</span>}
+                </div>
               </div>
             ) : (
               <PriceDisplay salePrice={salePrice} listPrice={listPrice > salePrice ? listPrice : undefined} size="sm" />
@@ -369,43 +403,55 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             <Link
               to={`/product/${product.productId}`}
               viewTransition
-              className="mt-2.5 w-full inline-flex items-center justify-center py-2 px-3 rounded-lg bg-[#D71920] hover:bg-[#B9151B] active:bg-[#9E1117] text-white text-xs font-bold tracking-tight transition-colors"
+              className="w-full inline-flex items-center justify-center py-2 px-3 rounded-lg bg-[#B4161E] hover:bg-[#9E1118] active:bg-[#7A0C12] text-white text-xs font-bold tracking-tight transition-colors"
             >
               Mua ngay
             </Link>
           )}
 
           {!compact && (
-            <div className="min-h-[28px] mt-1.5 flex items-center">
+            <div className="min-h-[20px] flex items-center gap-1.5 text-[11px] text-steel">
               {product.giftDescription ? (
-                <div className="w-full text-[11px] text-ink bg-surface-soft border border-hairline-soft rounded-md p-1.5 line-clamp-1 flex items-center gap-1.5">
-                  <Gift size={12} className="text-primary flex-shrink-0" />
-                  <span className="truncate">{product.giftDescription}</span>
-                </div>
+                <>
+                  <Gift
+                    size={13}
+                    className={`flex-shrink-0 ${isNoel ? 'text-[#14452F] dark:text-[#DFC07F]' : 'text-primary'}`}
+                  />
+                  <span className="truncate text-charcoal dark:text-ink/90">{product.giftDescription}</span>
+                </>
               ) : (
-                <div className="w-full text-[11px] text-steel bg-surface-soft/40 border border-hairline-soft/40 rounded-md p-1.5 line-clamp-1 flex items-center gap-1.5">
-                  <ShieldCheck size={12} className="text-primary flex-shrink-0" />
-                  <span className="truncate text-charcoal/80">Bảo hành chính hãng, đầy đủ hóa đơn</span>
-                </div>
+                <>
+                  <ShieldCheck
+                    size={13}
+                    className={`flex-shrink-0 ${isNoel ? 'text-[#14452F] dark:text-[#DFC07F]' : 'text-primary'}`}
+                  />
+                  <span className="truncate">Bảo hành chính hãng, đầy đủ hóa đơn</span>
+                </>
               )}
             </div>
           )}
 
-          {((product.reviewCount ?? 0) > 0 || (product.rating ?? 0) > 0 || typeof product.soldCount === 'number') && (
+          {(hasReviews || typeof product.soldCount === 'number') && (
             <div
-              className={`flex items-center justify-between text-[11px] border-t border-hairline-soft/60 ${
-                compact ? 'mt-1 pt-1 min-h-[20px]' : 'mt-2 pt-1.5 min-h-[24px]'
-              }`}
+              className={`flex items-center justify-between gap-2 text-[11px] border-t ${
+                isNoel && !flashSaleTheme ? 'border-[#C5A46A]/25' : 'border-hairline-soft/60'
+              } ${compact ? 'pt-1.5 min-h-[22px]' : 'pt-2 min-h-[26px]'}`}
             >
-              <RatingStars
-                rating={product.rating}
-                reviewCount={product.reviewCount}
-                hideCount={compact}
-                compact={compact}
-                size={compact ? 10 : 11}
-              />
+              {hasReviews ? (
+                <RatingStars
+                  rating={product.rating}
+                  reviewCount={product.reviewCount}
+                  hideCount={compact}
+                  compact={compact}
+                  size={compact ? 11 : 12}
+                />
+              ) : (
+                <span className="text-[11px] text-steel/75">Chưa có đánh giá</span>
+              )}
               {typeof product.soldCount === 'number' && (
-                <span className="text-steel font-mono text-[10px]">Đã bán {product.soldCount}</span>
+                <span className="text-steel font-medium text-[11px] tabular-nums shrink-0">
+                  Đã bán {product.soldCount}
+                </span>
               )}
             </div>
           )}

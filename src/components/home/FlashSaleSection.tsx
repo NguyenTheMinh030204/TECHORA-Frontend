@@ -76,7 +76,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="flash-sale-section rounded-2xl p-4 sm:p-6 lg:p-7 text-white relative overflow-hidden bg-gradient-to-br from-[#D71920] via-[#DC1F26] to-[#E3262E] border border-[#B9151B]/50 shadow-[0_12px_32px_-12px_rgba(215,25,32,0.45)]">
+      <div className="flash-sale-section rounded-2xl p-4 sm:p-6 lg:p-7 text-white relative overflow-hidden bg-gradient-to-br from-[#9E1118] via-[#B4161E] to-[#8A0D13] border border-[#780B10]/60 shadow-[0_12px_32px_-12px_rgba(138,13,19,0.48)]">
         <div className="flash-sale-tech-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/20">
@@ -103,7 +103,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
             <FlashSaleCountdown endAt={endAt} />
             <Link
               to="/products?sale=true"
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#D71920] border border-white/30 text-xs font-bold transition-colors whitespace-nowrap"
+              className="flash-sale-view-all inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white hover:bg-[#FFC928] text-[#9E1118] hover:text-[#171717] border border-white/90 shadow-sm text-xs font-extrabold transition-colors whitespace-nowrap"
             >
               <span>Xem tất cả</span>
               <ChevronRight size={14} />
@@ -126,7 +126,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
             type="button"
             onClick={scrollPrev}
             aria-label="Trượt sang trái"
-            className="flash-sale-nav-btn absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            className="flash-sale-nav-btn absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#9E1118] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronLeft size={18} />
           </button>
@@ -150,7 +150,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
             type="button"
             onClick={scrollNext}
             aria-label="Trượt sang phải"
-            className="flash-sale-nav-btn absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#D71920] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            className="flash-sale-nav-btn absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-[#171717] hover:text-[#9E1118] border border-[#F3C6C8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronRight size={18} />
           </button>

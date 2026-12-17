@@ -618,7 +618,7 @@ export const ProductDetailPage: React.FC = () => {
           
           <div className="rounded-xl border border-hairline-soft overflow-hidden">
             {product.isFlashSale && (
-              <div className="bg-gradient-to-r from-[#D71920] to-[#E3262E] border-b border-[#F3C6C8]/40 text-white px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+              <div className="bg-gradient-to-r from-[#9E1118] to-[#B4161E] border-b border-[#F3C6C8]/40 text-white px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#FFC928] text-[#171717]">
                     FLASH SALE
