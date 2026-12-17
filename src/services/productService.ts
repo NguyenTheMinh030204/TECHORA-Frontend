@@ -181,12 +181,12 @@ export interface ProductFilterParams {
   minDiscount?: number;
   isInstallment0?: boolean;
   search?: string;
-  sort?: 'price_asc' | 'price_desc' | 'newest' | 'best_seller' | 'discount_desc' | 'rating_desc';
+  sort?: 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'best_seller' | 'discount_desc' | 'rating_desc';
   page?: number;
   limit?: number;
   brandId?: number;
   categoryId?: number;
-  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'best_seller' | 'discount_desc' | 'rating_desc';
+  sortBy?: 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'best_seller' | 'discount_desc' | 'rating_desc';
 }
 
 export interface CreateProductImagePayload {
@@ -704,28 +704,45 @@ export const productService = {
 
     let fetchedProducts: Product[] | null = null;
 
+    const parsedSearch = params?.search ? parseSmartSearchQuery(params.search) : null;
+    const effectiveCategory = params?.category && params.category !== 'all'
+      ? params.category
+      : parsedSearch?.category;
+    const effectiveMinPrice = params?.minPrice !== undefined ? params.minPrice : parsedSearch?.minPrice;
+    const effectiveMaxPrice = params?.maxPrice !== undefined ? params.maxPrice : parsedSearch?.maxPrice;
+    const effectiveRom = params?.rom !== undefined ? params.rom : parsedSearch?.rom;
+    const effectiveRam = params?.ram !== undefined ? params.ram : parsedSearch?.ram;
+    const effectiveCpu = params?.cpu || parsedSearch?.cpu;
+    const effectiveConn = params?.connectionType || parsedSearch?.connectionType;
+    const effectiveReq = params?.requirement || parsedSearch?.requirement;
+    const effectiveFlashSale = params?.isFlashSale !== undefined ? params.isFlashSale : parsedSearch?.isFlashSale;
+    const effectiveInstallment = params?.isInstallment0 !== undefined ? params.isInstallment0 : parsedSearch?.isInstallment0;
+    const cleanSearchText = parsedSearch ? parsedSearch.coreTokens.join(' ').trim() : '';
+
     try {
       // Backend giới hạn pageSize <= 50 mỗi trang; tải toàn bộ các trang để lọc/phân trang chính xác
       const baseQueryParams: Omit<ProductQueryParams, 'page' | 'limit'> = {};
-      if (params?.search) baseQueryParams.search = params.search;
+      if (cleanSearchText) baseQueryParams.search = cleanSearchText;
       if (params?.brandId) baseQueryParams.brandId = params.brandId;
       if (params?.categoryId) baseQueryParams.categoryId = params.categoryId;
-      if (params?.minPrice !== undefined) baseQueryParams.minPrice = params.minPrice;
-      if (params?.maxPrice !== undefined) baseQueryParams.maxPrice = params.maxPrice;
-      if (params?.ram) baseQueryParams.ram = params.ram;
-      if (params?.rom) baseQueryParams.rom = params.rom;
+      if (effectiveMinPrice !== undefined) baseQueryParams.minPrice = effectiveMinPrice;
+      if (effectiveMaxPrice !== undefined) baseQueryParams.maxPrice = effectiveMaxPrice;
+      if (effectiveRam) baseQueryParams.ram = effectiveRam;
+      if (effectiveRom) baseQueryParams.rom = effectiveRom;
       if (params?.sortBy) baseQueryParams.sortBy = params.sortBy;
       else if (params?.sort) baseQueryParams.sortBy = params.sort;
+      else if (parsedSearch?.suggestedSort) baseQueryParams.sortBy = parsedSearch.suggestedSort;
+      else if (cleanSearchText) baseQueryParams.sortBy = 'relevance';
 
       const isUnfilteredBaseQuery =
         params?.page === undefined &&
-        !params?.search &&
+        !cleanSearchText &&
         !params?.categoryId &&
         !params?.brandId &&
-        params?.minPrice === undefined &&
-        params?.maxPrice === undefined &&
-        params?.ram === undefined &&
-        params?.rom === undefined;
+        effectiveMinPrice === undefined &&
+        effectiveMaxPrice === undefined &&
+        effectiveRam === undefined &&
+        effectiveRom === undefined;
 
       if (isUnfilteredBaseQuery) {
         const now = Date.now();
@@ -771,20 +788,6 @@ export const productService = {
     }
 
     let results = [...fetchedProducts];
-
-    const parsedSearch = params?.search ? parseSmartSearchQuery(params.search) : null;
-    const effectiveCategory = params?.category && params.category !== 'all'
-      ? params.category
-      : parsedSearch?.category;
-    const effectiveMinPrice = params?.minPrice !== undefined ? params.minPrice : parsedSearch?.minPrice;
-    const effectiveMaxPrice = params?.maxPrice !== undefined ? params.maxPrice : parsedSearch?.maxPrice;
-    const effectiveRom = params?.rom !== undefined ? params.rom : parsedSearch?.rom;
-    const effectiveRam = params?.ram !== undefined ? params.ram : parsedSearch?.ram;
-    const effectiveCpu = params?.cpu || parsedSearch?.cpu;
-    const effectiveConn = params?.connectionType || parsedSearch?.connectionType;
-    const effectiveReq = params?.requirement || parsedSearch?.requirement;
-    const effectiveFlashSale = params?.isFlashSale !== undefined ? params.isFlashSale : parsedSearch?.isFlashSale;
-    const effectiveInstallment = params?.isInstallment0 !== undefined ? params.isInstallment0 : parsedSearch?.isInstallment0;
 
     // 1. Lọc danh mục (khớp trực tiếp hoặc thuộc danh mục cha/gốc khi Backend trả về cả nhánh con)
     if (params?.categoryId) {
@@ -938,7 +941,7 @@ export const productService = {
     const explicitSort = params?.sortBy || params?.sort;
     const s = (explicitSort && explicitSort !== 'newest')
       ? explicitSort
-      : (parsedSearch?.suggestedSort || explicitSort || 'newest');
+      : (parsedSearch?.suggestedSort || explicitSort || (cleanSearchText ? 'relevance' : 'newest'));
     const getMinSalePrice = (p: Product) => {
       const prices = p.variants
         .map((v) => (v.salePrice > 0 ? v.salePrice : v.listPrice || 0))
@@ -946,6 +949,9 @@ export const productService = {
       return prices.length > 0 ? Math.min(...prices) : p.variants[0]?.salePrice || 0;
     };
     switch (s) {
+      case 'relevance':
+        // Giữ nguyên thứ tự độ liên quan do Backend đã chấm điểm
+        break;
       case 'price_asc':
         results.sort((a, b) => getMinSalePrice(a) - getMinSalePrice(b));
         break;
@@ -981,9 +987,22 @@ export const productService = {
   async getSearchSuggestions(query: string, limit: number = 5): Promise<{ items: Product[]; total: number }> {
     const q = (query || '').trim();
     if (!q) return { items: [], total: 0 };
+    const parsed = parseSmartSearchQuery(q);
+    const cleanSearch = parsed.coreTokens.join(' ').trim();
+    const queryParams: ProductQueryParams = {
+      page: 1,
+      limit: Math.max(limit, 10),
+      sortBy: parsed.suggestedSort || (cleanSearch ? 'relevance' : 'newest'),
+    };
+    if (cleanSearch) queryParams.search = cleanSearch;
+    if (parsed.minPrice !== undefined) queryParams.minPrice = parsed.minPrice;
+    if (parsed.maxPrice !== undefined) queryParams.maxPrice = parsed.maxPrice;
+    if (parsed.ram !== undefined) queryParams.ram = parsed.ram;
+    if (parsed.rom !== undefined) queryParams.rom = parsed.rom;
+
     try {
       const response = await apiClient.get<ApiEnvelope<ProductListDataDto | BackendProductDto[]>>('/products', {
-        params: { search: q, limit: Math.max(limit, 10) },
+        params: queryParams,
       });
       const rawData = response.data?.data;
       const rawItems = Array.isArray(rawData) ? rawData : rawData?.items;

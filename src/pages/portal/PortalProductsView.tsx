@@ -1448,7 +1448,7 @@ export const PortalProductsView: React.FC = () => {
 
                           <td className="p-3.5">
                             <strong className="text-slate-900 block text-xs">{p.name}</strong>
-                            <span className="text-[11px] text-slate-400">Đã bán {p.soldCount || 0} máy</span>
+                            <span className="text-[11px] text-slate-400">Đã bán {p.soldCount || 0}</span>
                           </td>
 
                           <td className="p-3.5">

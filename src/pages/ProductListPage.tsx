@@ -238,7 +238,7 @@ export const ProductListPage: React.FC = () => {
         // Khi tìm kiếm: không áp dụng bộ lọc sản phẩm thủ công, chỉ dùng Smart Search + sắp xếp
         const prodList = await productService.getProducts({
           search: currentSearch,
-          sort: currentSort,
+          sort: explicitSort || (parsedSearch.suggestedSort ? parsedSearch.suggestedSort : 'relevance'),
           limit: 100
         });
         if (!cancelled) {

@@ -271,3 +271,45 @@ test('refreshAccessToken: adopts new token written by another tab instead of cle
     globalThis.window = prevWindow;
   }
 });
+
+test('productService.getProducts & getSearchSuggestions: forwards coreTokens and structured filters instead of raw sentence', async () => {
+  const { productService } = await import('../src/services/productService.ts');
+  const origGet = apiClient.get;
+  const capturedCalls = [];
+
+  apiClient.get = async (url, config) => {
+    capturedCalls.push({ url, params: config?.params });
+    if (url === '/promotions') {
+      return { data: { success: true, data: [] } };
+    }
+    return {
+      data: {
+        success: true,
+        data: {
+          items: [],
+          total: 0,
+          pagination: { page: 1, limit: 50, total: 0, totalPages: 1 },
+        },
+      },
+    };
+  };
+
+  try {
+    await productService.getProducts({ search: 'điện thoại iphone dưới 25 triệu ram 8gb' });
+    const prodCall = capturedCalls.find((c) => c.url === '/products');
+    assert.ok(prodCall);
+    assert.equal(prodCall.params.search, 'iphone');
+    assert.equal(prodCall.params.maxPrice, 25_000_000);
+    assert.equal(prodCall.params.ram, 8);
+    assert.equal(prodCall.params.sortBy, 'relevance');
+
+    capturedCalls.length = 0;
+    await productService.getSearchSuggestions('laptop dưới 20 triệu', 5);
+    const suggestCall = capturedCalls.find((c) => c.url === '/products');
+    assert.ok(suggestCall);
+    assert.equal(suggestCall.params.search, undefined);
+    assert.equal(suggestCall.params.maxPrice, 20_000_000);
+  } finally {
+    apiClient.get = origGet;
+  }
+});
