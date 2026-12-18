@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { brandService, BrandItem, BrandPayload, normalizeImageMimeType } from '../../services/brandService';
+import { brandService, BrandItem, BrandPayload } from '../../services/brandService';
+import { storageService } from '../../services/storageService';
 import { categoryService, CategoryItem } from '../../services/categoryService';
 import { useAuthStore } from '../../stores/authStore';
 import { useToastStore } from '../../stores/toastStore';
@@ -181,45 +182,15 @@ export const PortalBrandsView: React.FC = () => {
     setUploadError('');
 
     try {
-      const normalizedContentType = normalizeImageMimeType(file.type, file.name);
-
-      // Bước 1: Yêu cầu backend cấp Presigned URL (không truyền brandId để tránh mutate DB trước khi Lưu)
-      const presignedRes = await brandService.createPresignedUrls({
+      const uploaded = await storageService.uploadImageFile({
         storageType: 'BRANDS',
-        files: [{
-          fileName: file.name,
-          contentType: normalizedContentType,
-          fileSize: file.size,
-        }],
+        file,
       });
 
-      const item = presignedRes.data?.[0];
-      if (!item) {
-        throw new Error('Không thể khởi tạo liên kết tải ảnh lên MinIO');
-      }
+      setLogoUrl(uploaded.imageUrl);
+      setLogoUploadId(uploaded.uploadId);
 
-      // Bước 2: Tải binary trực tiếp từ trình duyệt lên MinIO bằng HTTP PUT
-      const putHeaders =
-        item.requiredHeaders?.['Content-Type'] || item.requiredHeaders?.['content-type']
-          ? item.requiredHeaders
-          : { ...item.requiredHeaders, 'Content-Type': normalizedContentType };
-      await brandService.uploadBinaryToMinio(item.uploadUrl, file, putHeaders);
-
-      // Bước 3: Xác nhận tải lên hoàn tất và kiểm tra magic bytes (chờ bấm Lưu để gắn logoUploadId)
-      const confirmRes = await brandService.confirmUpload({
-        uploadId: item.uploadId,
-        objectKey: item.objectKey,
-      });
-
-      const confirmedData = confirmRes.data;
-      const nextLogoUrl = confirmedData.accessUrl || confirmedData.canonicalUrl || confirmedData.imageUrl;
-      if (!nextLogoUrl) {
-        throw new Error('Máy chủ không trả về đường dẫn logo sau khi xác nhận!');
-      }
-      setLogoUrl(nextLogoUrl);
-      setLogoUploadId(confirmedData.uploadId);
-
-      showToast('Tải lên và xác thực logo qua MinIO thành công! Nhấn Lưu để áp dụng thay đổi.', 'success');
+      showToast('Tải lên và xác thực logo thành công! Nhấn Lưu để áp dụng thay đổi.', 'success');
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Lỗi tải ảnh lên MinIO!';
       setUploadError(msg);
