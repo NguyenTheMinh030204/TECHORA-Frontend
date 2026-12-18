@@ -18,7 +18,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Check,
-  Sparkles,
   Zap,
   BatteryCharging,
   Cpu,
@@ -551,22 +550,6 @@ export const ProductListPage: React.FC = () => {
           <p className="text-xs sm:text-sm text-steel">
             Tìm thấy <strong>{products.length}</strong> thiết bị phân phối chính hãng 100%, bảo hành 12 tháng, giao nhanh toàn quốc
           </p>
-          {isSearchMode && parsedSearch.intentTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
-                <Sparkles size={12} />
-                <span>Đã hiểu ý định:</span>
-              </span>
-              {parsedSearch.intentTags.map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Khi đang tìm kiếm: hiện nút Xóa tìm kiếm; khi xem danh mục thường: hiện nút Bộ lọc Mobile */}

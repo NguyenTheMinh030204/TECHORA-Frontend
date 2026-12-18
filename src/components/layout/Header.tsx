@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { Search, ShoppingBag, User, Heart, Scale, ChevronDown, Sparkles, LogOut, X } from 'lucide-react';
+import { Search, ShoppingBag, User, Heart, Scale, ChevronDown, Sparkles, LogOut, X, Clock, Trash2 } from 'lucide-react';
 import { useCartStore } from '../../stores/cartStore';
 import { useWishlistStore } from '../../stores/wishlistStore';
 import { useCompareStore } from '../../stores/compareStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useToastStore } from '../../stores/toastStore';
 import { productService } from '../../services/productService';
+import { searchHistoryService, SearchHistoryEntry } from '../../services/searchHistoryService';
 import { Product } from '../../types/product';
 import { formatVND } from '../common/PriceDisplay';
 import { NotificationBell } from '../common/NotificationBell';
@@ -40,6 +41,7 @@ export const Header: React.FC = () => {
   const [totalMatched, setTotalMatched] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isSearchingSuggest, setIsSearchingSuggest] = useState(false);
+  const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>([]);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const searchContainerRef = useRef<HTMLFormElement>(null);
@@ -112,15 +114,49 @@ export const Header: React.FC = () => {
   const { showToast } = useToastStore();
   const isNoel = useNoelStore((s) => s.isNoel);
 
+  // Tải lịch sử tìm kiếm riêng theo từng tài khoản (hoặc guest nếu chưa đăng nhập)
+  useEffect(() => {
+    let active = true;
+    searchHistoryService.list(isAuthenticated).then((items) => {
+      if (active) setSearchHistory(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, user?.userId]);
+
+  const recordAndNavigateSearch = (rawKeyword: string) => {
+    const trimmed = rawKeyword.trim();
+    setShowSuggestions(false);
+    if (!trimmed) {
+      if (location.pathname === '/products' && searchParams.has('q')) {
+        navigate('/products');
+      }
+      return;
+    }
+    searchHistoryService.save(trimmed, isAuthenticated).then((items) => {
+      if (items.length > 0) setSearchHistory(items);
+    });
+    navigate(`/products?q=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleRemoveHistoryItem = async (e: React.MouseEvent, id: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSearchHistory((prev) => prev.filter((item) => item.id !== id));
+    await searchHistoryService.remove(id, isAuthenticated);
+  };
+
+  const handleClearAllHistory = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSearchHistory([]);
+    await searchHistoryService.clear(isAuthenticated);
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setShowSuggestions(false);
-    const trimmed = searchTerm.trim();
-    if (trimmed) {
-      navigate(`/products?q=${encodeURIComponent(trimmed)}`);
-    } else if (location.pathname === '/products' && searchParams.has('q')) {
-      navigate('/products');
-    }
+    recordAndNavigateSearch(searchTerm);
   };
 
   const handleClearSearch = () => {
@@ -155,11 +191,13 @@ export const Header: React.FC = () => {
             type="text"
             value={searchTerm}
             onFocus={() => {
-              if (searchTerm.trim()) setShowSuggestions(true);
+              if (searchTerm.trim() || searchHistory.length > 0) {
+                setShowSuggestions(true);
+              }
             }}
             onChange={(e) => {
               setSearchTerm(e.target.value);
-              setShowSuggestions(Boolean(e.target.value.trim()));
+              setShowSuggestions(Boolean(e.target.value.trim()) || searchHistory.length > 0);
             }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') setShowSuggestions(false);
@@ -205,6 +243,53 @@ export const Header: React.FC = () => {
             <Search size={13} className="sm:hidden" />
             <span className="hidden sm:inline">Tìm kiếm</span>
           </button>
+
+          {showSuggestions && !searchTerm.trim() && searchHistory.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-2 bg-canvas border border-hairline-soft rounded-2xl shadow-summary p-4 z-50 animate-in fade-in duration-150">
+              <div className="flex items-center justify-between mb-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-steel flex items-center gap-1.5">
+                  <Clock size={13} />
+                  <span>Lịch sử tìm kiếm gần đây</span>
+                </h4>
+                <button
+                  type="button"
+                  onClick={handleClearAllHistory}
+                  className="text-[11px] font-semibold text-steel hover:text-rose-600 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Trash2 size={12} />
+                  <span>Xóa tất cả</span>
+                </button>
+              </div>
+              <div className="divide-y divide-hairline-soft/60">
+                {searchHistory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 py-2 px-2 rounded-lg hover:bg-surface-soft/80 transition-colors group"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchTerm(item.keyword);
+                        recordAndNavigateSearch(item.keyword);
+                      }}
+                      className="flex-1 flex items-center gap-2.5 text-left text-xs text-ink font-medium truncate cursor-pointer"
+                    >
+                      <Clock size={13} className="text-steel flex-shrink-0" />
+                      <span className="truncate">{item.keyword}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleRemoveHistoryItem(e, item.id)}
+                      aria-label={`Xóa "${item.keyword}" khỏi lịch sử tìm kiếm`}
+                      className="p-1 rounded-full text-steel hover:text-ink hover:bg-hairline-soft/60 opacity-70 group-hover:opacity-100 transition cursor-pointer"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {showSuggestions && searchTerm.trim() && (
             <div className="absolute left-0 right-0 top-full mt-2 bg-canvas border border-hairline-soft rounded-2xl shadow-summary p-4 z-50 animate-in fade-in duration-150">

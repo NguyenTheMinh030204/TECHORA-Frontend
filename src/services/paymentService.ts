@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient, API_BASE_URL } from './apiClient';
 
 export interface CreatePaymentIntentPayload {
   orderId: number;
@@ -27,6 +27,37 @@ export interface PaymentIntentData {
   serverTime?: string;
   demoEnabled?: boolean;
   createdAt: string;
+  qrToken?: string;
+  qrScanned?: boolean;
+  qrScannedAt?: string;
+}
+
+export interface QrPaymentSessionData {
+  paymentId: number;
+  orderId: number;
+  orderCode: string;
+  recipientName: string;
+  amount: number;
+  paymentStatus: string;
+  orderStatus: string;
+  qrScanned: boolean;
+  qrScannedAt?: string;
+  expiresAt?: string;
+  message: string;
+}
+
+export interface QrPaymentRealtimeEvent {
+  eventId: string;
+  eventType: 'QR_SCANNED' | 'PAID' | 'FAILED' | string;
+  orderId: number;
+  orderCode: string;
+  paymentId: number;
+  paymentStatus: string;
+  orderStatus: string;
+  qrScanned: boolean;
+  qrScannedAt?: string;
+  message: string;
+  timestamp: string;
 }
 
 export interface SimulateCallbackData {
@@ -92,6 +123,7 @@ export const getLedgerStatusBadge = (status: AdminPaymentItem['status'] | string
       return { label: 'Chờ duyệt', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
     case 'UNPAID':
       return { label: 'Chờ thu COD', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+    case 'CUSTOMER_CONFIRMED':
     case 'CUSTOMER_NOTIFIED':
       return { label: 'Khách báo đã CK', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
     case 'REFUND_PENDING':
@@ -166,6 +198,69 @@ export const paymentService = {
       return res.data.data;
     }
     throw new Error('Không nhận được phản hồi từ máy chủ thanh toán');
+  },
+
+  async scanQrPayment(token: string): Promise<QrPaymentSessionData> {
+    const res = await apiClient.get<{ success: boolean; data: QrPaymentSessionData }>(
+      `/payments/qr/${encodeURIComponent(token)}`
+    );
+    if (res.data?.data) {
+      return res.data.data;
+    }
+    throw new Error('Không thể xác thực mã QR thanh toán.');
+  },
+
+  async confirmQrPayment(token: string): Promise<SimulateCallbackData> {
+    const res = await apiClient.post<{ success: boolean; data: SimulateCallbackData }>(
+      `/payments/qr/${encodeURIComponent(token)}/confirm`
+    );
+    if (res.data?.data) {
+      return res.data.data;
+    }
+    throw new Error('Không thể xác nhận thanh toán QR.');
+  },
+
+  async cancelQrPayment(token: string, reason?: string): Promise<SimulateCallbackData> {
+    const res = await apiClient.post<{ success: boolean; data: SimulateCallbackData }>(
+      `/payments/qr/${encodeURIComponent(token)}/cancel`,
+      null,
+      { params: reason ? { reason } : undefined }
+    );
+    if (res.data?.data) {
+      return res.data.data;
+    }
+    throw new Error('Không thể hủy giao dịch thanh toán QR.');
+  },
+
+  subscribeOrderPaymentEvents(
+    orderCode: string,
+    onUpdate: (evt: QrPaymentRealtimeEvent) => void
+  ): () => void {
+    if (typeof window === 'undefined' || typeof EventSource === 'undefined') {
+      return () => {};
+    }
+    const token = localStorage.getItem('access_token');
+    if (!token || !orderCode) {
+      return () => {};
+    }
+
+    const url = `${API_BASE_URL}/payments/orders/${encodeURIComponent(orderCode)}/events?access_token=${encodeURIComponent(token)}`;
+    const source = new EventSource(url);
+
+    const handlePaymentUpdate = (event: MessageEvent) => {
+      try {
+        const parsed = JSON.parse(event.data) as QrPaymentRealtimeEvent;
+        onUpdate(parsed);
+      } catch {
+        // Ignore malformed SSE frames.
+      }
+    };
+
+    source.addEventListener('payment-update', handlePaymentUpdate as EventListener);
+    return () => {
+      source.removeEventListener('payment-update', handlePaymentUpdate as EventListener);
+      source.close();
+    };
   },
 
   /**

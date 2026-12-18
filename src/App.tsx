@@ -14,6 +14,7 @@ const ProductListPage = lazy(() => import('./pages/ProductListPage').then((m) =>
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const QrMobilePayPage = lazy(() => import('./pages/QrMobilePayPage').then((m) => ({ default: m.QrMobilePayPage })));
 const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })));
 const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })));
 const WishlistPage = lazy(() => import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage })));
@@ -153,6 +154,14 @@ export const App: React.FC = () => {
         <Routes>
         {/* Màn hình chào mừng riêng, không dùng Header/Footer */}
         <Route path="/welcome" element={<WelcomePage />} />
+        <Route
+          path="/qr-pay/:token"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+              <QrMobilePayPage />
+            </Suspense>
+          }
+        />
 
         {/* Layout Storefront dùng chung Header, Navigation và Footer */}
         <Route element={<StorefrontLayout />}>

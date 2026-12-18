@@ -36,9 +36,13 @@ interface BackendOrderItemDto {
 
 interface BackendStatusHistoryDto {
   status?: string;
+  toStatus?: string;
+  fromStatus?: string;
   time?: string;
   changedAt?: string;
+  createdAt?: string;
   note?: string;
+  reason?: string;
   description?: string;
 }
 
@@ -163,13 +167,16 @@ const mapBackendOrderToFrontend = (o: BackendOrderDto, existing?: OrderDetail): 
         }))
       : (existing?.items || []),
     statusHistory: (Array.isArray(o.statusHistory) && o.statusHistory.length > 0)
-      ? o.statusHistory.map((h: BackendStatusHistoryDto) => ({
-          status: (h.status as OrderStatus) || 'WAITING_CONFIRMATION',
-          time: (h.time || h.changedAt)
-            ? new Date(h.time || h.changedAt || '').toLocaleString('vi-VN')
-            : new Date().toLocaleString('vi-VN'),
-          note: h.note || h.description || '',
-        }))
+      ? o.statusHistory.map((h: BackendStatusHistoryDto) => {
+          const rawTime = h.createdAt || h.time || h.changedAt;
+          return {
+            status: ((h.toStatus || h.status) as OrderStatus) || 'WAITING_CONFIRMATION',
+            time: rawTime
+              ? new Date(rawTime).toLocaleString('vi-VN')
+              : new Date().toLocaleString('vi-VN'),
+            note: h.reason || h.note || h.description || '',
+          };
+        })
       : (existing?.statusHistory || []),
   };
 };

@@ -1,9 +1,13 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { getVietnameseErrorMessage, isRawTechnicalError } from '../utils/errorMessage';
 
-// Backend .NET API chuẩn: http://localhost:5080/api/v1
+// Backend .NET API chuẩn: tự bám theo hostname hiện tại để điện thoại cùng Wi-Fi quét QR gọi được API local
+const defaultApiHost =
+  typeof window !== 'undefined' && window.location.hostname
+    ? window.location.hostname
+    : 'localhost';
 export const API_BASE_URL =
-  import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5080/api/v1';
+  import.meta.env?.VITE_API_BASE_URL || `http://${defaultApiHost}:5080/api/v1`;
 
 export function getStoredUser(): { userId?: number; fullName?: string; phone?: string; email?: string; role?: string } {
   if (typeof window === 'undefined') return {};

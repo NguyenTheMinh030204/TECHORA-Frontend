@@ -792,32 +792,55 @@ export const OrderTrackingPage: React.FC = () => {
     }
   }, [timeLeft.isExpired, order?.orderCode, order?.status, order?.paymentStatus]);
 
-  // Tự động đồng bộ khi Admin xác nhận thanh toán qua Polling API
+  // Tự động đồng bộ trạng thái quét QR & thanh toán realtime qua SSE + Polling dự phòng
   useEffect(() => {
     if (!order) return;
 
-    // Định kỳ kiểm tra backend mỗi 3 giây khi tab đang mở nếu đơn hàng chuyển khoản chưa hoàn tất thanh toán
-    let pollInterval: any = null;
-    if (order.paymentStatus !== 'PAID' && (order.paymentMethod === 'BANK_TRANSFER' || order.paymentMethod === 'SIMULATED_TRANSFER' || order.status === 'PENDING_PAYMENT')) {
-      pollInterval = setInterval(async () => {
-        if (document.visibilityState !== 'visible') return;
+    const needsSync =
+      order.paymentStatus !== 'PAID' &&
+      (order.paymentMethod === 'BANK_TRANSFER' ||
+        order.paymentMethod === 'SIMULATED_TRANSFER' ||
+        order.status === 'PENDING_PAYMENT');
+
+    if (!needsSync) return;
+
+    const unsubscribeSse = paymentService.subscribeOrderPaymentEvents(order.orderCode, async (evt) => {
+      if (evt.eventType === 'PAID' || evt.eventType === 'FAILED') {
         try {
           const fresh = await orderService.trackOrder(order.orderCode, order.recipientPhone);
-          if (!fresh) return;
-          if (fresh.paymentStatus === 'PAID') {
-            setOrder(fresh);
-            showToast('Đơn hàng đã được xác nhận thanh toán thành công!', 'success');
-          } else if (fresh.status !== order.status || fresh.paymentStatus !== order.paymentStatus) {
+          if (fresh) {
             setOrder(fresh);
           }
-        } catch (_) {}
-      }, 3000);
-    }
+        } catch {
+          // Fallback to polling if trackOrder fails transiently.
+        }
+        if (evt.eventType === 'PAID') {
+          showToast('Đơn hàng đã được xác nhận thanh toán thành công!', 'success');
+        } else {
+          showToast(evt.message || 'Giao dịch thanh toán đã bị hủy.', 'error');
+        }
+      }
+    });
+
+    const pollInterval = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const fresh = await orderService.trackOrder(order.orderCode, order.recipientPhone);
+        if (!fresh) return;
+        if (fresh.paymentStatus === 'PAID') {
+          setOrder(fresh);
+          showToast('Đơn hàng đã được xác nhận thanh toán thành công!', 'success');
+        } else if (fresh.status !== order.status || fresh.paymentStatus !== order.paymentStatus) {
+          setOrder(fresh);
+        }
+      } catch (_) {}
+    }, 8000);
 
     return () => {
-      if (pollInterval) clearInterval(pollInterval);
+      unsubscribeSse();
+      clearInterval(pollInterval);
     };
-  }, [order?.orderId, order?.orderCode, order?.paymentStatus, order?.status]);
+  }, [order?.orderId, order?.orderCode, order?.paymentStatus, order?.status, order?.paymentMethod]);
 
   const handleCopyText = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -868,7 +891,7 @@ export const OrderTrackingPage: React.FC = () => {
     const isNotPaid =
       order.paymentStatus !== 'PAID' &&
       order.paymentStatus !== 'CUSTOMER_NOTIFIED' &&
-      order.paymentStatus !== 'PENDING';
+      order.paymentStatus !== 'CUSTOMER_CONFIRMED';
     if (isTransfer && order.status === 'PENDING_PAYMENT' && isNotPaid) {
       loadPaymentIntent(order);
     } else {
@@ -1594,7 +1617,8 @@ export const OrderTrackingPage: React.FC = () => {
 
             {/* Hộp thanh toán QR (chỉ hiện với đơn chuyển khoản đang chờ thanh toán) */}
             {order.status === 'PENDING_PAYMENT' && order.paymentStatus !== 'PAID' && (order.paymentMethod === 'BANK_TRANSFER' || order.paymentMethod === 'SIMULATED_TRANSFER') && (() => {
-              const isAlreadyNotified = order.paymentStatus === 'PENDING' || order.paymentStatus === 'CUSTOMER_NOTIFIED';
+              const isAlreadyNotified =
+                order.paymentStatus === 'CUSTOMER_CONFIRMED' || order.paymentStatus === 'CUSTOMER_NOTIFIED';
 
               if (!paymentIntent && isAlreadyNotified) {
                 return (
@@ -1645,9 +1669,7 @@ export const OrderTrackingPage: React.FC = () => {
               const bankAccountName = paymentIntent.bankAccountName;
               const amountToPay = paymentIntent.amount || order.totalAmount;
               const transferContent = paymentIntent.transferContent || order.orderCode;
-              const qrPayload =
-                paymentIntent.qrContent ||
-                `BANK|${bankName || ''}|${bankAccountNo || ''}|${transferContent}|${amountToPay}`;
+              const qrImageUrl = paymentIntent.qrContent || '';
 
               return (
                 <div className="bg-surface-soft border border-primary/25 rounded-xl p-5 text-xs space-y-4">
@@ -1681,26 +1703,34 @@ export const OrderTrackingPage: React.FC = () => {
                     <div className="sm:col-span-5 bg-white p-4 rounded-xl border border-hairline-soft text-center flex flex-col items-center">
                       <div className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 relative overflow-hidden">
                         <div className={`space-y-2.5 transition-opacity ${timeLeft.isExpired ? 'opacity-25 pointer-events-none' : ''}`}>
-                          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-                            <QrCode size={26} />
-                          </div>
+                          {qrImageUrl ? (
+                            <div className="bg-white p-2 rounded-xl border border-slate-200 shadow-xs mx-auto w-fit">
+                              <img
+                                src={qrImageUrl}
+                                alt={`Mã VietQR thanh toán đơn ${order.orderCode}`}
+                                className="w-48 h-48 sm:w-52 sm:h-52 object-contain mx-auto rounded-lg"
+                                loading="eager"
+                              />
+                            </div>
+                          ) : (
+                            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                              <QrCode size={26} />
+                            </div>
+                          )}
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Mã định danh chuyển khoản
+                              Quét mã VietQR bằng app ngân hàng
                             </span>
                             <strong className="text-xs font-bold text-slate-900 block mt-0.5">
                               {bankName} • {bankAccountNo}
                             </strong>
                           </div>
-                          <div className="p-2 bg-white rounded-lg border border-slate-200 font-mono text-[10px] text-slate-700 break-all select-all max-h-20 overflow-y-auto">
-                            {qrPayload}
-                          </div>
                           <button
                             type="button"
-                            onClick={() => handleCopyText(qrPayload, 'Mã QR chuyển khoản')}
+                            onClick={() => handleCopyText(transferContent, 'Nội dung chuyển khoản')}
                             className="w-full py-1.5 px-3 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
                           >
-                            {copiedField === 'Mã QR chuyển khoản' ? (
+                            {copiedField === 'Nội dung chuyển khoản' ? (
                               <>
                                 <Check size={12} className="text-emerald-600" />
                                 <span>Đã chép mã chuyển khoản</span>
@@ -1833,55 +1863,11 @@ export const OrderTrackingPage: React.FC = () => {
                               setIsNotifyingPayment(false);
                             }
                           }}
-                          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           <CheckCircle size={16} />
                           <span>{isNotifyingPayment ? 'Đang gửi thông báo...' : 'Tôi đã chuyển khoản thành công'}</span>
                         </button>
-                      )}
-
-                      {/* Nút Giả lập thanh toán Backend (chỉ hiển thị ở DEV khi server/env bật demo) */}
-                      {import.meta.env.DEV && paymentIntent?.paymentId && (paymentIntent.demoEnabled === true || import.meta.env.VITE_ENABLE_PAYMENT_DEMO === 'true') && (
-                        <div className="mt-2 pt-2 border-t border-slate-200/80 flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={isNotifyingPayment}
-                            onClick={async () => {
-                              setIsNotifyingPayment(true);
-                              try {
-                                await paymentService.simulateSuccess(paymentIntent.paymentId);
-                                await fetchOrder(order.orderCode);
-                                showToast('Xác nhận thanh toán thành công! Đơn hàng đang được chuyển sang bước xử lý.', 'success');
-                              } catch (err: any) {
-                                showToast(err.message || 'Lỗi xác nhận thanh toán', 'error');
-                              } finally {
-                                setIsNotifyingPayment(false);
-                              }
-                            }}
-                            className="flex-1 py-1.5 bg-primary hover:bg-primary-deep text-white rounded-lg text-[11px] font-semibold transition"
-                          >
-                            Xác nhận đã chuyển khoản thành công
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isNotifyingPayment}
-                            onClick={async () => {
-                              setIsNotifyingPayment(true);
-                              try {
-                                await paymentService.simulateFailure(paymentIntent.paymentId, 'Khách hàng hủy thanh toán chuyển khoản');
-                                await fetchOrder(order.orderCode);
-                                showToast('Đã ghi nhận hủy giao dịch thanh toán.', 'info');
-                              } catch (err: any) {
-                                showToast(err.message || 'Lỗi hủy giao dịch thanh toán', 'error');
-                              } finally {
-                                setIsNotifyingPayment(false);
-                              }
-                            }}
-                            className="py-1.5 px-3 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-semibold transition"
-                          >
-                            Báo thanh toán thất bại
-                          </button>
-                        </div>
                       )}
                     </div>
                   </div>
@@ -1944,7 +1930,7 @@ export const OrderTrackingPage: React.FC = () => {
                   <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-800 text-xs">
                     <CheckCircle2 size={12} /> Đã thanh toán (Thành công)
                   </span>
-                ) : (order.paymentStatus === 'PENDING' || order.paymentStatus === 'CUSTOMER_NOTIFIED') ? (
+                ) : (order.paymentStatus === 'CUSTOMER_CONFIRMED' || order.paymentStatus === 'CUSTOMER_NOTIFIED') ? (
                   <span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-300 dark:border-amber-800 text-xs">
                     <Clock size={12} /> Đang chờ đối soát (Đã chuyển khoản)
                   </span>

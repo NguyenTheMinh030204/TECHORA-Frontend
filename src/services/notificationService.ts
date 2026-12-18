@@ -61,11 +61,17 @@ export const notificationService = {
 
       if (res.data?.data && Array.isArray(res.data.data.items)) {
         const d = res.data.data;
+        const extractOrderCode = (title?: string, content?: string): string | undefined => {
+          const text = `${title || ''} ${content || ''}`;
+          const match = text.match(/\b(ORD-[A-Z0-9-]+)\b/i);
+          return match ? match[1].toUpperCase() : undefined;
+        };
+
         const mappedRemote: NotificationItem[] = d.items.map((it) => ({
           notificationId: it.notificationId,
           userId: it.userId || userId || 0,
           orderId: it.orderId,
-          orderCode: it.orderCode || (it.orderId ? `DH-${it.orderId}` : undefined),
+          orderCode: it.orderCode || extractOrderCode(it.title, it.content),
           title: it.title,
           content: it.content,
           type: it.orderId ? 'ORDER' : (it.type || 'SYSTEM'),

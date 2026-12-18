@@ -119,7 +119,8 @@ const STATUS_PIPELINE: { key: OrderStatus; label: string; badgeClass: string; de
 
 const PAYMENT_STATUS_MAP: Record<string, { label: string; badgeClass: string }> = {
   PAID: { label: 'Đã thanh toán', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  PENDING: { label: 'Đã báo CK', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
+  PENDING: { label: 'Chờ thanh toán', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
+  CUSTOMER_CONFIRMED: { label: 'Đã báo CK', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
   CUSTOMER_NOTIFIED: { label: 'Đã báo CK', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
   UNPAID: { label: 'Chưa thanh toán', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' },
   REFUND_PENDING: { label: 'Chờ hoàn tiền', badgeClass: 'bg-orange-100 text-orange-800 border-orange-300 font-bold' },
@@ -210,6 +211,7 @@ const canAdminConfirmPayment = (order: OrderDetail): boolean =>
   order.status === 'PENDING_PAYMENT' &&
   (order.paymentStatus === 'PENDING' ||
     order.paymentStatus === 'UNPAID' ||
+    order.paymentStatus === 'CUSTOMER_CONFIRMED' ||
     order.paymentStatus === 'CUSTOMER_NOTIFIED') &&
   (order.paymentMethod === 'BANK_TRANSFER' ||
     order.paymentMethod === 'SIMULATED_TRANSFER' ||
@@ -634,7 +636,10 @@ export const PortalOrdersView: React.FC = () => {
     try {
       const ok = await orderService.cancelOrder(cancelModal.orderCode, finalReason, 'Quản trị viên (Admin)');
       if (ok) {
-        const isPaid = cancelModal.paymentStatus === 'PAID' || cancelModal.paymentStatus === 'CUSTOMER_NOTIFIED';
+        const isPaid =
+          cancelModal.paymentStatus === 'PAID' ||
+          cancelModal.paymentStatus === 'CUSTOMER_CONFIRMED' ||
+          cancelModal.paymentStatus === 'CUSTOMER_NOTIFIED';
         setBulkActionFeedback(
           isPaid
             ? `✓ Đã hủy đơn #${cancelModal.orderCode}, giải phóng kho và tạo yêu cầu hoàn tiền (Chờ hoàn tiền)!`
@@ -1291,7 +1296,7 @@ export const PortalOrdersView: React.FC = () => {
                             <button
                               onClick={() => handleAdminConfirmPayment(order)}
                               className={`px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition ${
-                                order.paymentStatus === 'PENDING' || order.paymentStatus === 'CUSTOMER_NOTIFIED' ? 'animate-pulse' : ''
+                                order.paymentStatus === 'CUSTOMER_CONFIRMED' || order.paymentStatus === 'CUSTOMER_NOTIFIED' ? 'animate-pulse' : ''
                               }`}
                               title={
                                 order.paymentStatus === 'UNPAID'
@@ -1672,7 +1677,7 @@ export const PortalOrdersView: React.FC = () => {
                           <button
                             onClick={() => handleAdminConfirmPayment(order)}
                             className={`px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition ${
-                              order.paymentStatus === 'PENDING' || order.paymentStatus === 'CUSTOMER_NOTIFIED' ? 'animate-pulse' : ''
+                              order.paymentStatus === 'CUSTOMER_CONFIRMED' || order.paymentStatus === 'CUSTOMER_NOTIFIED' ? 'animate-pulse' : ''
                             }`}
                             title={
                               order.paymentStatus === 'UNPAID'

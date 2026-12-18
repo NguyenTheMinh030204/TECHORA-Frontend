@@ -181,7 +181,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ christmasHea
               <div className="p-8 text-center text-xs text-steel space-y-1">
                 <Bell size={24} className="mx-auto text-steel/50 mb-1" />
                 <p className="font-bold text-charcoal">Không có thông báo mới</p>
-                <p className="text-[11px]">Các cập nhật đơn hàng và khuyến mãi sẽ xuất hiện tại đây.</p>
+                <p className="text-[11px]">Các cập nhật đơn hàng sẽ xuất hiện tại đây.</p>
               </div>
             ) : (
               latestFive.map((item) => (

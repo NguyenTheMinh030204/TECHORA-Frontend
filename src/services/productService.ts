@@ -623,21 +623,36 @@ export const productService = {
    * Danh sách sản phẩm kèm bộ lọc đa tiêu chí
    */
   async getProducts(params?: ProductFilterParams): Promise<Product[]> {
-    const classifyProductCategory = (p: Product): 'phone' | 'laptop' | 'tablet' | 'accessory' => {
+    const classifyProductCategory = (p: Product): 'phone' | 'laptop' | 'tablet' | 'accessory' | 'other' => {
       const pName = (p.name || '').toLowerCase();
       const cName = (p.categoryName || '').toLowerCase();
       const catId = Number(p.categoryId || 0);
-      const hasRom = Array.isArray(p.variants) && p.variants.some(v => (v.romGb || 0) >= 32);
 
-      // 1. Nhận diện chính xác theo tên sản phẩm (chống lệch danh mục do dữ liệu test cũ)
+      // 1. Nhận diện chính xác theo tên sản phẩm (màn hình / phụ kiện trước để không bị rơi nhầm sang điện thoại)
+      if (
+        pName.includes('màn hình') || pName.includes('monitor') || pName.includes('ultragear') ||
+        pName.includes('ultrasharp') || pName.includes('odyssey') || pName.includes('proart') ||
+        cName.includes('màn hình') || cName.includes('monitor')
+      ) {
+        return 'other';
+      }
+
       if (
         pName.includes('tai nghe') || pName.includes('airpods') || pName.includes('earbuds') ||
-        pName.includes('củ sạc') || pName.includes('sạc dự phòng') || pName.includes('pin dự phòng') ||
+        pName.includes('headphone') || pName.includes('củ sạc') || pName.includes('sạc dự phòng') ||
+        pName.includes('pin dự phòng') || pName.includes('sạc nhanh') || pName.includes('bộ sạc') ||
         pName.includes('cáp') || pName.includes('dây sạc') || pName.includes('loa ') ||
-        pName.includes('loa bluetooth') || pName.includes('ốp lưng') || pName.includes('bao da') ||
-        pName.includes('kính cường lực') || pName.includes('magsafe') || pName.includes('anker') ||
-        pName.includes('marshall') || pName.includes('chuột') || pName.includes('bàn phím') ||
-        pName.includes('adapter') || pName.includes('hub ') || pName.includes('phụ kiện')
+        pName.includes('loa bluetooth') || pName.includes('speaker') || pName.includes('ốp lưng') ||
+        pName.includes('bao da') || pName.includes('kính cường lực') || pName.includes('magsafe') ||
+        pName.includes('anker') || pName.includes('marshall') || pName.includes('chuột') ||
+        pName.includes('mouse') || pName.includes('bàn phím') || pName.includes('keyboard') ||
+        pName.includes('keychron') || pName.includes('logitech') || pName.includes('razer') ||
+        pName.includes('adapter') || pName.includes('hub ') || pName.includes('phụ kiện') ||
+        pName.includes('apple watch') || pName.includes('galaxy watch') || pName.includes('smartwatch') ||
+        pName.includes('đồng hồ') || pName.includes('apple pencil') || pName.includes('bút cảm ứng') ||
+        pName.includes('webcam') || pName.includes('ổ cứng') || pName.includes('usb ') ||
+        pName.includes('giá đỡ') || pName.includes('balo') || pName.includes('túi chống sốc') ||
+        pName.includes('router') || pName.includes('micro')
       ) {
         return 'accessory';
       }
@@ -672,9 +687,11 @@ export const productService = {
       if (
         catId === 4 || catId === 12 || catId === 13 || catId === 14 ||
         cName.includes('phụ kiện') || cName.includes('âm thanh') || cName.includes('tai nghe') ||
-        cName.includes('sạc') || cName.includes('cáp') || cName.includes('loa')
+        cName.includes('sạc') || cName.includes('cáp') || cName.includes('loa') ||
+        cName.includes('chuột') || cName.includes('bàn phím') || cName.includes('đồng hồ') ||
+        cName.includes('gaming gear') || cName.includes('thiết bị ngoại vi')
       ) {
-        return hasRom ? 'phone' : 'accessory';
+        return 'accessory';
       }
 
       if (
@@ -691,7 +708,14 @@ export const productService = {
         return 'tablet';
       }
 
-      return 'phone';
+      if (
+        catId === 1 ||
+        cName.includes('điện thoại') || cName.includes('smartphone') || cName.includes('phone')
+      ) {
+        return 'phone';
+      }
+
+      return 'other';
     };
 
     const matchesCategory = (p: Product, catKey?: string) => {
@@ -983,41 +1007,20 @@ export const productService = {
 
   /**
    * Gợi ý sản phẩm trực tiếp trên thanh tìm kiếm (Live Search Autocomplete)
+   * Dùng chung pipeline lọc/phân loại ngành hàng với getProducts để dropdown khớp 100% trang kết quả.
    */
   async getSearchSuggestions(query: string, limit: number = 5): Promise<{ items: Product[]; total: number }> {
     const q = (query || '').trim();
     if (!q) return { items: [], total: 0 };
-    const parsed = parseSmartSearchQuery(q);
-    const cleanSearch = parsed.coreTokens.join(' ').trim();
-    const queryParams: ProductQueryParams = {
-      page: 1,
-      limit: Math.max(limit, 10),
-      sortBy: parsed.suggestedSort || (cleanSearch ? 'relevance' : 'newest'),
-    };
-    if (cleanSearch) queryParams.search = cleanSearch;
-    if (parsed.minPrice !== undefined) queryParams.minPrice = parsed.minPrice;
-    if (parsed.maxPrice !== undefined) queryParams.maxPrice = parsed.maxPrice;
-    if (parsed.ram !== undefined) queryParams.ram = parsed.ram;
-    if (parsed.rom !== undefined) queryParams.rom = parsed.rom;
-
     try {
-      const response = await apiClient.get<ApiEnvelope<ProductListDataDto | BackendProductDto[]>>('/products', {
-        params: queryParams,
-      });
-      const rawData = response.data?.data;
-      const rawItems = Array.isArray(rawData) ? rawData : rawData?.items;
-      if (Array.isArray(rawItems)) {
-        const mapped = rawItems.map(mapApiProductToFrontend);
-        const withPromos = await applyActivePromotionsToProducts(mapped);
-        return {
-          items: withPromos.slice(0, limit),
-          total: (!Array.isArray(rawData) ? rawData?.total : undefined) ?? withPromos.length,
-        };
-      }
+      const matched = await this.getProducts({ search: q });
+      return {
+        items: matched.slice(0, limit),
+        total: matched.length,
+      };
     } catch {
-      // Fallback sang tìm kiếm cục bộ từ cache nếu có
+      return { items: [], total: 0 };
     }
-    return { items: [], total: 0 };
   },
 
   /**
