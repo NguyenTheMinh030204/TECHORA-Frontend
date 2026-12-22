@@ -59,6 +59,7 @@ function formatDateTime(iso: string): string {
     return parseUtcDate(iso).toLocaleString('vi-VN', {
       day: '2-digit',
       month: '2-digit',
+      year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       timeZone: 'Asia/Ho_Chi_Minh',
@@ -66,6 +67,33 @@ function formatDateTime(iso: string): string {
   } catch {
     return '';
   }
+}
+
+function getVietnamDateKey(iso: string): string {
+  try {
+    return parseUtcDate(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  } catch {
+    return '';
+  }
+}
+
+function formatChatDateSeparator(iso: string): string {
+  const key = getVietnamDateKey(iso);
+  if (!key) return '';
+  const now = new Date();
+  const todayKey = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const yesterdayKey = new Date(now.getTime() - 86_400_000).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  const formattedDate = parseUtcDate(iso).toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  if (key === todayKey) return `Hôm nay • ${formattedDate}`;
+  if (key === yesterdayKey) return `Hôm qua • ${formattedDate}`;
+  return formattedDate;
 }
 
 function formatVariantSpecs(p: ChatProductCardPayload): string {
@@ -557,9 +585,20 @@ export const PortalLiveChatView: React.FC = () => {
                         ? parseJsonSafe<{ imageUrl?: string; caption?: string }>(m.metadataJson)
                         : null;
 
+                    const currentDateKey = getVietnamDateKey(m.createdAt);
+                    const prevDateKey = idx > 0 ? getVietnamDateKey(messages[idx - 1].createdAt) : '';
+                    const showDateDivider = Boolean(currentDateKey) && currentDateKey !== prevDateKey;
+
                     return (
+                      <React.Fragment key={m.messageId}>
+                        {showDateDivider && (
+                          <div className="flex justify-center my-2.5">
+                            <span className="px-3 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-500 shadow-2xs">
+                              {formatChatDateSeparator(m.createdAt)}
+                            </span>
+                          </div>
+                        )}
                       <div
-                        key={m.messageId}
                         className={`flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}
                       >
                         <span className="text-[10px] font-semibold text-slate-400 mb-0.5 px-1">
@@ -663,7 +702,7 @@ export const PortalLiveChatView: React.FC = () => {
                         )}
 
                         <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-slate-400">
-                          <span>{formatTime(m.createdAt)}</span>
+                          <span title={formatDateTime(m.createdAt)}>{formatTime(m.createdAt)}</span>
                           {isLastStaffMsg && m.isRead && (
                             <span className="inline-flex items-center gap-0.5 text-emerald-600 font-semibold">
                               <CheckCheck size={11} />
@@ -672,6 +711,7 @@ export const PortalLiveChatView: React.FC = () => {
                           )}
                         </div>
                       </div>
+                      </React.Fragment>
                     );
                   })
                 )}

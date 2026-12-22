@@ -45,6 +45,48 @@ function formatTime(iso: string): string {
   }
 }
 
+function formatFullDateTime(iso: string): string {
+  try {
+    return parseUtcDate(iso).toLocaleString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Ho_Chi_Minh',
+    });
+  } catch {
+    return '';
+  }
+}
+
+function getVietnamDateKey(iso: string): string {
+  try {
+    return parseUtcDate(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  } catch {
+    return '';
+  }
+}
+
+function formatChatDateSeparator(iso: string): string {
+  const key = getVietnamDateKey(iso);
+  if (!key) return '';
+  const now = new Date();
+  const todayKey = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const yesterdayKey = new Date(now.getTime() - 86_400_000).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  const formattedDate = parseUtcDate(iso).toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  if (key === todayKey) return `Hôm nay • ${formattedDate}`;
+  if (key === yesterdayKey) return `Hôm qua • ${formattedDate}`;
+  return formattedDate;
+}
+
 function formatVariantSpecs(p: ChatProductCardPayload): string {
   const parts: string[] = [];
   if (p.color) parts.push(p.color);
@@ -432,9 +474,20 @@ export const LiveChatWidget: React.FC = () => {
                         ? parseJsonSafe<{ imageUrl?: string; caption?: string }>(m.metadataJson)
                         : null;
 
+                    const currentDateKey = getVietnamDateKey(m.createdAt);
+                    const prevDateKey = idx > 0 ? getVietnamDateKey(messages[idx - 1].createdAt) : '';
+                    const showDateDivider = Boolean(currentDateKey) && currentDateKey !== prevDateKey;
+
                     return (
+                      <React.Fragment key={m.messageId}>
+                        {showDateDivider && (
+                          <div className="flex justify-center my-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-canvas border border-hairline-soft text-[10px] font-medium text-steel shadow-2xs">
+                              {formatChatDateSeparator(m.createdAt)}
+                            </span>
+                          </div>
+                        )}
                       <div
-                        key={m.messageId}
                         className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                       >
                         {!isMe && (
@@ -529,7 +582,7 @@ export const LiveChatWidget: React.FC = () => {
                         )}
 
                         <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-steel">
-                          <span>{formatTime(m.createdAt)}</span>
+                          <span title={formatFullDateTime(m.createdAt)}>{formatTime(m.createdAt)}</span>
                           {isLastCustomerMsg && m.isRead && (
                             <span className="inline-flex items-center gap-0.5 text-primary font-medium">
                               <CheckCheck size={11} />
@@ -538,6 +591,7 @@ export const LiveChatWidget: React.FC = () => {
                           )}
                         </div>
                       </div>
+                      </React.Fragment>
                     );
                   })
                 )}
