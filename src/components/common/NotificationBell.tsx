@@ -56,6 +56,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ christmasHea
     enabled: Boolean(isAuthenticated && effectiveUserId),
     cooldownMs: 5000,
     intervalMs: 30000,
+    realtimeDomains: ['ORDERS', 'SHIPMENTS', 'RETURNS', 'NOTIFICATIONS'],
     onRevalidate: () => {
       if (effectiveUserId) {
         return loadNotifications(effectiveUserId);

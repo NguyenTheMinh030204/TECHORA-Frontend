@@ -124,6 +124,7 @@ export const CartPage: React.FC = () => {
   useStorefrontRevalidate({
     enabled: Boolean(isAuthenticated && localStorage.getItem('access_token')),
     cooldownMs: 5000,
+    realtimeDomains: ['PRODUCTS', 'INVENTORY', 'PROMOTIONS'],
     onRevalidate: () => Promise.all([fetchCart(), refreshValidVouchers()]),
   });
 

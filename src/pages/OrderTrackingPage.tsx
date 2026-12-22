@@ -638,6 +638,7 @@ export const OrderTrackingPage: React.FC = () => {
     enabled: true,
     paused: Boolean(showCancelModal || showReturnModal || reviewModalItem || isSubmittingReturn),
     cooldownMs: 5000,
+    realtimeDomains: ['ORDERS', 'SHIPMENTS', 'RETURNS'],
     onRevalidate: async () => {
       await Promise.all([loadAllOrders(), loadMyReturns()]);
       if (order?.orderCode) {

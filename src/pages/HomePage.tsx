@@ -21,6 +21,7 @@ import { LaptopSection, TabletSection } from '../components/home/LaptopTabletSec
 import { AccessoriesSection, ExtraCategorySection } from '../components/home/AccessoriesSection';
 import { NewAndBestSellerSection } from '../components/home/NewAndBestSellerSection';
 import { useNoelStore } from '../stores/noelStore';
+import { useStorefrontRevalidate } from '../hooks/useStorefrontRevalidate';
 import { NoelPineTreeSvg } from '../components/common/NoelOverlay';
 import {
   Zap,
@@ -111,10 +112,11 @@ export const HomePage: React.FC = () => {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = async (silent = false) => {
+    if (!silent) {
       setIsLoading(true);
-      const [allProducts, allBrands, featuredFlashSale, activePromos, topSellers, catsRes, bannersRes] = await Promise.all([
+    }
+    const [allProducts, allBrands, featuredFlashSale, activePromos, topSellers, catsRes, bannersRes] = await Promise.all([
         productService.getProducts(),
         productService.getBrands(),
         productService.getFeaturedProducts('FLASH_SALE', 12).catch(() => []),
@@ -182,10 +184,21 @@ export const HomePage: React.FC = () => {
         const visibleRoots = catsRes.data.filter((c) => c.isVisible !== false);
         if (visibleRoots.length > 0) setCategoriesTree(visibleRoots);
       }
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     };
-    fetchData();
+
+  useEffect(() => {
+    fetchData(false);
   }, []);
+
+  useStorefrontRevalidate({
+    enabled: true,
+    cooldownMs: 8000,
+    realtimeDomains: ['PRODUCTS', 'CATEGORIES', 'BRANDS', 'INVENTORY', 'PROMOTIONS'],
+    onRevalidate: () => fetchData(true),
+  });
 
   const [currentBannerSlide, setCurrentBannerSlide] = useState(0);
   const [isBannerHovered, setIsBannerHovered] = useState(false);

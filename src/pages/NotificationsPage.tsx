@@ -57,6 +57,7 @@ export const NotificationsPage: React.FC = () => {
     enabled: Boolean(isAuthenticated && effectiveUserId),
     cooldownMs: 5000,
     intervalMs: 30000,
+    realtimeDomains: ['ORDERS', 'SHIPMENTS', 'RETURNS', 'NOTIFICATIONS'],
     onRevalidate: () => {
       if (effectiveUserId) {
         return loadNotifications(effectiveUserId);

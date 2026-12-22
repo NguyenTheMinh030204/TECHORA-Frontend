@@ -1,4 +1,17 @@
 import { useEffect, useRef } from 'react';
+import { storefrontRealtime } from '../services/storefrontRealtime';
+
+const DEFAULT_REALTIME_DOMAINS = [
+  'PRODUCTS',
+  'CATEGORIES',
+  'BRANDS',
+  'INVENTORY',
+  'PROMOTIONS',
+  'REVIEWS',
+  'ORDERS',
+  'SHIPMENTS',
+  'RETURNS',
+];
 
 interface UseStorefrontRevalidateOptions {
   /** Hàm tải lại dữ liệu ngầm */
@@ -11,6 +24,8 @@ interface UseStorefrontRevalidateOptions {
   cooldownMs?: number;
   /** Tùy chọn poll định kỳ chỉ khi tab đang hiển thị (visible) */
   intervalMs?: number;
+  /** Danh sách domain SignalR cần lắng nghe để tự đồng bộ tức thì không cần F5 */
+  realtimeDomains?: string[];
 }
 
 /**
@@ -24,6 +39,7 @@ export function useStorefrontRevalidate({
   paused = false,
   cooldownMs = 5000,
   intervalMs,
+  realtimeDomains = DEFAULT_REALTIME_DOMAINS,
 }: UseStorefrontRevalidateOptions): void {
   const onRevalidateRef = useRef(onRevalidate);
   onRevalidateRef.current = onRevalidate;
@@ -73,4 +89,32 @@ export function useStorefrontRevalidate({
     }, intervalMs);
     return () => window.clearInterval(timer);
   }, [enabled, intervalMs]);
+
+  const domainsKey = realtimeDomains.map((d) => d.toUpperCase()).join(',');
+  useEffect(() => {
+    if (!enabled || !domainsKey) return;
+    const allowed = new Set(domainsKey.split(','));
+    let debounceTimer: number | null = null;
+
+    const unsubscribe = storefrontRealtime.subscribe((evt) => {
+      const domain = (evt.domain || '').toUpperCase();
+      if (!allowed.has(domain)) return;
+
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+      }
+      // Gom nhiều sự kiện liên tiếp trong 180ms thành một lần fetch để tránh spam API khi Admin sửa nhiều trường.
+      debounceTimer = window.setTimeout(() => {
+        debounceTimer = null;
+        void runSafely(false);
+      }, 180);
+    });
+
+    return () => {
+      unsubscribe();
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+      }
+    };
+  }, [enabled, domainsKey]);
 }
