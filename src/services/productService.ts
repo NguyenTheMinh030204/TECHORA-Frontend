@@ -97,6 +97,7 @@ interface BackendProductDto {
   isFlashSale?: boolean;
   promotion?: Record<string, unknown>;
   soldCount?: number;
+  trackImei?: boolean;
 }
 
 interface BackendPromotionVariantDto {
@@ -228,6 +229,7 @@ export interface CreateAdminProductPayload {
   images?: CreateProductImagePayload[];
   specs?: CreateProductSpecPayload[];
   variants: CreateProductVariantPayload[];
+  trackImei?: boolean;
 }
 
 export interface UpdateAdminProductPayload {
@@ -236,6 +238,7 @@ export interface UpdateAdminProductPayload {
   brandId?: number;
   description?: string;
   warrantyPolicy?: string;
+  trackImei?: boolean;
   specs?: Array<{
     specId?: number;
     groupName: string;
@@ -412,6 +415,7 @@ const mapApiProductToFrontend = (it: BackendProductDto): Product => {
     isInstallment0: it.isInstallment0 ?? true,
     isFlashSale: it.isFlashSale ?? Boolean(it.promotion),
     soldCount: it.soldCount ?? 0,
+    trackImei: Boolean(it.trackImei),
     variantSchema: Array.isArray(it.variantSchema) ? it.variantSchema : undefined,
   };
 };

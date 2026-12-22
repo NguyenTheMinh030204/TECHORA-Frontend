@@ -69,6 +69,7 @@ export interface Product {
   giftDescription?: string;       // Quà tặng đi kèm nếu có
   isFlashSale?: boolean;
   soldCount?: number;             // Số lượng đã bán
+  trackImei?: boolean;
   variantSchema?: VariantSchemaField[];
 }
 
@@ -104,6 +105,7 @@ export interface AdminProductDetailResponse {
   description: string;
   warrantyPolicy: string;
   status: string;
+  trackImei?: boolean;
   effectiveVariantSchema?: VariantSchemaField[];
   images: {
     imageId: number;

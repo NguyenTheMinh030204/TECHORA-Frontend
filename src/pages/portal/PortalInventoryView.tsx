@@ -8,6 +8,7 @@ import {
   StockMovementRecord 
 } from '../../types/portal';
 import { PortalPagination } from '../../components/portal/PortalPagination';
+import { PortalImeiManagerPanel } from '../../components/portal/PortalImeiManagerPanel';
 import { useToastStore } from '../../stores/toastStore';
 import { 
   Package, 
@@ -33,6 +34,7 @@ const formatTxnTime = (raw?: string): string => {
 };
 
 export const PortalInventoryView: React.FC = () => {
+  const [activeInventoryTab, setActiveInventoryTab] = useState<'STOCK' | 'IMEI'>('STOCK');
   const [activeTab, setActiveTab] = useState<'stock' | 'adjustment' | 'movements'>('stock');
 
   const [inventories, setInventories] = useState<PortalInventoryItem[]>([]);
@@ -258,12 +260,50 @@ export const PortalInventoryView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-xl border border-slate-200/80 bg-white shadow-xs text-xs font-mono text-slate-700 flex items-center gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs text-xs">
+            <button
+              type="button"
+              onClick={() => setActiveInventoryTab('STOCK')}
+              style={activeInventoryTab === 'STOCK' ? { backgroundColor: '#1E293B', color: '#FFFFFF' } : undefined}
+              className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                activeInventoryTab === 'STOCK'
+                  ? 'shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Tồn kho & Kiểm kê
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveInventoryTab('IMEI')}
+              style={activeInventoryTab === 'IMEI' ? { backgroundColor: '#D71920', color: '#FFFFFF' } : undefined}
+              className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                activeInventoryTab === 'IMEI'
+                  ? 'shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Quản lý IMEI / Serial
+            </button>
+          </div>
+          <div className="hidden xl:flex px-3 py-1.5 rounded-xl border border-slate-200/80 bg-white shadow-xs text-xs font-mono text-slate-700 items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>A (Khả dụng) = Q (Thực tế) - R (Đã giữ)</span>
           </div>
         </div>
       </div>
+
+      {activeInventoryTab === 'IMEI' ? (
+        <PortalImeiManagerPanel
+          skuOptions={skuDropdownSource}
+          onInventoryMutated={() => {
+            loadInventories();
+            loadAdjSkuOptions();
+            loadTransactions();
+          }}
+        />
+      ) : (
+        <>
 
       {loadError && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-wrap items-center justify-between gap-3">
@@ -862,6 +902,8 @@ export const PortalInventoryView: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
 
     </div>

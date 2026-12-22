@@ -130,6 +130,7 @@ export const PortalProductsView: React.FC = () => {
   const [newCategory, setNewCategory] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newWarranty, setNewWarranty] = useState('');
+  const [newTrackImei, setNewTrackImei] = useState(false);
   const [newThumbnail, setNewThumbnail] = useState('');
 
   const [newGallery, setNewGallery] = useState<string[]>([]);
@@ -197,6 +198,7 @@ export const PortalProductsView: React.FC = () => {
   >({});
   const [editProdDescription, setEditProdDescription] = useState('');
   const [editProdWarrantyPolicy, setEditProdWarrantyPolicy] = useState('');
+  const [editProdTrackImei, setEditProdTrackImei] = useState(false);
   const [editProdStatus, setEditProdStatus] = useState<'ACTIVE' | 'INACTIVE'>('ACTIVE');
   const [editProdSpecGroups, setEditProdSpecGroups] = useState<ProductSpecGroup[]>([]);
   const [editProdVariants, setEditProdVariants] = useState<any[]>([]);
@@ -444,6 +446,7 @@ export const PortalProductsView: React.FC = () => {
         description: newDescription.trim(),
         warrantyPolicy: newWarranty.trim(),
         status: 'ACTIVE',
+        trackImei: newTrackImei,
         images: allCleanImages.map((img, idx) => {
           const meta = newImageMetaByUrl[img];
           return {
@@ -476,6 +479,7 @@ export const PortalProductsView: React.FC = () => {
       setNewProdName('');
       setNewDescription('');
       setNewWarranty('');
+      setNewTrackImei(false);
       setNewThumbnail('');
       setNewGallery([]);
       setNewImageMetaByUrl({});
@@ -616,6 +620,7 @@ export const PortalProductsView: React.FC = () => {
     );
     setEditProdDescription(p.description || '');
     setEditProdWarrantyPolicy(p.warrantyPolicy || '');
+    setEditProdTrackImei(Boolean(p.trackImei));
     setEditProdStatus(p.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE');
     setEditProdSpecGroups(p.specGroups || []);
     setEditProdVariants(p.variants || []);
@@ -646,6 +651,7 @@ export const PortalProductsView: React.FC = () => {
         }
         setEditProdDescription(detail.description ?? p.description ?? '');
         setEditProdWarrantyPolicy(detail.warrantyPolicy ?? p.warrantyPolicy ?? '');
+        setEditProdTrackImei(Boolean(detail.trackImei ?? p.trackImei));
         setEditProdStatus((detail.status as any) || p.status || 'ACTIVE');
 
         if (detail.effectiveVariantSchema && Array.isArray(detail.effectiveVariantSchema) && detail.effectiveVariantSchema.length > 0) {
@@ -1026,6 +1032,7 @@ export const PortalProductsView: React.FC = () => {
         brandId: matchedEditBrand?.brandId,
         description: editProdDescription.trim(),
         warrantyPolicy: editProdWarrantyPolicy.trim(),
+        trackImei: editProdTrackImei,
         images: finalGallery.map((img, idx) => {
           const meta = editImageMetaByUrl[img];
           return {
@@ -1684,6 +1691,18 @@ export const PortalProductsView: React.FC = () => {
                   </div>
                 </div>
 
+                <label className="flex items-center gap-2.5 p-3 rounded-lg bg-surface-soft border border-hairline-soft cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={newTrackImei}
+                    onChange={(e) => setNewTrackImei(e.target.checked)}
+                    className="w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-xs text-ink-deep font-semibold">
+                    Quản lý theo IMEI / Serial (bật cho điện thoại, laptop, tablet — tự sinh IMEI khi tạo mới nếu có tồn đầu kỳ)
+                  </span>
+                </label>
+
                 <div>
                   <label className="block font-medium text-charcoal mb-1">Mô tả sản phẩm:</label>
                   <textarea
@@ -2081,6 +2100,20 @@ export const PortalProductsView: React.FC = () => {
                       className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:border-primary"
                       placeholder="VD: Bảo hành 12 tháng chính hãng, 1 đổi 1 trong 30 ngày..."
                     />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={editProdTrackImei}
+                        onChange={(e) => setEditProdTrackImei(e.target.checked)}
+                        className="w-4 h-4 accent-primary rounded"
+                      />
+                      <span className="text-xs text-slate-800 font-semibold">
+                        Quản lý theo IMEI / Serial (bắt buộc quét IMEI khi xuất kho)
+                      </span>
+                    </label>
                   </div>
                 </div>
               </div>
