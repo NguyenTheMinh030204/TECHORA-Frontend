@@ -1281,6 +1281,7 @@ export const productService = {
       }
     }
     return reviewService.createReview({
+      productId: review.productId,
       orderItemId: review.orderItemId,
       rating: review.rating,
       comment: review.comment,

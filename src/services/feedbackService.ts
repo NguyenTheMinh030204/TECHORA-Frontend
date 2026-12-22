@@ -20,6 +20,7 @@ export interface ProductReviewsResponse {
 }
 
 export interface CreateReviewPayload {
+  productId: number;
   orderItemId: number;
   rating: number;
   comment: string;

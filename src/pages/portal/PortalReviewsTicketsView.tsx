@@ -56,6 +56,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
   const [reviews, setReviews] = useState<ModeratedReview[]>([]);
   const [reviewTotalItems, setReviewTotalItems] = useState(0);
   const [ratingFilter, setRatingFilter] = useState<number | 'ALL'>('ALL');
+  const [reviewStatusFilter, setReviewStatusFilter] = useState<'ALL' | 'VISIBLE' | 'HIDDEN'>('ALL');
   const [reviewSearch, setReviewSearch] = useState('');
   const [reviewPage, setReviewPage] = useState(1);
   const [reviewPageSize, setReviewPageSize] = useState(5);
@@ -80,15 +81,16 @@ export const PortalReviewsTicketsView: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const debouncedReviewSearch = useDebounce(reviewSearch, 300);
-  const prevReviewFiltersRef = useRef({ ratingFilter, debouncedReviewSearch });
+  const prevReviewFiltersRef = useRef({ ratingFilter, reviewStatusFilter, debouncedReviewSearch });
 
   const fetchTicketStatus = ticketStatusFilter !== 'ALL' ? ticketStatusFilter : undefined;
 
   useEffect(() => {
     const filtersChanged =
       prevReviewFiltersRef.current.ratingFilter !== ratingFilter ||
+      prevReviewFiltersRef.current.reviewStatusFilter !== reviewStatusFilter ||
       prevReviewFiltersRef.current.debouncedReviewSearch !== debouncedReviewSearch;
-    prevReviewFiltersRef.current = { ratingFilter, debouncedReviewSearch };
+    prevReviewFiltersRef.current = { ratingFilter, reviewStatusFilter, debouncedReviewSearch };
 
     if (filtersChanged && reviewPage !== 1) {
       setReviewPage(1);
@@ -99,6 +101,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
     reviewService.getAdminReviews({
       page: reviewPage,
       size: reviewPageSize,
+      status: reviewStatusFilter !== 'ALL' ? reviewStatusFilter : undefined,
       rating: ratingFilter !== 'ALL' ? ratingFilter : undefined,
       search: debouncedReviewSearch.trim() || undefined,
     }).then(res => {
@@ -115,7 +118,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [reviewPage, reviewPageSize, ratingFilter, debouncedReviewSearch]);
+  }, [reviewPage, reviewPageSize, ratingFilter, reviewStatusFilter, debouncedReviewSearch]);
 
   useEffect(() => {
     let active = true;
@@ -147,6 +150,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
       reviewService.getAdminReviews({
         page: reviewPage,
         size: reviewPageSize,
+        status: reviewStatusFilter !== 'ALL' ? reviewStatusFilter : undefined,
         rating: ratingFilter !== 'ALL' ? ratingFilter : undefined,
         search: debouncedReviewSearch.trim() || undefined,
       }).then(res => {
@@ -181,6 +185,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
     reviewPage,
     reviewPageSize,
     ratingFilter,
+    reviewStatusFilter,
     debouncedReviewSearch,
     ticketPage,
     ticketPageSize,
@@ -345,8 +350,20 @@ export const PortalReviewsTicketsView: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <span className="text-xs text-slate-500 font-medium">Lọc số sao:</span>
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+              <span className="text-xs text-slate-500 font-medium">Lọc:</span>
+              <select
+                value={reviewStatusFilter}
+                onChange={e => {
+                  setReviewStatusFilter(e.target.value as 'ALL' | 'VISIBLE' | 'HIDDEN');
+                  setReviewPage(1);
+                }}
+                className="text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none"
+              >
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="VISIBLE">Đang hiển thị</option>
+                <option value="HIDDEN">Đã ẩn</option>
+              </select>
               <select
                 value={ratingFilter}
                 onChange={e => {

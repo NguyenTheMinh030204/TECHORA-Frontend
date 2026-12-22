@@ -69,7 +69,12 @@ export const ProductDetailPage: React.FC = () => {
   const [ratingScore, setRatingScore] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [eligibleOrderItemId, setEligibleOrderItemId] = useState<number | null>(null);
+  const [hasReviewedAllPurchases, setHasReviewedAllPurchases] = useState(false);
   const [selectedReviewStar, setSelectedReviewStar] = useState<number | null>(null);
+  const [onlyWithImages, setOnlyWithImages] = useState(false);
+  const [onlyWithReply, setOnlyWithReply] = useState(false);
+  const [reviewSort, setReviewSort] = useState<'NEWEST' | 'HIGHEST' | 'LOWEST'>('NEWEST');
   // Tạm lưu nút hữu ích ở client, sẽ nối API vote khi backend hỗ trợ
   const [helpfulReviewIds, setHelpfulReviewIds] = useState<Record<number, boolean>>({});
 
@@ -136,11 +141,61 @@ export const ProductDetailPage: React.FC = () => {
     fetchDetail();
   }, [id, searchParams]);
 
+  // Chỉ cho phép mở form đánh giá khi user đã đăng nhập và có đơn hàng đã giao/hoàn tất chưa đánh giá
+  useEffect(() => {
+    let active = true;
+    const checkReviewEligibility = async () => {
+      const token = localStorage.getItem('access_token');
+      if (!token || !user || !product?.productId) {
+        if (active) {
+          setEligibleOrderItemId(null);
+          setHasReviewedAllPurchases(false);
+          setShowReviewForm(false);
+        }
+        return;
+      }
+      try {
+        const [myOrders, reviewedItemIds] = await Promise.all([
+          orderService.getMyOrders({ size: 50 }),
+          reviewService.getMyReviewedItemIds(),
+        ]);
+        if (!active) return;
+        const reviewedSet = new Set(reviewedItemIds.map(Number));
+        const deliveredOrders = myOrders.filter(
+          (ord) => ord.status === 'COMPLETED' || ord.status === 'DELIVERED'
+        );
+        const matchingItems = deliveredOrders.flatMap((ord) =>
+          (ord.items || []).filter(
+            (item: OrderItemSnapshot) => Number(item.productId) === Number(product.productId)
+          )
+        );
+        const unreviewedItem = matchingItems.find(
+          (item) => !reviewedSet.has(Number(item.orderItemId))
+        );
+        setEligibleOrderItemId(unreviewedItem ? Number(unreviewedItem.orderItemId) : null);
+        setHasReviewedAllPurchases(matchingItems.length > 0 && !unreviewedItem);
+        if (!unreviewedItem) {
+          setShowReviewForm(false);
+        }
+      } catch {
+        if (active) {
+          setEligibleOrderItemId(null);
+          setHasReviewedAllPurchases(false);
+        }
+      }
+    };
+    checkReviewEligibility();
+    return () => {
+      active = false;
+    };
+  }, [user, product?.productId, reviews.length]);
+
   // Tự đồng bộ lại giá/tồn kho/đánh giá khi khách quay lại tab sản phẩm (tạm hoãn nếu đang viết đánh giá)
   useStorefrontRevalidate({
     enabled: Boolean(id),
     paused: Boolean(showReviewForm || reviewComment.trim()),
     cooldownMs: 10000,
+    realtimeDomains: ['PRODUCTS', 'INVENTORY', 'PROMOTIONS', 'REVIEWS'],
     onRevalidate: async () => {
       const prodId = id ? parseInt(id, 10) : 1;
       const [data, revs, activePromos] = await Promise.all([
@@ -152,11 +207,19 @@ export const ProductDetailPage: React.FC = () => {
       setFlashSaleEndAt(matchedPromo?.endAt || null);
       if (data) {
         setProduct(data);
-        setSelectedVariant(prev =>
-          prev
-            ? data.variants.find(v => v.variantId === prev.variantId) || data.variants[0]
-            : data.variants[0]
-        );
+        const nextSelected = selectedVariant
+          ? data.variants.find(v => v.variantId === selectedVariant.variantId) || data.variants[0]
+          : data.variants[0];
+        setSelectedVariant(nextSelected);
+        // Nếu ảnh đang xem vừa bị Admin thay/xóa thì chuyển sang ảnh mới nhất để cập nhật ngay không cần F5.
+        const validUrls = new Set<string>([
+          ...(data.gallery || []).filter(Boolean),
+          ...data.variants.map(v => v.imageUrl).filter((u): u is string => Boolean(u)),
+          ...(data.thumbnail ? [data.thumbnail] : []),
+        ]);
+        if (!activeImage || !validUrls.has(activeImage)) {
+          setActiveImage(nextSelected?.imageUrl || data.thumbnail);
+        }
       }
       setReviews(revs.filter(r => r.status !== 'HIDDEN'));
     },
@@ -420,24 +483,32 @@ export const ProductDetailPage: React.FC = () => {
 
     setIsSubmittingReview(true);
     try {
-      const [completedOrders, reviewedItemIds] = await Promise.all([
-        orderService.getMyOrders({ status: 'COMPLETED' }),
+      const [myOrders, reviewedItemIds] = await Promise.all([
+        orderService.getMyOrders({ size: 50 }),
         reviewService.getMyReviewedItemIds(),
       ]);
 
       const reviewedSet = new Set(reviewedItemIds.map(Number));
-      const matchingItems = completedOrders.flatMap((ord) =>
+      const deliveredOrders = myOrders.filter(
+        (ord) => ord.status === 'COMPLETED' || ord.status === 'DELIVERED'
+      );
+      const matchingItems = deliveredOrders.flatMap((ord) =>
         (ord.items || []).filter((item: OrderItemSnapshot) => Number(item.productId) === Number(product.productId))
       );
 
       if (matchingItems.length === 0) {
-        showToast('Chỉ khách hàng đã mua sản phẩm và có đơn hàng Hoàn tất mới có thể viết đánh giá.', 'warning');
+        showToast('Chỉ khách hàng đã mua sản phẩm và đã nhận hàng thành công mới có thể viết đánh giá.', 'warning');
+        setEligibleOrderItemId(null);
+        setShowReviewForm(false);
         return;
       }
 
       const unreviewedItem = matchingItems.find((item) => !reviewedSet.has(Number(item.orderItemId)));
       if (!unreviewedItem) {
         showToast('Bạn đã đánh giá sản phẩm này cho tất cả đơn hàng đã hoàn tất.', 'warning');
+        setEligibleOrderItemId(null);
+        setHasReviewedAllPurchases(true);
+        setShowReviewForm(false);
         return;
       }
 
@@ -455,6 +526,13 @@ export const ProductDetailPage: React.FC = () => {
         setReviews((prev) => [res.review!, ...prev]);
         setShowReviewForm(false);
         setReviewComment('');
+        const nextUnreviewed = matchingItems.find(
+          (item) =>
+            Number(item.orderItemId) !== Number(unreviewedItem.orderItemId) &&
+            !reviewedSet.has(Number(item.orderItemId))
+        );
+        setEligibleOrderItemId(nextUnreviewed ? Number(nextUnreviewed.orderItemId) : null);
+        setHasReviewedAllPurchases(!nextUnreviewed);
         showToast(res.message, 'success');
       } else {
         showToast(res.message, 'warning');
@@ -839,18 +917,28 @@ export const ProductDetailPage: React.FC = () => {
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              if (!showReviewForm && user) {
-                setReviewerName(user.fullName || '');
-                setReviewerPhone(user.phone || '');
-              }
-              setShowReviewForm(!showReviewForm);
-            }}
-            className="btn-marketing px-5 py-2.5 text-xs font-bold rounded-full self-start sm:self-auto"
-          >
-            {showReviewForm? 'Đóng biểu mẫu': 'Viết đánh giá của bạn'}
-          </button>
+          {eligibleOrderItemId !== null ? (
+            <button
+              onClick={() => {
+                if (!showReviewForm && user) {
+                  setReviewerName(user.fullName || '');
+                  setReviewerPhone(user.phone || '');
+                }
+                setShowReviewForm(!showReviewForm);
+              }}
+              className="btn-marketing px-5 py-2.5 text-xs font-bold rounded-full self-start sm:self-auto"
+            >
+              {showReviewForm ? 'Đóng biểu mẫu' : 'Viết đánh giá của bạn'}
+            </button>
+          ) : hasReviewedAllPurchases ? (
+            <span className="text-xs font-semibold text-success bg-success/10 border border-success/25 px-3.5 py-2 rounded-full self-start sm:self-auto">
+              Bạn đã đánh giá sản phẩm này
+            </span>
+          ) : (
+            <span className="text-xs text-steel bg-surface-soft border border-hairline-soft px-3.5 py-2 rounded-full self-start sm:self-auto">
+              Mua và nhận hàng để đánh giá
+            </span>
+          )}
         </div>
 
         {currentReviewCount > 0 ? (
@@ -952,33 +1040,124 @@ export const ProductDetailPage: React.FC = () => {
         )}
 
         {currentReviewCount > 0 && (
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-ink-deep">
-              {selectedReviewStar
-                ? `Đánh giá ${selectedReviewStar} sao (${reviews.filter((r) => Math.round(Number(r.rating) || 0) === selectedReviewStar).length})`
-                : `Tất cả đánh giá (${reviews.length})`}
-            </span>
-            {selectedReviewStar !== null && (
-              <button
-                type="button"
-                onClick={() => setSelectedReviewStar(null)}
-                className="text-[11px] font-bold text-primary hover:underline"
-              >
-                Xem tất cả sao
-              </button>
-            )}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedReviewStar(null)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    selectedReviewStar === null
+                      ? 'bg-ink-deep text-canvas border-ink-deep'
+                      : 'bg-surface-soft text-charcoal border-hairline-soft hover:border-hairline'
+                  }`}
+                >
+                  Tất cả ({reviews.length})
+                </button>
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = reviews.filter((r) => Math.round(Number(r.rating) || 0) === star).length;
+                  const active = selectedReviewStar === star;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setSelectedReviewStar(active ? null : star)}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-ink-deep text-canvas border-ink-deep'
+                          : 'bg-surface-soft text-charcoal border-hairline-soft hover:border-hairline'
+                      }`}
+                    >
+                      {star} sao ({count})
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setOnlyWithImages((prev) => !prev)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    onlyWithImages
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-soft text-charcoal border-hairline-soft hover:border-hairline'
+                  }`}
+                >
+                  Có hình ảnh ({reviews.filter((r) => Boolean(r.images && r.images.length > 0)).length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyWithReply((prev) => !prev)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    onlyWithReply
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-soft text-charcoal border-hairline-soft hover:border-hairline'
+                  }`}
+                >
+                  Đã phản hồi ({reviews.filter((r) => Boolean(r.storeReply || r.reply)).length})
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label htmlFor="review-sort-select" className="text-[11px] text-steel">
+                  Sắp xếp:
+                </label>
+                <select
+                  id="review-sort-select"
+                  value={reviewSort}
+                  onChange={(e) => setReviewSort(e.target.value as 'NEWEST' | 'HIGHEST' | 'LOWEST')}
+                  className="text-[11px] font-medium bg-canvas border border-hairline rounded-lg px-2.5 py-1.5 text-ink focus:outline-none focus:border-primary"
+                >
+                  <option value="NEWEST">Mới nhất</option>
+                  <option value="HIGHEST">Sao cao đến thấp</option>
+                  <option value="LOWEST">Sao thấp đến cao</option>
+                </select>
+                {(selectedReviewStar !== null || onlyWithImages || onlyWithReply || reviewSort !== 'NEWEST') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedReviewStar(null);
+                      setOnlyWithImages(false);
+                      setOnlyWithReply(false);
+                      setReviewSort('NEWEST');
+                    }}
+                    className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    Đặt lại
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
         <div className="space-y-3" aria-live="polite">
           {(() => {
-            const visibleReviews = selectedReviewStar
-              ? reviews.filter((r) => Math.round(Number(r.rating) || 0) === selectedReviewStar)
-              : reviews;
-            if (selectedReviewStar && visibleReviews.length === 0) {
+            const visibleReviews = reviews
+              .filter((r) =>
+                selectedReviewStar ? Math.round(Number(r.rating) || 0) === selectedReviewStar : true
+              )
+              .filter((r) => (onlyWithImages ? Boolean(r.images && r.images.length > 0) : true))
+              .filter((r) => (onlyWithReply ? Boolean(r.storeReply || r.reply) : true))
+              .sort((a, b) => {
+                if (reviewSort === 'HIGHEST') return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+                if (reviewSort === 'LOWEST') return (Number(a.rating) || 0) - (Number(b.rating) || 0);
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+              });
+            const hasActiveFilter = selectedReviewStar !== null || onlyWithImages || onlyWithReply;
+            if (hasActiveFilter && visibleReviews.length === 0) {
               return (
-                <div className="py-8 text-center text-xs text-steel bg-surface-soft/50 rounded-2xl border border-hairline-soft">
-                  Chưa có đánh giá {selectedReviewStar} sao nào cho sản phẩm này.
+                <div className="py-8 text-center text-xs text-steel bg-surface-soft/50 rounded-2xl border border-hairline-soft space-y-2">
+                  <div>Không có đánh giá nào khớp với bộ lọc hiện tại.</div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedReviewStar(null);
+                      setOnlyWithImages(false);
+                      setOnlyWithReply(false);
+                    }}
+                    className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    Xem tất cả đánh giá
+                  </button>
                 </div>
               );
             }
