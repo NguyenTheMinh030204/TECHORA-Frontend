@@ -60,6 +60,7 @@ interface AuthStore {
 
   // Action hỗ trợ phía Storefront
   updateProfile: (fullName: string, email: string, phone?: string) => void;
+  updateAvatarUrl: (avatarUrl: string | null) => void;
   addAddress: (address: Omit<UserAddress, 'addressId'>) => void;
   updateAddress: (addressId: number, address: Partial<UserAddress>) => void;
   setDefaultAddress: (addressId: number) => void;
@@ -457,6 +458,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
             phone: res.data.phone,
             role: res.data.role,
             status: res.data.status,
+            avatarUrl: res.data.avatarUrl ?? null,
             createdAt: res.data.createdAt || u?.createdAt,
             updatedAt: res.data.updatedAt,
             addresses: u?.addresses || [],
@@ -529,6 +531,15 @@ export const useAuthStore = create<AuthStore>((set, get) => {
           email: email.trim(),
           phone: phone ? phone.trim() : u.phone 
         };
+        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
+        set({ user: updated });
+      }
+    },
+
+    updateAvatarUrl: (avatarUrl: string | null) => {
+      const u = get().user;
+      if (u) {
+        const updated = { ...u, avatarUrl };
         localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
         set({ user: updated });
       }

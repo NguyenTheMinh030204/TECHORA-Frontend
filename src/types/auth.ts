@@ -42,6 +42,7 @@ export interface AuthUserDTO {
   phone: string;
   role: 'CUSTOMER' | 'STAFF' | 'ADMIN';
   status?: 'ACTIVE' | 'LOCKED';
+  avatarUrl?: string | null;
 }
 
 export interface LoginVerifyOtpData {

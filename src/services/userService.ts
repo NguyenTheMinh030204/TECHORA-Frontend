@@ -25,6 +25,24 @@ export const userService = {
   // ==========================================================================
 
   /**
+   * PUT /api/v1/users/profile/avatar
+   * Cập nhật hoặc xóa ảnh đại diện bằng UploadId đã confirm từ MinIO (bucket AVATARS)
+   */
+  async updateAvatar(payload: { uploadId?: string; remove?: boolean }): Promise<ApiResponse<UserProfile>> {
+    try {
+      const response = await apiClient.put<ApiResponse<UserProfile>>('/users/profile/avatar', payload);
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.data) throw error.response.data;
+      throw {
+        success: false,
+        statusCode: error.response?.status || 400,
+        message: error.message || 'Không thể cập nhật ảnh đại diện.',
+      };
+    }
+  },
+
+  /**
    * API 2.1: GET /api/v1/users/profile
    * Khách hàng đã đăng nhập xem hồ sơ cá nhân của chính mình
    */

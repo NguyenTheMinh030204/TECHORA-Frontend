@@ -7,6 +7,7 @@ import { PasswordInput } from '../components/common/PasswordInput';
 import { AccessibleModal } from '../components/common/AccessibleModal';
 import { ticketService } from '../services/feedbackService';
 import { userService } from '../services/userService';
+import { storageService } from '../services/storageService';
 import { UserAddress, parseAddressComponents, formatFullAddress } from '../types/user';
 import {
   AddressSelector,
@@ -35,7 +36,8 @@ import {
   Clock,
   Smartphone,
   Loader2,
-  Headphones
+  Headphones,
+  Camera
 } from 'lucide-react';
 import { SupportHistoryView } from '../components/account/SupportHistoryView';
 
@@ -48,6 +50,7 @@ export const AccountPage: React.FC = () => {
     user, 
     isAuthenticated,
     updateProfile, 
+    updateAvatarUrl,
     addAddress, 
     updateAddress, 
     setDefaultAddress, 
@@ -119,6 +122,20 @@ export const AccountPage: React.FC = () => {
   const [passwordFeedback, setPasswordFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [isSubmittingPassword, setIsSubmittingPassword] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreviewUrl) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
+    };
+  }, [avatarPreviewUrl]);
 
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -618,13 +635,105 @@ export const AccountPage: React.FC = () => {
 
 
 
+  const closeAvatarModal = () => {
+    if (isUpdatingAvatar) return;
+    if (avatarPreviewUrl) {
+      URL.revokeObjectURL(avatarPreviewUrl);
+    }
+    setShowAvatarModal(false);
+    setSelectedAvatarFile(null);
+    setAvatarPreviewUrl(null);
+    setAvatarError(null);
+  };
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const allowedTypes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']);
+    if (!allowedTypes.has(file.type.toLowerCase())) {
+      setAvatarError('Định dạng chưa hợp lệ. Chỉ chấp nhận JPG, PNG, WEBP hoặc GIF.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError('Dung lượng ảnh vượt quá 5MB. Vui lòng chọn ảnh nhẹ hơn.');
+      return;
+    }
+
+    if (avatarPreviewUrl) {
+      URL.revokeObjectURL(avatarPreviewUrl);
+    }
+    setAvatarError(null);
+    setSelectedAvatarFile(file);
+    setAvatarPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleSaveAvatar = async () => {
+    if (!selectedAvatarFile || isUpdatingAvatar) return;
+    setIsUpdatingAvatar(true);
+    setAvatarError(null);
+    try {
+      const uploaded = await storageService.uploadImageFile({
+        storageType: 'AVATARS',
+        file: selectedAvatarFile,
+        fileName: selectedAvatarFile.name || `avatar-${Date.now()}.png`,
+        errorContext: 'AccountPage.avatarUpload',
+      });
+      const res = await userService.updateAvatar({ uploadId: uploaded.uploadId });
+      const nextUrl = res.data?.avatarUrl ?? uploaded.imageUrl ?? null;
+      updateAvatarUrl(nextUrl);
+      showToast(res.message || 'Cập nhật ảnh đại diện thành công!', 'success');
+      closeAvatarModal();
+    } catch (err: any) {
+      const msg = err?.message || 'Không thể cập nhật ảnh đại diện. Vui lòng thử lại.';
+      setAvatarError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    if (isUpdatingAvatar) return;
+    setIsUpdatingAvatar(true);
+    setAvatarError(null);
+    try {
+      const res = await userService.updateAvatar({ remove: true });
+      updateAvatarUrl(null);
+      showToast(res.message || 'Đã xóa ảnh đại diện!', 'success');
+      closeAvatarModal();
+    } catch (err: any) {
+      const msg = err?.message || 'Không thể xóa ảnh đại diện. Vui lòng thử lại.';
+      setAvatarError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
       <div className="bg-canvas border border-hairline-soft rounded-xxl p-6 shadow-sticky flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-full bg-surface-soft border border-hairline-soft flex items-center justify-center font-bold text-ink-deep text-xl">
-            {user.fullName.charAt(0)}
+          <div className="relative group shrink-0">
+            <div className="w-14 h-14 rounded-full bg-surface-soft border border-hairline-soft overflow-hidden flex items-center justify-center font-bold text-ink-deep text-xl">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
+              ) : (
+                user.fullName.charAt(0)
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAvatarModal(true)}
+              title="Cập nhật ảnh đại diện"
+              aria-label="Cập nhật ảnh đại diện"
+              className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-ink-deep text-canvas border-2 border-canvas flex items-center justify-center shadow-xs hover:bg-primary transition-colors cursor-pointer"
+            >
+              <Camera size={11} />
+            </button>
           </div>
           <div>
             <h1 className="text-lg font-medium text-ink-deep">{user.fullName}</h1>
@@ -636,7 +745,7 @@ export const AccountPage: React.FC = () => {
 
         <button
           onClick={() => setShowLogoutModal(true)}
-          className="text-xs text-steel hover:text-critical flex items-center gap-1.5 font-medium transition-colors cursor-pointer"
+          className="text-xs text-critical hover:bg-critical/10 border border-critical/25 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-colors cursor-pointer"
         >
           <LogOut size={14} />
           <span>Đăng xuất</span>
@@ -1087,6 +1196,123 @@ export const AccountPage: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Modal cập nhật ảnh đại diện kèm khung xem trước */}
+      <AccessibleModal
+        isOpen={showAvatarModal}
+        onClose={closeAvatarModal}
+        labelledBy="account-avatar-modal-title"
+        className="max-w-md w-full bg-canvas border border-hairline-soft rounded-2xl p-6 shadow-2xl space-y-4 text-xs animate-in fade-in duration-150"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-hairline-soft">
+          <h4 id="account-avatar-modal-title" className="font-bold text-ink-deep text-sm flex items-center gap-2">
+            <Camera size={16} className="text-primary" />
+            <span>Cập nhật ảnh đại diện</span>
+          </h4>
+          <button
+            type="button"
+            aria-label="Đóng"
+            onClick={closeAvatarModal}
+            className="p-1 text-steel hover:text-ink rounded-lg hover:bg-surface-soft transition-colors"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          onChange={handleAvatarFileChange}
+        />
+
+        <div className="flex flex-col items-center gap-3 py-2">
+          <div className="w-28 h-28 rounded-full bg-surface-soft border-2 border-dashed border-hairline overflow-hidden flex items-center justify-center font-bold text-ink-deep text-3xl shadow-inner">
+            {avatarPreviewUrl || user.avatarUrl ? (
+              <img
+                src={avatarPreviewUrl || user.avatarUrl || ''}
+                alt="Xem trước ảnh đại diện"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              user.fullName.charAt(0)
+            )}
+          </div>
+
+          {selectedAvatarFile ? (
+            <div className="text-[11px] font-medium text-ink-deep bg-surface-soft px-3 py-1 rounded-full border border-hairline-soft">
+              {selectedAvatarFile.name} • {(selectedAvatarFile.size / 1024).toFixed(0)} KB
+            </div>
+          ) : (
+            <div className="text-[11px] text-steel">
+              {user.avatarUrl ? 'Ảnh đại diện hiện tại' : 'Chưa có ảnh đại diện'}
+            </div>
+          )}
+
+          <div className="w-full rounded-xl bg-surface-soft/70 border border-hairline-soft p-3 text-[11px] text-steel space-y-1">
+            <div>
+              • Định dạng chấp nhận: <strong className="text-ink-deep">JPG, PNG, WEBP, GIF</strong>
+            </div>
+            <div>
+              • Dung lượng tối đa: <strong className="text-ink-deep">5 MB</strong>
+            </div>
+            <div>
+              • Khuyến nghị: <strong className="text-ink-deep">Ảnh vuông từ 256×256 px trở lên</strong>
+            </div>
+          </div>
+
+          {avatarError && (
+            <div className="w-full rounded-lg bg-critical/10 border border-critical/25 px-3 py-2 text-[11px] font-medium text-critical flex items-center gap-1.5">
+              <AlertCircle size={14} className="shrink-0" />
+              <span>{avatarError}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline-soft">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={isUpdatingAvatar}
+              className="btn-ghost px-3.5 py-2 text-xs font-semibold rounded-full border border-hairline"
+            >
+              {selectedAvatarFile ? 'Chọn ảnh khác' : 'Chọn ảnh từ máy'}
+            </button>
+            {user.avatarUrl && !selectedAvatarFile && (
+              <button
+                type="button"
+                onClick={handleRemoveAvatar}
+                disabled={isUpdatingAvatar}
+                className="px-3.5 py-2 text-xs font-semibold rounded-full text-critical hover:bg-critical/10 border border-critical/25 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Xóa ảnh
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={closeAvatarModal}
+              disabled={isUpdatingAvatar}
+              className="btn-ghost px-4 py-2 text-xs font-bold rounded-full"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveAvatar}
+              disabled={!selectedAvatarFile || isUpdatingAvatar}
+              className="btn-marketing px-4 py-2 text-xs font-bold rounded-full disabled:opacity-50 flex items-center gap-1.5"
+            >
+              {isUpdatingAvatar && <Loader2 size={13} className="animate-spin" />}
+              <span>{isUpdatingAvatar ? 'Đang lưu...' : 'Lưu ảnh đại diện'}</span>
+            </button>
+          </div>
+        </div>
+      </AccessibleModal>
 
       {/* Modal xác nhận đăng xuất */}
       <AccessibleModal

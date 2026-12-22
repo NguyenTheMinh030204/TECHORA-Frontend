@@ -460,12 +460,16 @@ export const Header: React.FC = () => {
               }`}
             >
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
+                className={`w-6 h-6 rounded-full overflow-hidden flex items-center justify-center font-bold text-xs ${
                   isNoel ? 'bg-[#C5A46A]/25 text-[#FFF8F0]' : 'bg-surface-soft text-ink'
                 }`}
               >
                 {isAuthenticated && user ? (
-                  user.fullName.charAt(0)
+                  user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
+                  ) : (
+                    user.fullName.charAt(0)
+                  )
                 ) : (
                   <User size={14} className={isNoel ? 'text-[#F5E4B8]' : 'text-steel'} />
                 )}

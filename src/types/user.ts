@@ -22,6 +22,7 @@ export interface UserProfile {
   role: 'CUSTOMER' | 'STAFF' | 'ADMIN';
   status?: 'ACTIVE' | 'LOCKED';
   lockReason?: string | null;
+  avatarUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
   addresses: UserAddress[];
