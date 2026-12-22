@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { orderService } from '../services/orderService';
+import { imeiService, PublicWarrantyLookup } from '../services/imeiService';
 import { paymentService, PaymentIntentData } from '../services/paymentService';
 import { returnService } from '../services/returnService';
 import { cleanLogNote } from '../utils/orderFormatters';
@@ -418,7 +419,8 @@ const ORDER_STEPS: { key: OrderStatus; label: string; desc: string }[] = [
   { key: 'WAITING_CONFIRMATION', label: 'Chờ xác nhận', desc: 'Đã tạo đơn & giữ chỗ kho' },
   { key: 'CONFIRMED', label: 'Đã xác nhận', desc: 'Duyệt xuất soạn hàng' },
   { key: 'PREPARING', label: 'Đang chuẩn bị', desc: 'Kiểm đếm & đóng gói' },
-  { key: 'SHIPPING', label: 'Đang giao hàng', desc: 'Đã xuất kho vật lý' },
+  { key: 'PICKED_UP', label: 'Đã lấy hàng', desc: 'ĐVVC đã nhận kiện hàng' },
+  { key: 'SHIPPING', label: 'Đang giao hàng', desc: 'Đang trên đường giao' },
   { key: 'COMPLETED', label: 'Hoàn tất', desc: 'Giao thành công & chốt DT' },
 ];
 
@@ -429,7 +431,7 @@ export const OrderTrackingPage: React.FC = () => {
 
   const [allOrders, setAllOrders] = useState<OrderDetail[]>([]);
   const [returnRequests, setReturnRequests] = useState<PortalReturnRequest[]>([]);
-  const [orderFilterTab, setOrderFilterTab] = useState<'ALL' | 'WAITING_CONFIRMATION' | 'PREPARING' | 'SHIPPING' | 'COMPLETED' | 'RETURNS' | 'CANCELLED'>('ALL');
+  const [orderFilterTab, setOrderFilterTab] = useState<'ALL' | 'WAITING_CONFIRMATION' | 'PREPARING' | 'PICKED_UP' | 'SHIPPING' | 'COMPLETED' | 'RETURNS' | 'CANCELLED'>('ALL');
   const [viewMode, setViewMode] = useState<'list' | 'detail'>(urlCode? 'detail': 'list');
 
   const [searchCode, setSearchCode] = useState(urlCode);
@@ -444,6 +446,10 @@ export const OrderTrackingPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [phoneRequiredError, setPhoneRequiredError] = useState<string | null>(null);
   const [lastTrackedCode, setLastTrackedCode] = useState<string>(urlCode || '');
+  const [warrantyImeiInput, setWarrantyImeiInput] = useState('');
+  const [warrantyResult, setWarrantyResult] = useState<PublicWarrantyLookup | null>(null);
+  const [warrantyError, setWarrantyError] = useState<string | null>(null);
+  const [isLookingUpWarranty, setIsLookingUpWarranty] = useState(false);
 
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('Đổi ý không có nhu cầu mua nữa');
@@ -1149,10 +1155,10 @@ export const OrderTrackingPage: React.FC = () => {
       case 'WAITING_CONFIRMATION': return 0;
       case 'CONFIRMED': return 1;
       case 'PREPARING': return 2;
-      case 'PICKED_UP':
-      case 'SHIPPING': return 3;
+      case 'PICKED_UP': return 3;
+      case 'SHIPPING': return 4;
       case 'DELIVERED':
-      case 'COMPLETED': return 4;
+      case 'COMPLETED': return 5;
       case 'CANCELLED': return -1;
       case 'RETURNING': return -2;
       default: return 0;
@@ -1181,17 +1187,19 @@ export const OrderTrackingPage: React.FC = () => {
       !isReturnOrder(o)
   ).length;
   const preparingCount = allOrders.filter(o => (o.status === 'CONFIRMED' || o.status === 'PREPARING') &&!isReturnOrder(o)).length;
-  const shippingCount = allOrders.filter(o => (o.status === 'PICKED_UP' || o.status === 'SHIPPING') &&!isReturnOrder(o)).length;
+  const pickedUpCount = allOrders.filter(o => o.status === 'PICKED_UP' && !isReturnOrder(o)).length;
+  const shippingCount = allOrders.filter(o => o.status === 'SHIPPING' && !isReturnOrder(o)).length;
   const completedCount = allOrders.filter(o => (o.status === 'DELIVERED' || o.status === 'COMPLETED') &&!isReturnOrder(o)).length;
   const returnsCount = allOrders.filter(o => isReturnOrder(o)).length;
   const cancelledCount = allOrders.filter(o => o.status === 'CANCELLED' &&!isReturnOrder(o)).length;
   const totalCount = allOrders.length;
 
-  const FILTER_TABS: { key: 'ALL' | 'WAITING_CONFIRMATION' | 'PREPARING' | 'SHIPPING' | 'COMPLETED' | 'RETURNS' | 'CANCELLED'; label: string; count: number }[] = [
+  const FILTER_TABS: { key: 'ALL' | 'WAITING_CONFIRMATION' | 'PREPARING' | 'PICKED_UP' | 'SHIPPING' | 'COMPLETED' | 'RETURNS' | 'CANCELLED'; label: string; count: number }[] = [
     { key: 'ALL', label: 'Tất cả', count: totalCount },
     { key: 'WAITING_CONFIRMATION', label: 'Chờ xác nhận', count: waitingCount },
     { key: 'PREPARING', label: 'Chờ lấy hàng', count: preparingCount },
-    { key: 'SHIPPING', label: 'Chờ giao hàng', count: shippingCount },
+    { key: 'PICKED_UP', label: 'Đã lấy hàng', count: pickedUpCount },
+    { key: 'SHIPPING', label: 'Đang giao hàng', count: shippingCount },
     { key: 'COMPLETED', label: 'Đã giao', count: completedCount },
     { key: 'RETURNS', label: 'Trả hàng', count: returnsCount },
     { key: 'CANCELLED', label: 'Đã hủy', count: cancelledCount },
@@ -1221,8 +1229,11 @@ export const OrderTrackingPage: React.FC = () => {
     if (orderFilterTab === 'PREPARING') {
       return (ord.status === 'CONFIRMED' || ord.status === 'PREPARING') &&!isRet;
     }
+    if (orderFilterTab === 'PICKED_UP') {
+      return ord.status === 'PICKED_UP' && !isRet;
+    }
     if (orderFilterTab === 'SHIPPING') {
-      return (ord.status === 'PICKED_UP' || ord.status === 'SHIPPING') &&!isRet;
+      return ord.status === 'SHIPPING' && !isRet;
     }
     if (orderFilterTab === 'COMPLETED') {
       return (ord.status === 'DELIVERED' || ord.status === 'COMPLETED') &&!isRet;
@@ -1271,6 +1282,90 @@ export const OrderTrackingPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {/* Hộp tra cứu bảo hành nhanh theo mã IMEI / Serial */}
+      <div className="bg-canvas border border-hairline-soft rounded-xxl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs">
+            <ShieldCheck size={16} className="text-primary shrink-0" />
+            <div>
+              <strong className="text-ink-deep font-bold">Tra cứu bảo hành điện tử theo IMEI / Serial</strong>
+              <span className="block text-[11px] text-steel">Kiểm tra thời hạn bảo hành chính hãng của thiết bị mua tại TECHORA</span>
+            </div>
+          </div>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const code = warrantyImeiInput.trim();
+              if (!code || isLookingUpWarranty) return;
+              setIsLookingUpWarranty(true);
+              setWarrantyError(null);
+              try {
+                const res = await imeiService.lookupWarranty(code);
+                setWarrantyResult(res);
+              } catch (err: any) {
+                setWarrantyResult(null);
+                setWarrantyError(err?.response?.data?.message || err?.message || 'Không tìm thấy mã IMEI/Serial này.');
+              } finally {
+                setIsLookingUpWarranty(false);
+              }
+            }}
+            className="flex items-center gap-2 w-full sm:w-auto"
+          >
+            <input
+              type="text"
+              value={warrantyImeiInput}
+              onChange={(e) => setWarrantyImeiInput(e.target.value)}
+              placeholder="Nhập mã IMEI 15 số..."
+              className="flex-1 sm:w-52 h-9 px-3 rounded-lg bg-surface-soft border border-hairline text-xs font-mono text-ink focus:outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={isLookingUpWarranty}
+              className="btn-marketing h-9 px-4 rounded-lg text-xs font-bold shrink-0 disabled:opacity-50"
+            >
+              {isLookingUpWarranty ? 'Đang tra...' : 'Kiểm tra'}
+            </button>
+          </form>
+        </div>
+
+        {warrantyError && (
+          <div className="text-xs text-critical bg-critical/10 border border-critical/25 rounded-lg px-3 py-2">
+            {warrantyError}
+          </div>
+        )}
+
+        {warrantyResult && (
+          <div className="p-3.5 rounded-xl bg-surface-soft border border-hairline-soft text-xs grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <span className="text-[11px] text-steel block">Thiết bị</span>
+              <strong className="text-ink-deep">{warrantyResult.productName}</strong>
+              <span className="block text-[11px] text-steel font-mono">{warrantyResult.sku}</span>
+            </div>
+            <div>
+              <span className="text-[11px] text-steel block">IMEI / Serial</span>
+              <strong className="font-mono text-ink-deep">{warrantyResult.imeiCode}</strong>
+              <span className="block text-[11px] text-steel">Gói BH: {warrantyResult.warrantyMonths} tháng</span>
+            </div>
+            <div>
+              <span className="text-[11px] text-steel block">Tình trạng bảo hành</span>
+              {warrantyResult.isWarrantyActive ? (
+                <strong className="text-success">
+                  Còn bảo hành ({warrantyResult.remainingDays} ngày)
+                </strong>
+              ) : (
+                <strong className="text-steel">
+                  {warrantyResult.warrantyExpiresAt ? 'Đã hết hạn bảo hành' : 'Chưa kích hoạt'}
+                </strong>
+              )}
+              {warrantyResult.warrantyExpiresAt && (
+                <span className="block text-[11px] text-steel">
+                  Hết hạn: {warrantyResult.warrantyExpiresAt.split('T')[0]}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
       
       {isJustCreated && (
         <div className="p-4 bg-surface-soft border border-success/30 rounded-xl text-xs text-charcoal flex items-start gap-3">
@@ -1506,10 +1601,10 @@ export const OrderTrackingPage: React.FC = () => {
 
               return (
               <div className="py-2 overflow-x-auto">
-                <div className="grid grid-cols-5 gap-2 text-center relative min-w-[460px] sm:min-w-0 py-3 overflow-hidden">
+                <div className="grid grid-cols-6 gap-2 text-center relative min-w-[540px] sm:min-w-0 py-3 overflow-hidden">
                   <div
                     aria-hidden="true"
-                    className="block absolute top-7 left-[10%] right-[10%] h-0.5 bg-hairline-soft rounded-full overflow-hidden z-0"
+                    className="block absolute top-7 left-[8.33%] right-[8.33%] h-0.5 bg-hairline-soft rounded-full overflow-hidden z-0"
                   >
                     <div
                       style={{
@@ -1522,13 +1617,13 @@ export const OrderTrackingPage: React.FC = () => {
                     <>
                       <div
                         aria-hidden="true"
-                        className="block absolute top-7 left-[70%] right-[10%] h-1 -translate-y-[1px] rounded-full overflow-hidden z-[1] pointer-events-none"
+                        className="block absolute top-7 left-[75%] right-[8.33%] h-1 -translate-y-[1px] rounded-full overflow-hidden z-[1] pointer-events-none"
                       >
                         <div className="ng-shipping-progress h-full w-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-500 rounded-full" />
                       </div>
                       <div
                         aria-hidden="true"
-                        className="absolute top-7 -translate-y-1/2 left-[70%] right-[10%] h-6 pointer-events-none z-[5]"
+                        className="absolute top-7 -translate-y-1/2 left-[75%] right-[8.33%] h-6 pointer-events-none z-[5]"
                       >
                         <div className="ng-shipping-truck absolute inset-0">
                           <div className="absolute top-0 left-0 -ml-3 flex items-center justify-center w-6 h-6 rounded-full bg-canvas text-primary border border-primary/40 shadow-xs">
@@ -2026,6 +2121,19 @@ export const OrderTrackingPage: React.FC = () => {
                             {item.colorSnapshot}{item.romSnapshot ? ` - ${item.romSnapshot}` : ''} | Mã sản phẩm: <span className="font-mono">{item.skuSnapshot}</span>
                           </div>
                           <div className="text-[11px] text-steel">Số lượng: x{item.quantity}</div>
+                          {item.imeiCodes && item.imeiCodes.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                              <span className="text-[10px] font-semibold text-steel">IMEI:</span>
+                              {item.imeiCodes.map((code) => (
+                                <span
+                                  key={code}
+                                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-canvas border border-hairline-soft text-ink-deep"
+                                >
+                                  {code}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-1 sm:pt-0 flex-wrap">
@@ -2214,7 +2322,8 @@ export const OrderTrackingPage: React.FC = () => {
                 {orderFilterTab === 'ALL' && 'Chưa có đơn hàng nào'}
                 {orderFilterTab === 'WAITING_CONFIRMATION' && 'Không có đơn hàng nào đang chờ xác nhận'}
                 {orderFilterTab === 'PREPARING' && 'Không có đơn hàng nào đang chờ lấy hàng'}
-                {orderFilterTab === 'SHIPPING' && 'Không có đơn hàng nào đang chờ giao hàng'}
+                {orderFilterTab === 'PICKED_UP' && 'Không có đơn hàng nào đã lấy hàng'}
+                {orderFilterTab === 'SHIPPING' && 'Không có đơn hàng nào đang giao hàng'}
                 {orderFilterTab === 'COMPLETED' && 'Chưa có đơn hàng nào đã giao hoàn tất'}
                 {orderFilterTab === 'RETURNS' && 'Không có đơn hàng nào trong mục trả hàng'}
                 {orderFilterTab === 'CANCELLED' && 'Không có đơn hàng nào đã hủy'}
