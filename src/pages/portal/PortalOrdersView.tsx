@@ -222,6 +222,20 @@ export const PortalOrdersView: React.FC = () => {
   const [shipments, setShipments] = useState<PortalShipment[]>([]);
   const [returnRequests, setReturnRequests] = useState<PortalReturnRequest[]>([]);
   const [pipelineSummary, setPipelineSummary] = useState<OrderPipelineSummary | null>(null);
+  const [packImeiModal, setPackImeiModal] = useState<{
+    mode: 'PREPARE' | 'PACK_EXPORT';
+    order: OrderDetail;
+    items: Array<{
+      orderItemId: number;
+      variantId: number;
+      productName: string;
+      sku: string;
+      quantity: number;
+      availableImeis: string[];
+    }>;
+    selectedByVariant: Record<number, string[]>;
+    isSubmitting: boolean;
+  } | null>(null);
   const [totalItems, setTotalItems] = useState<number>(0);
   const [totalBackendOrders, setTotalBackendOrders] = useState<number | null>(null);
 
@@ -555,18 +569,71 @@ export const PortalOrdersView: React.FC = () => {
         apiMsg = res.message;
       }
       else if (nextStatus === 'PREPARING') {
+        const reqs = await orderService.getOrderImeiRequirements(orderId).catch(() => []);
+        const needsImei = reqs.filter(
+          (r) => r.trackImei && (r.assignedImeis?.length || 0) < (r.quantity || 1)
+        );
+        if (needsImei.length > 0 && targetOrder) {
+          const selectedByVariant: Record<number, string[]> = {};
+          needsImei.forEach((r) => {
+            selectedByVariant[r.variantId] = (r.availableImeis || []).slice(0, r.quantity || 1);
+          });
+          setPackImeiModal({
+            mode: 'PREPARE',
+            order: targetOrder,
+            items: needsImei.map((r) => ({
+              orderItemId: r.orderItemId,
+              variantId: r.variantId,
+              productName: r.productName,
+              sku: r.sku,
+              quantity: r.quantity,
+              availableImeis: r.availableImeis || [],
+            })),
+            selectedByVariant,
+            isSubmitting: false,
+          });
+          return;
+        }
         const res = await orderService.prepareOrder(orderId);
         apiSuccess = res.success;
         apiMsg = res.message;
       }
       else if (nextStatus === 'SHIPPING') {
-        const res = await orderService.packExportOrder(orderId, {
-          packageWeightGrams: 650,
-          exportNote: 'Đã dán niêm phong bảo hành và bọc bóng khí 4 lớp',
-          assignedShipper: existingCarrier || undefined
-        });
-        apiSuccess = res?.success ?? true;
-        apiMsg = res?.message || '';
+        try {
+          const res = await orderService.packExportOrder(orderId, {
+            packageWeightGrams: 650,
+            exportNote: 'Đã dán niêm phong bảo hành và bọc bóng khí 4 lớp',
+            assignedShipper: existingCarrier || undefined
+          });
+          apiSuccess = res?.success ?? true;
+          apiMsg = res?.message || '';
+        } catch (packErr: any) {
+          const msg = String(packErr?.message || '');
+          if (msg.toLowerCase().includes('imei') && targetOrder) {
+            const reqs = await orderService.getOrderImeiRequirements(orderId).catch(() => []);
+            const needsImei = reqs.filter((r) => r.trackImei);
+            const selectedByVariant: Record<number, string[]> = {};
+            needsImei.forEach((r) => {
+              selectedByVariant[r.variantId] = (r.availableImeis || []).slice(0, r.quantity || 1);
+            });
+            setPackImeiModal({
+              mode: 'PACK_EXPORT',
+              order: targetOrder,
+              items: needsImei.map((r) => ({
+                orderItemId: r.orderItemId,
+                variantId: r.variantId,
+                productName: r.productName,
+                sku: r.sku,
+                quantity: r.quantity,
+                availableImeis: r.availableImeis || [],
+              })),
+              selectedByVariant,
+              isSubmitting: false,
+            });
+            return;
+          }
+          throw packErr;
+        }
       }
       // Đồng bộ hoàn tất giao hàng xuống Vận đơn Backend
       else if (nextStatus === 'COMPLETED') {
@@ -1894,7 +1961,21 @@ export const PortalOrdersView: React.FC = () => {
                                       <Package size={14} className="text-slate-400" />
                                     )}
                                   </div>
-                                  <strong className="text-slate-900 text-xs">{it.productNameSnapshot}</strong>
+                                  <div>
+                                    <strong className="text-slate-900 text-xs block">{it.productNameSnapshot}</strong>
+                                    {it.imeiCodes && it.imeiCodes.length > 0 && (
+                                      <div className="flex flex-wrap gap-1 mt-1">
+                                        {it.imeiCodes.map((code) => (
+                                          <span
+                                            key={code}
+                                            className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                          >
+                                            IMEI: {code}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                               </td>
                               <td className="p-2.5 font-mono text-slate-600 text-[11px]">{it.skuSnapshot}</td>
@@ -2472,7 +2553,14 @@ export const PortalOrdersView: React.FC = () => {
                     {viewFormModal.order.items.map(it => (
                       <tr key={it.orderItemId}>
                         <td className="p-2 border-r border-slate-300 font-mono">{it.skuSnapshot}</td>
-                        <td className="p-2 border-r border-slate-300 font-medium">{it.productNameSnapshot} ({it.colorSnapshot} - {it.romSnapshot})</td>
+                        <td className="p-2 border-r border-slate-300 font-medium">
+                          <div>{it.productNameSnapshot} ({it.colorSnapshot} - {it.romSnapshot})</div>
+                          {it.imeiCodes && it.imeiCodes.length > 0 && (
+                            <div className="font-mono text-[10px] text-slate-600 mt-0.5">
+                              IMEI: {it.imeiCodes.join(', ')}
+                            </div>
+                          )}
+                        </td>
                         <td className="p-2 border-r border-slate-300 text-center font-bold">{it.quantity}</td>
                         <td className="p-2 text-right font-mono">{formatVND(it.unitPrice)}</td>
                       </tr>
@@ -2516,6 +2604,139 @@ export const PortalOrdersView: React.FC = () => {
                 className="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-900 transition"
               >
                 Đóng
+              </button>
+            </div>
+          </>
+        )}
+      </AccessibleModal>
+
+      {/* Modal chọn / quét IMEI khi đóng gói xuất kho */}
+      <AccessibleModal
+        isOpen={Boolean(packImeiModal)}
+        onClose={() => !packImeiModal?.isSubmitting && setPackImeiModal(null)}
+        labelledBy="pack-imei-modal-title"
+        className="max-w-lg w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-4 text-xs"
+      >
+        {packImeiModal && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 id="pack-imei-modal-title" className="font-bold text-sm text-slate-900">
+                {packImeiModal.mode === 'PREPARE'
+                  ? `Chọn IMEI chuẩn bị hàng cho đơn #${packImeiModal.order.orderCode}`
+                  : `Chọn IMEI xuất kho cho đơn #${packImeiModal.order.orderCode}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => !packImeiModal.isSubmitting && setPackImeiModal(null)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="space-y-3 max-h-80 overflow-y-auto">
+              {packImeiModal.items.map((it) => {
+                const available = it.availableImeis || [];
+                const selected = packImeiModal.selectedByVariant[it.variantId] || [];
+                return (
+                  <div key={it.orderItemId} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-bold text-slate-800 block">{it.productName}</span>
+                        <span className="font-mono text-[10px] text-slate-500">{it.sku}</span>
+                      </div>
+                      <span className="font-mono text-[11px] font-bold text-primary shrink-0">
+                        Đã chọn: {selected.length}/{it.quantity}
+                      </span>
+                    </div>
+                    {available.length === 0 ? (
+                      <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
+                        Kho hiện chưa có IMEI IN_STOCK cho SKU {it.sku}. Vui lòng vào Kho &rarr; Quản lý IMEI để nhập trước.
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {available.map((code) => {
+                          const checked = selected.includes(code);
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => {
+                                setPackImeiModal((prev) => {
+                                  if (!prev) return prev;
+                                  const curr = prev.selectedByVariant[it.variantId] || [];
+                                  const next = checked
+                                    ? curr.filter((c) => c !== code)
+                                    : curr.length < it.quantity
+                                    ? [...curr, code]
+                                    : [...curr.slice(1), code];
+                                  return {
+                                    ...prev,
+                                    selectedByVariant: { ...prev.selectedByVariant, [it.variantId]: next },
+                                  };
+                                });
+                              }}
+                              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border transition ${
+                                checked
+                                  ? 'bg-primary text-white border-primary font-bold'
+                                  : 'bg-white text-slate-700 border-slate-200 hover:border-primary'
+                              }`}
+                            >
+                              {code}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={packImeiModal.isSubmitting}
+                onClick={() => setPackImeiModal(null)}
+                className="px-4 py-2 rounded-lg border border-slate-200 font-semibold text-slate-600"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={packImeiModal.isSubmitting}
+                onClick={async () => {
+                  setPackImeiModal((p) => (p ? { ...p, isSubmitting: true } : p));
+                  try {
+                    const itemImeis = Object.entries(packImeiModal.selectedByVariant)
+                      .filter(([, codes]) => codes.length > 0)
+                      .map(([vid, codes]) => ({ variantId: Number(vid), imeiCodes: codes }));
+                    const res =
+                      packImeiModal.mode === 'PREPARE'
+                        ? await orderService.prepareOrder(packImeiModal.order.orderId, {
+                            note: 'Đã chọn IMEI & chuẩn bị đóng gói hàng',
+                            itemImeis,
+                          })
+                        : await orderService.packExportOrder(packImeiModal.order.orderId, {
+                            packageWeightGrams: 650,
+                            exportNote: 'Đã quét IMEI & đóng gói xuất kho MB03',
+                            itemImeis,
+                          });
+                    setBulkActionFeedback(`✓ ${res.message}`);
+                    setPackImeiModal(null);
+                    await loadAdminOrders();
+                  } catch (err: any) {
+                    useToastStore.getState().showToast(err?.message || 'Xác nhận IMEI thất bại.', 'error');
+                    setPackImeiModal((p) => (p ? { ...p, isSubmitting: false } : p));
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-deep text-white font-bold"
+              >
+                {packImeiModal.isSubmitting
+                  ? 'Đang xử lý...'
+                  : packImeiModal.mode === 'PREPARE'
+                  ? 'Xác nhận Chuẩn bị hàng & Gán IMEI'
+                  : 'Xác nhận xuất kho IMEI'}
               </button>
             </div>
           </>

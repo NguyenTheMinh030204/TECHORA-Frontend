@@ -523,10 +523,39 @@ export const orderService = {
    * POST /api/v1/admin/orders/{id}/prepare
    * Chuyển trạng thái sang Đang chuẩn bị hàng (PREPARING) & Đẩy sang Vận đơn
    */
-  async prepareOrder(orderId: number): Promise<OrderActionResult> {
+  async getOrderImeiRequirements(orderId: number): Promise<Array<{
+    orderItemId: number;
+    variantId: number;
+    productName: string;
+    sku: string;
+    quantity: number;
+    trackImei: boolean;
+    assignedImeis: string[];
+    availableImeis: string[];
+  }>> {
+    const res = await apiClient.get<ApiEnvelope<Array<{
+      orderItemId: number;
+      variantId: number;
+      productName: string;
+      sku: string;
+      quantity: number;
+      trackImei: boolean;
+      assignedImeis: string[];
+      availableImeis: string[];
+    }>>>(`/admin/orders/${orderId}/imei-requirements`);
+    return Array.isArray(res.data?.data) ? res.data.data : [];
+  },
+
+  async prepareOrder(
+    orderId: number,
+    payload?: { note?: string; itemImeis?: Array<{ variantId: number; imeiCodes: string[] }> }
+  ): Promise<OrderActionResult> {
     try {
       const res = await apiClient.post<ApiEnvelope<Record<string, unknown>>>(
-        `/admin/orders/${orderId}/prepare`
+        `/admin/orders/${orderId}/prepare`,
+        payload && (payload.note || (payload.itemImeis && payload.itemImeis.length > 0))
+          ? payload
+          : undefined
       );
       return {
         success: res.data?.success ?? true,
@@ -547,6 +576,7 @@ export const orderService = {
     packageWeightGrams?: number;
     exportNote?: string;
     assignedShipper?: string;
+    itemImeis?: Array<{ variantId: number; imeiCodes: string[] }>;
   }): Promise<OrderActionResult> {
     try {
       const assignedShipper = payload?.assignedShipper?.trim();
@@ -556,6 +586,7 @@ export const orderService = {
           packageWeightGrams: payload?.packageWeightGrams || 650,
           exportNote: payload?.exportNote || 'Đã dán niêm phong bảo hành và bọc bóng khí 4 lớp',
           ...(assignedShipper ? { assignedShipper } : {}),
+          ...(payload?.itemImeis && payload.itemImeis.length > 0 ? { itemImeis: payload.itemImeis } : {}),
         }
       );
 

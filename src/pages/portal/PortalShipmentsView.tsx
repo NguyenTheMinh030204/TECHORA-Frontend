@@ -670,6 +670,18 @@ export const PortalShipmentsView: React.FC = () => {
                         <div className="text-[11px] text-slate-500">
                           Đơn: <strong className="font-mono text-slate-800 font-bold">#{ship.orderCode}</strong>
                         </div>
+                        {ship.imeiCodes && ship.imeiCodes.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-0.5 max-w-[210px]">
+                            {ship.imeiCodes.map((code) => (
+                              <span
+                                key={code}
+                                className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              >
+                                IMEI: {code}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </td>
 

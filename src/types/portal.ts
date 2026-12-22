@@ -195,6 +195,7 @@ export interface PortalShipment {
   orderStatus?: string;
   updatedBy?: string;
   updatedAt: string;
+  imeiCodes?: string[] | null;
 }
 
 // Bảng FAQs (Bảng 24 Database)

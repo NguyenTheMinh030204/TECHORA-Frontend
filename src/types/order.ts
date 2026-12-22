@@ -23,6 +23,7 @@ export interface OrderItemSnapshot {
   quantity: number;
   lineTotal: number;
   imageUrl: string;
+  imeiCodes?: string[] | null;
 }
 
 export interface OrderStatusHistoryItem {

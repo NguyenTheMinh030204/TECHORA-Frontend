@@ -79,6 +79,7 @@ export const mapAdminShipmentDto = (b: any): PortalShipment => ({
   orderStatus: b.orderStatus,
   updatedBy: b.updatedBy,
   updatedAt: b.updatedAt,
+  imeiCodes: Array.isArray(b.imeiCodes) ? b.imeiCodes : null,
 });
 
 export const shipmentService = {
