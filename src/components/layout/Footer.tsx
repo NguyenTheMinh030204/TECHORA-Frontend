@@ -39,7 +39,7 @@ const FOOTER_COLUMNS: FooterColumnGroup[] = [
     links: [
       { label: 'Câu hỏi thường gặp', to: '/faq' },
       { label: 'Tổng đài: 1800 6018', href: 'tel:18006018' },
-      { label: 'Email: hou.edu.vn', href: 'mailto:hou.edu.vn' },
+      { label: 'Email: theminh03022004@gmail.com', href: 'mailto:theminh03022004@gmail.com' },
       { label: 'Kho Hà Nội & TP.HCM' },
     ],
   },
