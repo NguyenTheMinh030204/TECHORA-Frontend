@@ -32,6 +32,7 @@ interface BackendOrderItemDto {
   quantity?: number;
   lineTotal?: number;
   imageUrl?: string;
+  imeiCodes?: string[] | null;
 }
 
 interface BackendStatusHistoryDto {
@@ -164,6 +165,7 @@ const mapBackendOrderToFrontend = (o: BackendOrderDto, existing?: OrderDetail): 
           quantity: Number(it.quantity || 1),
           lineTotal: Number(it.lineTotal ?? ((it.unitPrice || 0) * (it.quantity || 1))),
           imageUrl: it.imageUrl || '',
+          imeiCodes: Array.isArray(it.imeiCodes) ? it.imeiCodes : null,
         }))
       : (existing?.items || []),
     statusHistory: (Array.isArray(o.statusHistory) && o.statusHistory.length > 0)
@@ -532,6 +534,9 @@ export const orderService = {
     trackImei: boolean;
     assignedImeis: string[];
     availableImeis: string[];
+    unitPrice?: number;
+    color?: string | null;
+    rom?: string | null;
   }>> {
     const res = await apiClient.get<ApiEnvelope<Array<{
       orderItemId: number;
@@ -542,6 +547,9 @@ export const orderService = {
       trackImei: boolean;
       assignedImeis: string[];
       availableImeis: string[];
+      unitPrice?: number;
+      color?: string | null;
+      rom?: string | null;
     }>>>(`/admin/orders/${orderId}/imei-requirements`);
     return Array.isArray(res.data?.data) ? res.data.data : [];
   },

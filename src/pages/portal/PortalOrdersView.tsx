@@ -231,9 +231,13 @@ export const PortalOrdersView: React.FC = () => {
       productName: string;
       sku: string;
       quantity: number;
+      unitPrice: number;
+      color?: string | null;
+      rom?: string | null;
       availableImeis: string[];
     }>;
     selectedByVariant: Record<number, string[]>;
+    searchByVariant: Record<number, string>;
     isSubmitting: boolean;
   } | null>(null);
   const [totalItems, setTotalItems] = useState<number>(0);
@@ -587,9 +591,13 @@ export const PortalOrdersView: React.FC = () => {
               productName: r.productName,
               sku: r.sku,
               quantity: r.quantity,
+              unitPrice: Number(r.unitPrice || 0),
+              color: r.color,
+              rom: r.rom,
               availableImeis: r.availableImeis || [],
             })),
             selectedByVariant,
+            searchByVariant: {},
             isSubmitting: false,
           });
           return;
@@ -625,9 +633,13 @@ export const PortalOrdersView: React.FC = () => {
                 productName: r.productName,
                 sku: r.sku,
                 quantity: r.quantity,
+                unitPrice: Number(r.unitPrice || 0),
+                color: r.color,
+                rom: r.rom,
                 availableImeis: r.availableImeis || [],
               })),
               selectedByVariant,
+              searchByVariant: {},
               isSubmitting: false,
             });
             return;
@@ -2615,16 +2627,25 @@ export const PortalOrdersView: React.FC = () => {
         isOpen={Boolean(packImeiModal)}
         onClose={() => !packImeiModal?.isSubmitting && setPackImeiModal(null)}
         labelledBy="pack-imei-modal-title"
-        className="max-w-lg w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-4 text-xs"
+        className="max-w-2xl w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-4 text-xs"
       >
-        {packImeiModal && (
+        {packImeiModal && (() => {
+          const hasMissingSelection = packImeiModal.items.some(
+            (it) => (packImeiModal.selectedByVariant[it.variantId] || []).length < it.quantity
+          );
+          return (
           <>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 id="pack-imei-modal-title" className="font-bold text-sm text-slate-900">
-                {packImeiModal.mode === 'PREPARE'
-                  ? `Chọn IMEI chuẩn bị hàng cho đơn #${packImeiModal.order.orderCode}`
-                  : `Chọn IMEI xuất kho cho đơn #${packImeiModal.order.orderCode}`}
-              </h3>
+              <div>
+                <h3 id="pack-imei-modal-title" className="font-bold text-sm text-slate-900">
+                  {packImeiModal.mode === 'PREPARE'
+                    ? `Chọn IMEI chuẩn bị hàng cho đơn #${packImeiModal.order.orderCode}`
+                    : `Chọn IMEI xuất kho cho đơn #${packImeiModal.order.orderCode}`}
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Tìm kiếm theo mã IMEI, kiểm tra tên máy, giá bán và trạng thái trước khi xác nhận xuất đơn.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => !packImeiModal.isSubmitting && setPackImeiModal(null)}
@@ -2634,113 +2655,239 @@ export const PortalOrdersView: React.FC = () => {
               </button>
             </div>
 
-            <div className="space-y-3 max-h-80 overflow-y-auto">
+            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
               {packImeiModal.items.map((it) => {
                 const available = it.availableImeis || [];
                 const selected = packImeiModal.selectedByVariant[it.variantId] || [];
+                const searchTerm = (packImeiModal.searchByVariant[it.variantId] || '').trim().toLowerCase();
+                const variantMeta = [it.color, it.rom].filter(Boolean).join(' • ');
+                const filteredImeis = available.filter((code) => {
+                  if (!searchTerm) return true;
+                  return (
+                    code.toLowerCase().includes(searchTerm) ||
+                    it.productName.toLowerCase().includes(searchTerm) ||
+                    it.sku.toLowerCase().includes(searchTerm)
+                  );
+                });
+                const isEnough = selected.length >= it.quantity;
+
                 return (
-                  <div key={it.orderItemId} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="font-bold text-slate-800 block">{it.productName}</span>
-                        <span className="font-mono text-[10px] text-slate-500">{it.sku}</span>
+                  <div key={it.orderItemId} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <span className="font-bold text-slate-900 text-xs block">{it.productName}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                          <span className="font-mono">{it.sku}</span>
+                          {variantMeta && <span>• {variantMeta}</span>}
+                          <span>• Đơn giá: <strong className="text-slate-800 font-mono">{formatVND(it.unitPrice)}</strong></span>
+                          <span>• SL cần: <strong className="text-slate-800">{it.quantity}</strong></span>
+                        </div>
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-primary shrink-0">
-                        Đã chọn: {selected.length}/{it.quantity}
+                      <span
+                        className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-bold shrink-0 border ${
+                          isEnough
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {isEnough ? `✓ Đủ ${selected.length}/${it.quantity} IMEI` : `Cần chọn ${selected.length}/${it.quantity} IMEI`}
                       </span>
                     </div>
+
                     {available.length === 0 ? (
                       <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
                         Kho hiện chưa có IMEI IN_STOCK cho SKU {it.sku}. Vui lòng vào Kho &rarr; Quản lý IMEI để nhập trước.
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {available.map((code) => {
-                          const checked = selected.includes(code);
-                          return (
-                            <button
-                              key={code}
-                              type="button"
-                              onClick={() => {
-                                setPackImeiModal((prev) => {
-                                  if (!prev) return prev;
-                                  const curr = prev.selectedByVariant[it.variantId] || [];
-                                  const next = checked
-                                    ? curr.filter((c) => c !== code)
-                                    : curr.length < it.quantity
-                                    ? [...curr, code]
-                                    : [...curr.slice(1), code];
-                                  return {
-                                    ...prev,
-                                    selectedByVariant: { ...prev.selectedByVariant, [it.variantId]: next },
-                                  };
-                                });
+                      <>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="relative flex-1 min-w-[200px]">
+                            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                              type="text"
+                              value={packImeiModal.searchByVariant[it.variantId] || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setPackImeiModal((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        searchByVariant: { ...prev.searchByVariant, [it.variantId]: val },
+                                      }
+                                    : prev
+                                );
                               }}
-                              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border transition ${
-                                checked
-                                  ? 'bg-primary text-white border-primary font-bold'
-                                  : 'bg-white text-slate-700 border-slate-200 hover:border-primary'
-                              }`}
+                              placeholder={`Tìm nhanh trong ${available.length} IMEI khả dụng...`}
+                              className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-primary"
+                            />
+                          </div>
+                          {selected.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPackImeiModal((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        selectedByVariant: { ...prev.selectedByVariant, [it.variantId]: [] },
+                                      }
+                                    : prev
+                                )
+                              }
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600"
                             >
-                              {code}
+                              Bỏ chọn
                             </button>
-                          );
-                        })}
-                      </div>
+                          )}
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                          <div className="grid grid-cols-12 gap-2 px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <div className="col-span-4">Mã IMEI / Serial</div>
+                            <div className="col-span-4">Tên máy</div>
+                            <div className="col-span-2 text-right">Đơn giá</div>
+                            <div className="col-span-2 text-right">Trạng thái</div>
+                          </div>
+                          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                            {filteredImeis.length === 0 ? (
+                              <div className="p-4 text-center text-slate-400 text-[11px]">
+                                Không tìm thấy IMEI khớp với "{packImeiModal.searchByVariant[it.variantId]}".
+                              </div>
+                            ) : (
+                              filteredImeis.map((code) => {
+                                const checked = selected.includes(code);
+                                return (
+                                  <button
+                                    key={code}
+                                    type="button"
+                                    onClick={() => {
+                                      setPackImeiModal((prev) => {
+                                        if (!prev) return prev;
+                                        const curr = prev.selectedByVariant[it.variantId] || [];
+                                        const next = checked
+                                          ? curr.filter((c) => c !== code)
+                                          : curr.length < it.quantity
+                                          ? [...curr, code]
+                                          : [...curr.slice(1), code];
+                                        return {
+                                          ...prev,
+                                          selectedByVariant: { ...prev.selectedByVariant, [it.variantId]: next },
+                                        };
+                                      });
+                                    }}
+                                    className={`w-full grid grid-cols-12 gap-2 items-center px-3 py-2 text-left transition ${
+                                      checked
+                                        ? 'bg-emerald-50/80 hover:bg-emerald-50'
+                                        : 'bg-white hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    <div className="col-span-4 flex items-center gap-2 min-w-0">
+                                      <span
+                                        className={`w-4 h-4 rounded flex items-center justify-center border text-[10px] font-bold shrink-0 ${
+                                          checked
+                                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                                            : 'bg-white border-slate-300 text-transparent'
+                                        }`}
+                                      >
+                                        ✓
+                                      </span>
+                                      <span className={`font-mono text-[11px] truncate ${checked ? 'font-bold text-emerald-900' : 'font-semibold text-slate-800'}`}>
+                                        {code}
+                                      </span>
+                                    </div>
+                                    <div className="col-span-4 min-w-0">
+                                      <span className="text-[11px] text-slate-700 font-medium block truncate">
+                                        {it.productName}
+                                      </span>
+                                      {variantMeta && (
+                                        <span className="text-[10px] text-slate-400 block truncate">{variantMeta}</span>
+                                      )}
+                                    </div>
+                                    <div className="col-span-2 text-right font-mono text-[11px] font-semibold text-slate-700">
+                                      {formatVND(it.unitPrice)}
+                                    </div>
+                                    <div className="col-span-2 text-right">
+                                      {checked ? (
+                                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                          Đang chọn
+                                        </span>
+                                      ) : (
+                                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                          Trong kho
+                                        </span>
+                                      )}
+                                    </div>
+                                  </button>
+                                );
+                              })
+                            )}
+                          </div>
+                        </div>
+                      </>
                     )}
                   </div>
                 );
               })}
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={packImeiModal.isSubmitting}
-                onClick={() => setPackImeiModal(null)}
-                className="px-4 py-2 rounded-lg border border-slate-200 font-semibold text-slate-600"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={packImeiModal.isSubmitting}
-                onClick={async () => {
-                  setPackImeiModal((p) => (p ? { ...p, isSubmitting: true } : p));
-                  try {
-                    const itemImeis = Object.entries(packImeiModal.selectedByVariant)
-                      .filter(([, codes]) => codes.length > 0)
-                      .map(([vid, codes]) => ({ variantId: Number(vid), imeiCodes: codes }));
-                    const res =
-                      packImeiModal.mode === 'PREPARE'
-                        ? await orderService.prepareOrder(packImeiModal.order.orderId, {
-                            note: 'Đã chọn IMEI & chuẩn bị đóng gói hàng',
-                            itemImeis,
-                          })
-                        : await orderService.packExportOrder(packImeiModal.order.orderId, {
-                            packageWeightGrams: 650,
-                            exportNote: 'Đã quét IMEI & đóng gói xuất kho MB03',
-                            itemImeis,
-                          });
-                    setBulkActionFeedback(`✓ ${res.message}`);
-                    setPackImeiModal(null);
-                    await loadAdminOrders();
-                  } catch (err: any) {
-                    useToastStore.getState().showToast(err?.message || 'Xác nhận IMEI thất bại.', 'error');
-                    setPackImeiModal((p) => (p ? { ...p, isSubmitting: false } : p));
-                  }
-                }}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-deep text-white font-bold"
-              >
-                {packImeiModal.isSubmitting
-                  ? 'Đang xử lý...'
-                  : packImeiModal.mode === 'PREPARE'
-                  ? 'Xác nhận Chuẩn bị hàng & Gán IMEI'
-                  : 'Xác nhận xuất kho IMEI'}
-              </button>
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+              <div className="text-[11px]">
+                {hasMissingSelection ? (
+                  <span className="text-amber-700 font-semibold">Vui lòng chọn đủ số lượng IMEI cho tất cả sản phẩm trước khi xác nhận.</span>
+                ) : (
+                  <span className="text-emerald-700 font-semibold">Đã chọn đủ IMEI, sẵn sàng gán vào đơn hàng.</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={packImeiModal.isSubmitting}
+                  onClick={() => setPackImeiModal(null)}
+                  className="px-4 py-2 rounded-lg border border-slate-200 font-semibold text-slate-600"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  disabled={packImeiModal.isSubmitting || hasMissingSelection}
+                  onClick={async () => {
+                    setPackImeiModal((p) => (p ? { ...p, isSubmitting: true } : p));
+                    try {
+                      const itemImeis = Object.entries(packImeiModal.selectedByVariant)
+                        .filter(([, codes]) => codes.length > 0)
+                        .map(([vid, codes]) => ({ variantId: Number(vid), imeiCodes: codes }));
+                      const res =
+                        packImeiModal.mode === 'PREPARE'
+                          ? await orderService.prepareOrder(packImeiModal.order.orderId, {
+                              note: 'Đã chọn IMEI & chuẩn bị đóng gói hàng',
+                              itemImeis,
+                            })
+                          : await orderService.packExportOrder(packImeiModal.order.orderId, {
+                              packageWeightGrams: 650,
+                              exportNote: 'Đã quét IMEI & đóng gói xuất kho MB03',
+                              itemImeis,
+                            });
+                      setBulkActionFeedback(`✓ ${res.message}`);
+                      setPackImeiModal(null);
+                      await loadAdminOrders();
+                    } catch (err: any) {
+                      useToastStore.getState().showToast(err?.message || 'Xác nhận IMEI thất bại.', 'error');
+                      setPackImeiModal((p) => (p ? { ...p, isSubmitting: false } : p));
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-deep disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold"
+                >
+                  {packImeiModal.isSubmitting
+                    ? 'Đang xử lý...'
+                    : packImeiModal.mode === 'PREPARE'
+                    ? 'Xác nhận Chuẩn bị hàng & Gán IMEI'
+                    : 'Xác nhận xuất kho IMEI'}
+                </button>
+              </div>
             </div>
           </>
-        )}
+          );
+        })()}
       </AccessibleModal>
 
     </div>

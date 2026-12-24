@@ -2412,6 +2412,19 @@ export const OrderTrackingPage: React.FC = () => {
                               <div className="text-[11px] text-steel">
                                 Màu: <span>{it.colorSnapshot}</span>{it.romSnapshot ? <> • Dung lượng: <span>{it.romSnapshot}</span></> : null} • SL: <strong>x{it.quantity}</strong>
                               </div>
+                              {it.imeiCodes && it.imeiCodes.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1 pt-1">
+                                  <span className="text-[10px] font-semibold text-steel">IMEI:</span>
+                                  {it.imeiCodes.map((code) => (
+                                    <span
+                                      key={code}
+                                      className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-canvas border border-hairline-soft text-ink-deep"
+                                    >
+                                      {code}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
 
