@@ -4,6 +4,7 @@ import { Bell, CheckCheck, Package, Tag, Info, ChevronRight } from 'lucide-react
 import { useNotificationStore } from '../../stores/notificationStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useStorefrontRevalidate } from '../../hooks/useStorefrontRevalidate';
+import { formatNotificationDate } from '../../services/notificationService';
 import { NotificationItem, NotificationType } from '../../types/notification';
 
 interface NotificationBellProps {
@@ -104,16 +105,6 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ christmasHea
     }
   };
 
-  const formatNotifDate = (dateStr: string) => {
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      return `${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, ${d.toLocaleDateString('vi-VN')}`;
-    } catch {
-      return dateStr;
-    }
-  };
-
   const latestFive = notifications.slice(0, 5);
 
   return (
@@ -210,7 +201,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ christmasHea
                       {item.content}
                     </p>
                     <div className="text-[10px] text-steel/80 pt-0.5 flex items-center justify-between">
-                      <span>{formatNotifDate(item.createdAt)}</span>
+                      <span>{formatNotificationDate(item.createdAt)}</span>
                       {item.orderCode && (
                         <span className="text-primary font-mono font-bold group-hover:underline">
                           #{item.orderCode}

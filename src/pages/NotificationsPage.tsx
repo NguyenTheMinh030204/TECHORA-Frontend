@@ -14,6 +14,7 @@ import {
 import { useNotificationStore } from '../stores/notificationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useStorefrontRevalidate } from '../hooks/useStorefrontRevalidate';
+import { formatNotificationDate } from '../services/notificationService';
 import { NotificationType } from '../types/notification';
 
 export const NotificationsPage: React.FC = () => {
@@ -64,20 +65,6 @@ export const NotificationsPage: React.FC = () => {
       }
     },
   });
-
-  const formatNotifDate = (dateStr: string) => {
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      return (
-        d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }) +
-        ', ' +
-        d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
-      );
-    } catch {
-      return dateStr;
-    }
-  };
 
   if (!isAuthenticated || !user) {
     return (
@@ -256,7 +243,7 @@ export const NotificationsPage: React.FC = () => {
 
                   <div className="flex items-center gap-3 text-[11px] text-steel/80 pt-1">
                     <span>
-                      {formatNotifDate(item.createdAt)}
+                      {formatNotificationDate(item.createdAt)}
                     </span>
 
                     {item.orderCode && (

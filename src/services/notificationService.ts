@@ -43,6 +43,34 @@ export interface NotificationFetchResult {
   unreadCount: number;
 }
 
+// Chuỗi ISO từ backend có thể thiếu hậu tố Z nên ép hiểu là UTC trước khi đổi sang giờ Việt Nam (+07)
+export const formatNotificationDate = (dateStr: string): string => {
+  try {
+    const trimmed = (dateStr || '').trim();
+    if (!trimmed) return '';
+    const hasTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+    const d = new Date(hasTz ? trimmed : `${trimmed}Z`);
+    if (isNaN(d.getTime())) return dateStr;
+    return (
+      d.toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Ho_Chi_Minh',
+      }) +
+      ', ' +
+      d.toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'Asia/Ho_Chi_Minh',
+      })
+    );
+  } catch {
+    return dateStr;
+  }
+};
+
 export const notificationService = {
   /**
    * API 13.3: GET /api/v1/notifications
