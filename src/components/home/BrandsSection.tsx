@@ -10,13 +10,19 @@ interface BrandsSectionProps {
   onClearBrands: () => void;
 }
 
+const FEATURED_BRAND_LIMIT = 14;
+
 export const BrandsSection: React.FC<BrandsSectionProps> = ({
   brands,
   selectedBrands,
   onToggleBrand,
   onClearBrands,
 }) => {
-  const visibleBrands = brands.filter((b) => b.isVisible !== false && b.name?.trim());
+  // Giới hạn 14 thương hiệu nổi bật (ưu tiên theo brandId để giữ các hãng điện thoại/laptop chủ lực) tạo đúng 2 hàng x 7 cột trên desktop
+  const visibleBrands = brands
+    .filter((b) => b.isVisible !== false && b.name?.trim())
+    .sort((a, b) => (a.brandId || Number.MAX_SAFE_INTEGER) - (b.brandId || Number.MAX_SAFE_INTEGER))
+    .slice(0, FEATURED_BRAND_LIMIT);
   if (visibleBrands.length === 0) return null;
 
   const isFiltered = selectedBrands.length > 0;
@@ -48,7 +54,7 @@ export const BrandsSection: React.FC<BrandsSectionProps> = ({
         )}
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2.5 sm:gap-3">
         {visibleBrands.map((brand) => {
           const logoSrc = resolveBrandLogo(brand.logoUrl, brand.name);
           const isActive = selectedSet.has(brand.name.toLowerCase());

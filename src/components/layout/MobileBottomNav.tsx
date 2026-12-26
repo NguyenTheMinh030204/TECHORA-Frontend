@@ -438,7 +438,7 @@ export const MobileBottomNav: React.FC = () => {
                   <div className="space-y-2">
                     <h5 className="font-bold text-ink-deep text-[11px] uppercase tracking-wider flex items-center gap-1">
                       <Layers size={12} className="text-steel" />
-                      <span>Danh mục con</span>
+                      <span>Dòng sản phẩm</span>
                     </h5>
                     <div className="flex flex-wrap gap-1.5">
                       {activeSubCategories.map((sub) => (
