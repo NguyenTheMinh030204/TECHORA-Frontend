@@ -1,6 +1,4 @@
 import React from 'react';
-import { useNoelStore } from '../../stores/noelStore';
-import { NoelSantaHatSvg } from './NoelOverlay';
 
 interface BrandLogoProps {
   showSubtitle?: boolean;
@@ -19,8 +17,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   subtitle = 'Thiết bị công nghệ chính hãng',
   forceDarkSurface = false,
 }) => {
-  const isNoel = useNoelStore((s) => s.isNoel);
-
   const symbolHeightClass = compact
     ? 'h-7 sm:h-9'
     : layout === 'stacked'
@@ -35,13 +31,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   const symbolNode = (
     <span className="techora-eagle-mark relative inline-flex items-center justify-center flex-shrink-0 transition-transform duration-200 ease-out">
-      {isNoel && (
-        <NoelSantaHatSvg
-          className={`${
-            compact ? 'w-6 h-4 -top-2.5' : 'w-7 h-5 -top-3'
-          } absolute left-1/2 -translate-x-1/2 pointer-events-none z-10 drop-shadow-xs`}
-        />
-      )}
       <span className="inline-flex items-center justify-center">
         {!forceDarkSurface && (
           <img

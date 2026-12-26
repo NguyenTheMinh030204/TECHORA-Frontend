@@ -20,29 +20,20 @@ import { FeaturedPhonesSection } from '../components/home/FeaturedPhonesSection'
 import { LaptopSection, TabletSection } from '../components/home/LaptopTabletSections';
 import { AccessoriesSection, ExtraCategorySection } from '../components/home/AccessoriesSection';
 import { NewAndBestSellerSection } from '../components/home/NewAndBestSellerSection';
-import { useNoelStore } from '../stores/noelStore';
 import { useStorefrontRevalidate } from '../hooks/useStorefrontRevalidate';
-import { NoelPineTreeSvg } from '../components/common/NoelOverlay';
 import {
-  Zap,
   ChevronRight,
   ChevronLeft,
-  Laptop,
 } from 'lucide-react';
 
 interface HeroBannerSlide {
   id: number;
   title: string;
-  subtitle: string;
-  tag: string;
-  bottomBadge: string;
-  bottomText: string;
   minioUrl: string;
   fallbackUrl: string;
+  imageClass: string;
   targetUrl: string;
-  ctaText: string;
   type: 'FLASH_SALE' | 'LAPTOP_PC' | string;
-  icon: typeof Zap;
 }
 
 interface BackendBannerDto {
@@ -59,35 +50,33 @@ const HERO_BANNERS: HeroBannerSlide[] = [
   {
     id: 1,
     title: 'GIỜ VÀNG FLASH SALE',
-    subtitle: 'Săn ưu đãi cực hấp dẫn – Đón công nghệ mới',
-    tag: 'Ưu đãi hôm nay',
-    bottomBadge: 'FLASH SALE',
-    bottomText: 'Giảm đến 50% • Cam kết chính hãng 100% • Giữ giá 30 phút',
     minioUrl: '/banners/banner1.jpg',
     fallbackUrl: '/banners/banner1.png',
+    imageClass: 'object-[center_70%]',
     targetUrl: '/products?sale=true',
-    ctaText: 'Săn Flash Sale ngay',
     type: 'FLASH_SALE',
-    icon: Zap,
   },
   {
     id: 2,
     title: 'Laptop hiệu năng cao',
-    subtitle: 'Hiệu năng vượt trội • Phục vụ học tập và công việc',
-    tag: 'Đón đầu công nghệ',
-    bottomBadge: 'HIỆU NĂNG CAO',
-    bottomText: 'Trả góp 0% lãi suất • Bảo hành 24 tháng • Quà tặng tới 2.000.000đ',
     minioUrl: '/banners/banner2.jpg',
     fallbackUrl: '/banners/banner2.png',
+    imageClass: 'object-[58%_center]',
     targetUrl: '/products?category=laptop',
-    ctaText: 'Khám phá ngay',
     type: 'LAPTOP_PC',
-    icon: Laptop,
+  },
+  {
+    id: 3,
+    title: 'Điện thoại & Phụ kiện TECHORA',
+    minioUrl: '/banners/banner3.jpg',
+    fallbackUrl: '/banners/banner3.png',
+    imageClass: 'object-[center_47%]',
+    targetUrl: '/products?category=phone',
+    type: 'PHONE_ACCESSORY',
   },
 ];
 
 export const HomePage: React.FC = () => {
-  const isNoel = useNoelStore((s) => s.isNoel);
   const [products, setProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
@@ -132,27 +121,23 @@ export const HomePage: React.FC = () => {
             HERO_BANNERS.find((hb) => hb.type === b.type || hb.id === Number(b.id)) ||
             HERO_BANNERS[idx % HERO_BANNERS.length];
           const bannerType = b.type || fallback.type;
-          const isFlash = bannerType === 'FLASH_SALE';
           return {
             id: Number(b.id) || idx + 1,
             title: b.title || fallback.title,
-            subtitle: b.subtitle || fallback.subtitle,
-            tag: fallback.tag,
-            bottomBadge: isFlash
-              ? 'FLASH SALE'
-              : bannerType === 'LAPTOP_PC'
-              ? 'HIỆU NĂNG CAO'
-              : (b.title || fallback.bottomBadge),
-            bottomText: b.subtitle || fallback.bottomText,
-            minioUrl: b.imageUrl || fallback.minioUrl,
+            minioUrl: fallback.minioUrl,
             fallbackUrl: fallback.fallbackUrl,
+            imageClass: fallback.imageClass,
             targetUrl: b.targetUrl || fallback.targetUrl,
-            ctaText: b.ctaText || fallback.ctaText,
             type: bannerType,
-            icon: isFlash ? Zap : Laptop,
           };
         });
-        setBanners(mappedBanners);
+        // Bổ sung slide mặc định còn thiếu nếu backend chưa cập nhật đủ danh sách banner mới
+        const existingTypes = new Set(mappedBanners.map((b) => b.type));
+        const mergedBanners = [
+          ...mappedBanners,
+          ...HERO_BANNERS.filter((hb) => !existingTypes.has(hb.type)),
+        ];
+        setBanners(mergedBanners);
         setCurrentBannerSlide(0);
       }
       let mergedProducts = [...allProducts];
@@ -301,7 +286,7 @@ export const HomePage: React.FC = () => {
       {/* Hero Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
         <div 
-          className="relative rounded-2xl overflow-hidden group select-none bg-[#991B1B] ring-1 ring-amber-300/45 shadow-md"
+          className="relative rounded-2xl overflow-hidden group select-none ring-1 ring-amber-300/45 shadow-md"
           onMouseEnter={() => setIsBannerHovered(true)}
           onMouseLeave={() => setIsBannerHovered(false)}
           onFocus={() => setIsBannerFocused(true)}
@@ -315,115 +300,48 @@ export const HomePage: React.FC = () => {
             className="flex transition-transform duration-700 ease-in-out"
             style={{ transform: `translateX(-${currentBannerSlide * 100}%)` }}
           >
-            {banners.map((banner, bannerIdx) => {
-              const Icon = banner.icon;
-              const resolvedBannerSrc = bannerIdx % 2 === 0 ? '/banners/banner1.jpg' : '/banners/banner2.jpg';
-              return (
-                <div
-                  key={banner.id}
-                  className="w-full flex-shrink-0 flex flex-col overflow-hidden bg-[#991B1B]"
+            {banners.map((banner, bannerIdx) => (
+              <div
+                key={banner.id}
+                className="relative w-full aspect-[2/1] flex-shrink-0 overflow-hidden"
+              >
+                <Link
+                  to={banner.targetUrl}
+                  aria-label={banner.title}
+                  className="block w-full h-full cursor-pointer"
                 >
-                  {/* Ảnh Banner giữ nguyên tỉ lệ 100%, không bị zoom/cắt viền */}
+                  <img
+                    key={banner.id}
+                    src={banner.minioUrl}
+                    alt={banner.title}
+                    loading="eager"
+                    decoding={bannerIdx === 0 ? 'sync' : 'async'}
+                    className={`w-full h-full object-cover block select-none ${banner.imageClass}`}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (banner.fallbackUrl && !img.dataset.fallbackApplied) {
+                        img.dataset.fallbackApplied = '1';
+                        img.src = banner.fallbackUrl;
+                      }
+                    }}
+                  />
+                </Link>
+
+                <div className="absolute z-10 right-[102px] sm:right-auto sm:left-[73%] sm:-translate-x-1/2 bottom-[2.5%] sm:bottom-[4%]">
                   <Link
                     to={banner.targetUrl}
-                    aria-label={banner.title}
-                    className="block relative w-full bg-[#991B1B] overflow-hidden cursor-pointer"
+                    viewTransition
+                    aria-label={`Mua ngay - ${banner.title}`}
+                    className="ng-sheen-cta ng-tactile inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3.5 py-1 sm:px-7 sm:py-2.5 lg:px-8 lg:py-3 rounded-full bg-gradient-to-b from-[#FFF59D] via-[#FFD600] to-[#FF9800] hover:from-[#FFF9C4] hover:via-[#FFE033] hover:to-[#FFA726] text-[#5C0A0A] font-black text-[10px] sm:text-sm lg:text-base uppercase tracking-wider border-2 border-[#FFFDE7] shadow-[0_4px_0_#9A3412,0_12px_28px_rgba(0,0,0,0.85),0_0_26px_rgba(255,214,0,0.65)] transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] cursor-pointer whitespace-nowrap"
                   >
-                    <img
-                      key={`${banner.id}-${currentBannerSlide === bannerIdx ? 'active' : 'idle'}`}
-                      src={resolvedBannerSrc}
-                      alt={banner.title}
-                      width={1280}
-                      height={463}
-                      loading={bannerIdx === 0 ? 'eager' : 'lazy'}
-                      decoding={bannerIdx === 0 ? 'sync' : 'async'}
-                      className="w-full h-auto block select-none"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (banner.fallbackUrl && !img.dataset.fallbackApplied) {
-                          img.dataset.fallbackApplied = '1';
-                          img.src = banner.fallbackUrl;
-                        }
-                      }}
-                    />
+                    <span>Mua ngay</span>
+                    <span className="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 rounded-full bg-[#B91C1C] text-white shadow-sm">
+                      <ChevronRight size={14} strokeWidth={3} className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
+                    </span>
                   </Link>
-
-                  <div className="px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#B91C1C] border-t border-white/15">
-                    <div className="flex items-center gap-2.5 sm:gap-3 text-white flex-1 min-w-0 w-full md:w-auto">
-                      {isNoel ? (
-                        <NoelPineTreeSvg className="w-9 h-9 shrink-0" />
-                      ) : (
-                        <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 animate-pulse motion-reduce:animate-none ${
-                          banner.type === 'FLASH_SALE'
-                            ? 'bg-amber-400 text-[#0b1222]'
-                            : 'bg-[#FFFBEB] text-[#991B1B]'
-                        }`}>
-                          <Icon size={18} className={banner.type === 'FLASH_SALE' ? 'fill-[#0b1222]' : ''} />
-                        </span>
-                      )}
-
-                      <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-                        <span className={`text-xs sm:text-sm font-extrabold uppercase tracking-wide px-3 py-1 rounded-md shrink-0 flex items-center gap-1.5 ${
-                          banner.type === 'FLASH_SALE'
-                            ? 'bg-amber-400 text-[#0b1222]'
-                            : 'bg-[#FFFBEB] text-[#991B1B]'
-                        }`}>
-                          <span className="w-1.5 h-1.5 rounded-full animate-ping motion-reduce:animate-none bg-red-600" />
-                          {banner.bottomBadge}
-                        </span>
-                        <span className="text-sm sm:text-base font-bold uppercase tracking-wide text-white truncate">
-                          {banner.bottomText}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="hidden lg:flex items-center gap-2 px-3 shrink-0">
-                      {banners.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setCurrentBannerSlide(idx);
-                          }}
-                          aria-label={`Chuyển tới ảnh trình chiếu ${idx + 1}`}
-                          className={`relative h-2 rounded-full overflow-hidden transition-all duration-200 cursor-pointer ${
-                            currentBannerSlide === idx 
-                              ? 'w-9 bg-white/30' 
-                              : 'w-2 bg-white/45 hover:bg-white/85'
-                          }`}
-                        >
-                          {currentBannerSlide === idx && (
-                            <span
-                              key={`dot-progress-${currentBannerSlide}`}
-                              style={{ animationPlayState: isBannerAutoPaused ? 'paused' : 'running' }}
-                              className="ng-hero-progress absolute inset-0 bg-amber-400 rounded-full"
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="shrink-0 w-full md:w-auto">
-                      <Link
-                        to={banner.targetUrl}
-                        viewTransition
-                        className={`ng-sheen-cta ng-tactile inline-flex items-center justify-center gap-1.5 w-full md:w-auto px-5 py-2.5 rounded-lg font-extrabold text-sm sm:text-base uppercase tracking-wide transition-colors cursor-pointer ${
-                          banner.type === 'FLASH_SALE'
-                            ? 'bg-amber-400 hover:bg-amber-300 text-[#0b1222]'
-                            : 'bg-[#FFFBEB] hover:bg-white text-[#991B1B]'
-                        }`}
-                      >
-                        <Icon size={17} className={banner.type === 'FLASH_SALE' ? 'fill-[#0b1222]' : ''} />
-                        <span>{banner.ctaText}</span>
-                        <ChevronRight size={17} />
-                      </Link>
-                    </div>
-                  </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
 
           <button
@@ -434,7 +352,7 @@ export const HomePage: React.FC = () => {
               handlePrevBanner();
             }}
             aria-label="Ảnh trước"
-            className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 z-20 cursor-pointer"
+            className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/55 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 z-20 cursor-pointer"
           >
             <ChevronLeft size={20} />
           </button>
@@ -446,27 +364,36 @@ export const HomePage: React.FC = () => {
               handleNextBanner();
             }}
             aria-label="Ảnh tiếp theo"
-            className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 z-20 cursor-pointer"
+            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/55 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 z-20 cursor-pointer"
           >
             <ChevronRight size={20} />
           </button>
 
-          <div className="lg:hidden absolute top-3 right-3 sm:top-4 sm:right-5 z-20 flex items-center gap-1.5 bg-black/60 px-2.5 py-1.5 rounded-full border border-white/15">
+          <div className="absolute bottom-2.5 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-white/15">
             {banners.map((_, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   setCurrentBannerSlide(idx);
                 }}
                 aria-label={`Chuyển tới ảnh trình chiếu ${idx + 1}`}
-                className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                className={`relative h-2 rounded-full overflow-hidden transition-all duration-200 cursor-pointer ${
                   currentBannerSlide === idx 
-                    ? 'w-5 bg-white' 
-                    : 'w-2 bg-white/50 hover:bg-white/80'
+                    ? 'w-7 sm:w-8 bg-white/35' 
+                    : 'w-2 bg-white/55 hover:bg-white/90'
                 }`}
-              />
+              >
+                {currentBannerSlide === idx && (
+                  <span
+                    key={`dot-progress-${currentBannerSlide}`}
+                    style={{ animationPlayState: isBannerAutoPaused ? 'paused' : 'running' }}
+                    className="ng-hero-progress absolute inset-0 bg-amber-400 rounded-full"
+                  />
+                )}
+              </button>
             ))}
           </div>
         </div>

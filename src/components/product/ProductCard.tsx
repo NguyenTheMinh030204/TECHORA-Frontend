@@ -6,7 +6,6 @@ import { RatingStars } from '../common/RatingStars';
 import { Heart, Gift, ShieldCheck, Zap, Smartphone, Laptop, Tablet, Headphones, Watch, Package } from 'lucide-react';
 import { useWishlistStore } from '../../stores/wishlistStore';
 import { useToastStore } from '../../stores/toastStore';
-import { useNoelStore } from '../../stores/noelStore';
 
 function resolveCategoryPlaceholder(categoryName?: string): { Icon: React.ElementType; label: string } {
   const name = (categoryName || '').toLowerCase();
@@ -100,7 +99,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
   const isFavorited = useWishlistStore((s) => s.productIds.includes(product.productId));
   const toggleWishlist = useWishlistStore((s) => s.toggleWishlist);
   const showToast = useToastStore((s) => s.showToast);
-  const isNoel = useNoelStore((s) => s.isNoel);
 
   const isInactive =
     product.status === 'INACTIVE' || product.status === 'DISCONTINUED' || (product as any).isActive === false;
@@ -151,20 +149,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
       className={`group ng-card-lift rounded-2xl flex flex-col justify-between relative h-full w-full overflow-hidden transition-all duration-200 ${
         flashSaleTheme
           ? 'flash-sale-card bg-white text-[#171717] border border-[#F3C6C8] hover:border-[#FFC928] shadow-[0_2px_10px_rgba(110,12,17,0.14)] hover:shadow-[0_10px_22px_rgba(110,12,17,0.22)] p-3.5'
-          : `bg-canvas text-ink border shadow-xs ${
-              isNoel
-                ? 'border-[#C5A46A]/45 hover:border-[#C5A46A] hover:shadow-[0_12px_26px_-14px_rgba(20,69,47,0.24)]'
-                : 'border-hairline-soft hover:border-primary/40 hover:shadow-summary'
-            } ${compact ? 'p-3' : 'p-4'}`
+          : `bg-canvas text-ink border shadow-xs border-hairline-soft hover:border-primary/40 hover:shadow-summary ${
+              compact ? 'p-3' : 'p-4'
+            }`
       } ${isInactive ? 'opacity-90' : ''}`}
     >
-      {/* Dải nhấn mảnh Champagne Gold – Pine Green trên mép card khi bật Christmas Mode */}
-      {isNoel && !flashSaleTheme && (
-        <span
-          aria-hidden="true"
-          className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#14452F]/75 via-[#C5A46A] to-[#741D27]/75 pointer-events-none"
-        />
-      )}
 
       {/* Hàng badge trạng thái & nút yêu thích */}
       <div className={`flex items-center justify-between gap-2 z-10 ${compact ? 'mb-2 min-h-[24px]' : 'mb-2.5 min-h-[28px]'}`}>
@@ -178,34 +167,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
               {product.isFlashSale && (
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 ${
-                    flashSaleTheme
-                      ? 'bg-[#FFC928] text-[#171717]'
-                      : isNoel
-                      ? 'bg-[#741D27] text-[#F7F2E9]'
-                      : 'bg-amber-400 text-[#171717]'
+                    flashSaleTheme ? 'bg-[#FFC928] text-[#171717]' : 'bg-amber-400 text-[#171717]'
                   }`}
                 >
-                  <Zap
-                    size={11}
-                    className={
-                      flashSaleTheme
-                        ? 'fill-[#171717] text-[#171717]'
-                        : isNoel
-                        ? 'fill-[#DFC07F] text-[#DFC07F]'
-                        : 'fill-[#171717] text-[#171717]'
-                    }
-                  />
+                  <Zap size={11} className="fill-[#171717] text-[#171717]" />
                   <span>{flashSaleTheme && discountPercent > 0 ? `-${discountPercent}%` : 'Flash Sale'}</span>
                 </span>
               )}
               {product.isInstallment0 && !compact && (
-                <span
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
-                    isNoel
-                      ? 'bg-[#14452F]/10 dark:bg-[#14452F]/40 text-[#14452F] dark:text-[#A7E3C3] border-[#14452F]/20 dark:border-[#2A7A56]/50'
-                      : 'bg-surface-soft text-charcoal border-hairline-soft'
-                  }`}
-                >
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-surface-soft text-charcoal border-hairline-soft">
                   Trả góp 0%
                 </span>
               )}
@@ -239,21 +209,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
         className={`block relative overflow-hidden flex items-center justify-center w-full rounded-xl transition-colors ${
           flashSaleTheme
             ? 'flash-sale-image-stage bg-[#FFF7F7] border border-[#F3C6C8]/50 p-3 h-36 sm:h-40'
-            : `product-image-stage ${
-                isNoel
-                  ? 'bg-[#FAF8F4] dark:bg-surface-soft border border-[#C5A46A]/20 dark:border-neutral-700/60'
-                  : 'bg-[#F8F8F9] dark:bg-surface-soft/80'
-              } ${compact ? 'p-3 h-36 sm:h-40' : 'p-4 h-44 sm:h-52'}`
+            : `product-image-stage bg-[#F8F8F9] dark:bg-surface-soft/80 ${
+                compact ? 'p-3 h-36 sm:h-40' : 'p-4 h-44 sm:h-52'
+              }`
         }`}
       >
         {!primaryDisplayImage || imgFailed ? (
           <div className="relative z-[2] flex flex-col items-center justify-center gap-2 text-steel select-none px-3 text-center">
             <div
-              className={`${compact ? 'w-12 h-12' : 'w-14 h-14'} rounded-2xl flex items-center justify-center border ${
-                isNoel && !flashSaleTheme
-                  ? 'bg-[#F7F2E9] dark:bg-canvas/70 border-[#C5A46A]/40 text-[#14452F] dark:text-[#DFC07F]'
-                  : 'bg-canvas/85 border-hairline-soft/80 text-steel/75'
-              }`}
+              className={`${compact ? 'w-12 h-12' : 'w-14 h-14'} rounded-2xl flex items-center justify-center border bg-canvas/85 border-hairline-soft/80 text-steel/75`}
             >
               <PlaceholderIcon size={compact ? 22 : 26} strokeWidth={1.6} />
             </div>
@@ -376,11 +340,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
                     {formatVND(minPrice)}
                   </span>
                   {discountPercent > 0 && (
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        isNoel ? 'bg-[#741D27] text-[#F7F2E9]' : 'bg-[#FFC928] text-[#171717]'
-                      }`}
-                    >
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFC928] text-[#171717]">
                       -{discountPercent}%
                     </span>
                   )}
@@ -413,18 +373,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
             <div className="min-h-[20px] flex items-center gap-1.5 text-[11px] text-steel">
               {product.giftDescription ? (
                 <>
-                  <Gift
-                    size={13}
-                    className={`flex-shrink-0 ${isNoel ? 'text-[#14452F] dark:text-[#DFC07F]' : 'text-primary'}`}
-                  />
+                  <Gift size={13} className="flex-shrink-0 text-primary" />
                   <span className="truncate text-charcoal dark:text-ink/90">{product.giftDescription}</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck
-                    size={13}
-                    className={`flex-shrink-0 ${isNoel ? 'text-[#14452F] dark:text-[#DFC07F]' : 'text-primary'}`}
-                  />
+                  <ShieldCheck size={13} className="flex-shrink-0 text-primary" />
                   <span className="truncate">Bảo hành chính hãng, đầy đủ hóa đơn</span>
                 </>
               )}
@@ -433,9 +387,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, co
 
           {(hasReviews || typeof product.soldCount === 'number') && (
             <div
-              className={`flex items-center justify-between gap-2 text-[11px] border-t ${
-                isNoel && !flashSaleTheme ? 'border-[#C5A46A]/25' : 'border-hairline-soft/60'
-              } ${compact ? 'pt-1.5 min-h-[22px]' : 'pt-2 min-h-[26px]'}`}
+              className={`flex items-center justify-between gap-2 text-[11px] border-t border-hairline-soft/60 ${
+                compact ? 'pt-1.5 min-h-[22px]' : 'pt-2 min-h-[26px]'
+              }`}
             >
               {hasReviews ? (
                 <RatingStars

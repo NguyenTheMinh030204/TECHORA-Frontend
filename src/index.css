@@ -2628,15 +2628,6 @@
   }
 }
 
-@keyframes ng-header-bulb {
-  0%, 100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 @keyframes ng-sheen-sweep {
   0% { transform: translateX(-140%) skewX(-22deg); }
   100% { transform: translateX(260%) skewX(-22deg); }
@@ -2893,11 +2884,6 @@
   will-change: transform;
 }
 
-.ng-header-bulb {
-  animation: ng-header-bulb 3s ease-in-out infinite;
-  will-change: opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ng-shimmer,
   .ng-heart-pop,
@@ -2916,7 +2902,6 @@
   .ng-box-bounce,
   .ng-box-flap-left,
   .ng-box-flap-right,
-  .ng-header-bulb,
   .ng-page-enter,
   .ng-hero-kenburns,
   .ng-hero-progress,

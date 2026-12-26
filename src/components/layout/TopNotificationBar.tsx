@@ -1,19 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { HelpCircle, PhoneCall } from 'lucide-react';
-import { useNoelStore } from '../../stores/noelStore';
 
 interface TopBannerItem {
   src: string;
   alt: string;
   to: string;
 }
-
-const NOEL_BANNER: TopBannerItem = {
-  src: '/images/banners/top-banner-noel.webp',
-  alt: 'Deal Noel Cực Đã - Giảm đến 60% - Săn deal ngay',
-  to: '/products?sale=true',
-};
 
 const TET_BANNER: TopBannerItem = {
   src: '/images/banners/top-banner-tet.webp',
@@ -22,11 +15,8 @@ const TET_BANNER: TopBannerItem = {
 };
 
 export const TopNotificationBar: React.FC = () => {
-  const isNoel = useNoelStore((s) => s.isNoel);
-  const baseBanners = isNoel ? [NOEL_BANNER, TET_BANNER] : [TET_BANNER, NOEL_BANNER];
-  // Nhân đôi 2 lần để vòng lặp -50% luôn phủ kín mọi độ rộng màn hình mà không bị khoảng trống
-  const halfLoop = [...baseBanners, ...baseBanners];
-  const loopBanners = [...halfLoop, ...halfLoop];
+  // Nhân đôi dải banner Tết để vòng lặp -50% luôn phủ kín mọi độ rộng màn hình
+  const loopBanners = Array.from({ length: 6 }, () => TET_BANNER);
 
   return (
     <div className="bg-[#FEF6E8] text-[#334155] text-xs font-medium select-none border-b border-amber-200/60 dark:border-neutral-800 overflow-hidden w-full transition-colors">

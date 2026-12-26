@@ -30,11 +30,7 @@ import {
   rankHotProducts,
 } from '../../utils/categoryUtils';
 
-interface CategoryMegaMenuProps {
-  christmasTheme?: boolean;
-}
-
-export const CategoryMegaMenu: React.FC<CategoryMegaMenuProps> = ({ christmasTheme = false }) => {
+export const CategoryMegaMenu: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<number | 'sale'>(DEFAULT_ROOT_CATEGORIES[0].categoryId);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -181,27 +177,12 @@ export const CategoryMegaMenu: React.FC<CategoryMegaMenuProps> = ({ christmasThe
         onClick={() => setIsOpen(!isOpen)}
         onMouseEnter={() => setIsOpen(true)}
         className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
-          christmasTheme
-            ? isOpen
-              ? 'bg-[#FAF6F0] text-[#5E101B] border-[#FAF6F0] shadow-xs'
-              : 'bg-white/12 hover:bg-white/20 text-[#FFF8F0] border-[#E5C98E]/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98E]/50'
-            : isOpen
+          isOpen
             ? 'bg-ink-deep text-canvas border-ink-deep shadow-xs'
             : 'bg-surface-soft hover:bg-hairline-soft/60 text-ink border-hairline-soft'
         }`}
       >
-        <LayoutGrid
-          size={15}
-          className={
-            christmasTheme
-              ? isOpen
-                ? 'text-[#741D27]'
-                : 'text-[#E5C98E]'
-              : isOpen
-              ? 'text-canvas'
-              : 'text-primary'
-          }
-        />
+        <LayoutGrid size={15} className={isOpen ? 'text-canvas' : 'text-primary'} />
         <span>Danh mục</span>
         <ChevronDown size={13} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
