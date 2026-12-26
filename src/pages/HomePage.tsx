@@ -436,6 +436,7 @@ export const HomePage: React.FC = () => {
             <FeaturedPhonesSection
               phones={categoryData.phoneBucket.ranked}
               targetUrl={categoryData.phoneBucket.targetUrl}
+              category={categoryData.phoneBucket.category}
             />
           )}
 
@@ -444,6 +445,7 @@ export const HomePage: React.FC = () => {
             <LaptopSection
               laptops={categoryData.laptopBucket.ranked}
               targetUrl={categoryData.laptopBucket.targetUrl}
+              category={categoryData.laptopBucket.category}
             />
           )}
 
@@ -451,6 +453,7 @@ export const HomePage: React.FC = () => {
             <TabletSection
               tablets={categoryData.tabletBucket.ranked}
               targetUrl={categoryData.tabletBucket.targetUrl}
+              category={categoryData.tabletBucket.category}
             />
           )}
 
@@ -469,6 +472,7 @@ export const HomePage: React.FC = () => {
               title={extra.category.name}
               targetUrl={extra.targetUrl}
               products={extra.ranked}
+              category={extra.category}
             />
           ))}
 

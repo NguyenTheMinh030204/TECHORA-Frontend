@@ -2,15 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Product } from '../../types/product';
+import type { CategoryItem } from '../../services/categoryService';
 import { ProductCard } from '../product/ProductCard';
 import { formatVND } from '../common/PriceDisplay';
+import { CategoryStripBanner } from './CategoryStripBanner';
 
 interface LaptopSectionProps {
   laptops: Product[];
   targetUrl: string;
+  category?: CategoryItem;
 }
 
-export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl }) => {
+export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl, category }) => {
   const [selectedBrand, setSelectedBrand] = useState<string>('ALL');
 
   const availableBrands = useMemo(() => {
@@ -44,6 +47,16 @@ export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <CategoryStripBanner
+        categoryKey={category?.slug || 'laptop'}
+        categoryLabel={category?.name || 'Laptop & MacBook'}
+        title={category?.name || 'Laptop chính hãng'}
+        description={category?.description}
+        targetUrl={targetUrl}
+        ctaLabel="Xem laptop"
+        products={laptops}
+      />
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 pb-3 border-b border-hairline-soft">
         <div className="flex items-center gap-2.5">
           <span className="w-1 h-6 bg-primary rounded-full shrink-0" aria-hidden="true" />
@@ -151,13 +164,24 @@ export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl
 interface TabletSectionProps {
   tablets: Product[];
   targetUrl: string;
+  category?: CategoryItem;
 }
 
-export const TabletSection: React.FC<TabletSectionProps> = ({ tablets, targetUrl }) => {
+export const TabletSection: React.FC<TabletSectionProps> = ({ tablets, targetUrl, category }) => {
   if (tablets.length === 0) return null;
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <CategoryStripBanner
+        categoryKey={category?.slug || 'tablet'}
+        categoryLabel={category?.name || 'Máy tính bảng'}
+        title={category?.name || 'Máy tính bảng nổi bật'}
+        description={category?.description}
+        targetUrl={targetUrl}
+        ctaLabel="Xem tablet"
+        products={tablets}
+      />
+
       <div className="rounded-xl border border-hairline-soft bg-surface-soft/50 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">

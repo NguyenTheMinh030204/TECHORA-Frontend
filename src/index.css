@@ -3664,3 +3664,262 @@
     animation-duration: 0.001ms !important;
   }
 }
+
+/* ==========================================================================
+   Hệ thống Category Strip Banner (100% màu đặc, ZERO gradient)
+   2 vòng cung lệch tâm có đổ bóng nổi khối tạo chiều sâu cắt lớp thủ công
+   ========================================================================== */
+.techora-cat-strip {
+  --strip-bg: #111215;
+  --strip-border: #2A2C32;
+  --strip-left-accent: #B0141B;
+  --strip-arc-outer: #B0141B;
+  --strip-arc-inner: #DDE3EE;
+  --strip-arc-edge: #FFFFFF;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #D4D4D8;
+  --strip-eyebrow-color: #F4F4F5;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.20);
+  --strip-cta-bg: #B0141B;
+  --strip-cta-hover: #8E0F15;
+  --strip-cta-text: #FFFFFF;
+  --strip-product-shadow: drop-shadow(0 14px 16px rgba(15, 15, 18, 0.28)) drop-shadow(0 3px 4px rgba(15, 15, 18, 0.16));
+
+  background-color: var(--strip-bg);
+  border: 1px solid var(--strip-border);
+  border-left: 4px solid var(--strip-left-accent);
+  box-shadow: 0 12px 30px -14px rgba(15, 15, 18, 0.42);
+}
+
+.dark .techora-cat-strip {
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.78);
+}
+
+/* Điện thoại: Đỏ son TECHORA + lưỡi liềm đen Obsidian + viền vàng + sân khấu kem champagne */
+.techora-cat-strip[data-banner-variant="phone"] {
+  --strip-bg: #961017;
+  --strip-border: #780B10;
+  --strip-left-accent: #EAB308;
+  --strip-arc-outer: #121215;
+  --strip-arc-inner: #F6E3BA;
+  --strip-arc-edge: #EAB308;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #FEE2E2;
+  --strip-eyebrow-color: #FDE68A;
+  --strip-badge-bg: #121215;
+  --strip-badge-text: #FDE68A;
+  --strip-badge-border: rgba(234, 179, 8, 0.40);
+  --strip-cta-bg: #FFFFFF;
+  --strip-cta-hover: #FEF6E8;
+  --strip-cta-text: #961017;
+}
+
+/* Laptop & MacBook: Đen Obsidian + lưỡi liềm đỏ TECHORA + viền trắng + sân khấu Titanium */
+.techora-cat-strip[data-banner-variant="laptop"] {
+  --strip-bg: #111215;
+  --strip-border: #2A2C32;
+  --strip-left-accent: #B0141B;
+  --strip-arc-outer: #B0141B;
+  --strip-arc-inner: #DDE3EE;
+  --strip-arc-edge: #FFFFFF;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #D4D4D8;
+  --strip-eyebrow-color: #F4F4F5;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.22);
+  --strip-cta-bg: #B0141B;
+  --strip-cta-hover: #8E0F15;
+  --strip-cta-text: #FFFFFF;
+}
+
+/* Tablet: Trắng tinh giản + lưỡi liềm đen than + viền đỏ TECHORA + sân khấu cát ấm */
+.techora-cat-strip[data-banner-variant="tablet"] {
+  --strip-bg: #FFFFFF;
+  --strip-border: #E5E4E0;
+  --strip-left-accent: #B0141B;
+  --strip-arc-outer: #171717;
+  --strip-arc-inner: #EAD7B7;
+  --strip-arc-edge: #B0141B;
+  --strip-title-color: #171717;
+  --strip-desc-color: #525252;
+  --strip-eyebrow-color: #B0141B;
+  --strip-badge-bg: #171717;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: #171717;
+  --strip-cta-bg: #171717;
+  --strip-cta-hover: #B0141B;
+  --strip-cta-text: #FFFFFF;
+}
+
+.dark .techora-cat-strip[data-banner-variant="tablet"] {
+  --strip-bg: #F6F5F2;
+  --strip-border: #D5D2CA;
+  --strip-arc-inner: #E2CFAF;
+}
+
+/* Phụ kiện & Âm thanh: Đỏ rượu Espresso + lưỡi liềm đỏ TECHORA + viền vàng đồng + san hô ấm */
+.techora-cat-strip[data-banner-variant="accessory"] {
+  --strip-bg: #240F14;
+  --strip-border: #441E26;
+  --strip-left-accent: #F59E0B;
+  --strip-arc-outer: #B0141B;
+  --strip-arc-inner: #E89B8B;
+  --strip-arc-edge: #F59E0B;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #EBD8DB;
+  --strip-eyebrow-color: #FCD34D;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.22);
+  --strip-cta-bg: #FFFFFF;
+  --strip-cta-hover: #FDF2F2;
+  --strip-cta-text: #240F14;
+}
+
+/* Đồng hồ thông minh: Ngọc bích trầm + lưỡi liềm xanh ngọc + viền vàng + sân khấu Celadon */
+.techora-cat-strip[data-banner-variant="watch"] {
+  --strip-bg: #10241E;
+  --strip-border: #25433B;
+  --strip-left-accent: #E5B23C;
+  --strip-arc-outer: #21483C;
+  --strip-arc-inner: #C7DBD0;
+  --strip-arc-edge: #E5B23C;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #D5E0DC;
+  --strip-eyebrow-color: #F3D999;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.18);
+  --strip-cta-bg: #FFFFFF;
+  --strip-cta-hover: #EFF5F1;
+  --strip-cta-text: #10241E;
+}
+
+/* Màn hình & PC: Than chì Carbon + lưỡi liềm đỏ TECHORA + viền trắng + sân khấu thép sáng */
+.techora-cat-strip[data-banner-variant="monitor"] {
+  --strip-bg: #181A20;
+  --strip-border: #2F3440;
+  --strip-left-accent: #B0141B;
+  --strip-arc-outer: #B0141B;
+  --strip-arc-inner: #D5DCE6;
+  --strip-arc-edge: #FFFFFF;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #D1D5DB;
+  --strip-eyebrow-color: #E5E7EB;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.18);
+  --strip-cta-bg: #B0141B;
+  --strip-cta-hover: #8E0F15;
+  --strip-cta-text: #FFFFFF;
+}
+
+/* Gaming Gear: Đen Stealth + lưỡi liềm vàng + viền đỏ TECHORA + sân khấu san hô đỏ */
+.techora-cat-strip[data-banner-variant="gaming"] {
+  --strip-bg: #0C0C0F;
+  --strip-border: #27272D;
+  --strip-left-accent: #FACC15;
+  --strip-arc-outer: #FACC15;
+  --strip-arc-inner: #E7A39A;
+  --strip-arc-edge: #B0141B;
+  --strip-title-color: #FFFFFF;
+  --strip-desc-color: #D4D4D8;
+  --strip-eyebrow-color: #FDE047;
+  --strip-badge-bg: #B0141B;
+  --strip-badge-text: #FFFFFF;
+  --strip-badge-border: rgba(255, 255, 255, 0.20);
+  --strip-cta-bg: #FACC15;
+  --strip-cta-hover: #EAB308;
+  --strip-cta-text: #0C0C0F;
+}
+
+/* Hai vòng cung lệch tâm có đổ bóng nổi khối giữa từng lớp cắt */
+.techora-cat-strip-arc-outer {
+  left: -18%;
+  right: -6%;
+  bottom: 0;
+  height: 168px;
+  background-color: var(--strip-arc-outer);
+  border-radius: 50% 50% 0 0 / 38px 52px 0 0;
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.techora-cat-strip-arc-inner {
+  left: -18%;
+  right: -6%;
+  bottom: 0;
+  height: 146px;
+  background-color: var(--strip-arc-inner);
+  border-top: 2.5px solid var(--strip-arc-edge);
+  border-radius: 50% 50% 0 0 / 30px 44px 0 0;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.22);
+}
+
+@media (min-width: 640px) {
+  .techora-cat-strip-arc-outer {
+    height: 190px;
+  }
+  .techora-cat-strip-arc-inner {
+    height: 168px;
+  }
+}
+
+@media (min-width: 768px) {
+  .techora-cat-strip-arc-outer {
+    top: -54%;
+    bottom: -22%;
+    left: 42.2%;
+    right: -10%;
+    height: auto;
+    border-radius: 9999px 0 0 9999px;
+    box-shadow: -14px 4px 28px rgba(0, 0, 0, 0.34);
+  }
+
+  .techora-cat-strip-arc-inner {
+    top: -20%;
+    bottom: -22%;
+    left: 45.2%;
+    right: -10%;
+    height: auto;
+    border-top: 0;
+    border-left: 2.5px solid var(--strip-arc-edge);
+    border-radius: 9999px 0 0 9999px;
+    box-shadow: -12px 2px 24px rgba(0, 0, 0, 0.24);
+  }
+}
+
+.techora-cat-strip-eyebrow {
+  color: var(--strip-eyebrow-color);
+}
+
+.techora-cat-strip-badge {
+  background-color: var(--strip-badge-bg);
+  color: var(--strip-badge-text);
+  border: 1px solid var(--strip-badge-border);
+}
+
+/* Ghi đè rule .dark h3 toàn cục để chữ tiêu đề luôn giữ đúng tương phản với nền banner */
+.techora-cat-strip .techora-cat-strip-title,
+.dark .techora-cat-strip .techora-cat-strip-title {
+  color: var(--strip-title-color);
+}
+
+.techora-cat-strip-desc {
+  color: var(--strip-desc-color);
+}
+
+.techora-cat-strip-cta {
+  background-color: var(--strip-cta-bg);
+  color: var(--strip-cta-text);
+}
+
+.techora-cat-strip-cta:hover {
+  background-color: var(--strip-cta-hover);
+}
+
+.techora-cat-strip-product-img {
+  filter: var(--strip-product-shadow);
+}

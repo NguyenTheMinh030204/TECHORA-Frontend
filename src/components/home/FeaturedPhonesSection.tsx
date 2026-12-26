@@ -2,17 +2,21 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Product } from '../../types/product';
+import type { CategoryItem } from '../../services/categoryService';
 import { ProductCard } from '../product/ProductCard';
 import { formatVND } from '../common/PriceDisplay';
+import { CategoryStripBanner } from './CategoryStripBanner';
 
 interface FeaturedPhonesSectionProps {
   phones: Product[];
   targetUrl: string;
+  category?: CategoryItem;
 }
 
 export const FeaturedPhonesSection: React.FC<FeaturedPhonesSectionProps> = ({
   phones,
   targetUrl,
+  category,
 }) => {
   const [selectedBrand, setSelectedBrand] = useState<string>('ALL');
 
@@ -55,6 +59,16 @@ export const FeaturedPhonesSection: React.FC<FeaturedPhonesSectionProps> = ({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <CategoryStripBanner
+        categoryKey={category?.slug || 'phone'}
+        categoryLabel={category?.name || 'Điện thoại'}
+        title={category?.name || 'Điện thoại nổi bật'}
+        description={category?.description}
+        targetUrl={targetUrl}
+        ctaLabel="Xem điện thoại"
+        products={phones}
+      />
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 pb-3 border-b border-hairline-soft">
         <div className="flex items-center gap-2.5">
           <span className="w-1 h-6 bg-primary rounded-full shrink-0" aria-hidden="true" />

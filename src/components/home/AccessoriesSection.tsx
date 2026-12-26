@@ -5,6 +5,7 @@ import { Product } from '../../types/product';
 import type { CategoryItem } from '../../services/categoryService';
 import { collectCategoryTreeIds, productMatchesCategoryBranch } from '../../utils/categoryUtils';
 import { ProductCard } from '../product/ProductCard';
+import { CategoryStripBanner } from './CategoryStripBanner';
 
 interface AccessoriesSectionProps {
   accessories: Product[];
@@ -51,6 +52,16 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <CategoryStripBanner
+        categoryKey={accessoryCategory?.slug || accessoryCategory?.name || 'accessory'}
+        categoryLabel={accessoryCategory?.name || 'Phụ kiện & Âm thanh'}
+        title={accessoryCategory?.name || 'Phụ kiện công nghệ'}
+        description={accessoryCategory?.description}
+        targetUrl={activeTargetUrl}
+        ctaLabel="Xem phụ kiện"
+        products={accessories}
+      />
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 pb-3 border-b border-hairline-soft">
         <div className="flex items-center gap-2.5">
           <span className="w-1 h-6 bg-primary rounded-full shrink-0" aria-hidden="true" />
@@ -113,17 +124,29 @@ interface ExtraCategorySectionProps {
   title: string;
   targetUrl: string;
   products: Product[];
+  category?: CategoryItem;
 }
 
 export const ExtraCategorySection: React.FC<ExtraCategorySectionProps> = ({
   title,
   targetUrl,
   products,
+  category,
 }) => {
   if (products.length === 0) return null;
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <CategoryStripBanner
+        categoryKey={category?.slug || title}
+        categoryLabel={category?.name || title}
+        title={title}
+        description={category?.description}
+        targetUrl={targetUrl}
+        ctaLabel="Xem danh mục"
+        products={products}
+      />
+
       <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-hairline-soft">
         <div className="flex items-center gap-2.5">
           <span className="w-1 h-6 bg-primary rounded-full shrink-0" aria-hidden="true" />
