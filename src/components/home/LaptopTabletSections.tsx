@@ -107,22 +107,22 @@ export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl
       </div>
 
       {filteredLaptops.length > 4 && spotlightLaptop && (
-        <div className="mb-4 rounded-xl border border-hairline-soft bg-surface-soft/70 overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 p-4 sm:p-5">
-            <div className="md:col-span-7 space-y-2">
+        <div className="mb-4 rounded-xl border border-hairline-soft bg-canvas overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 sm:gap-6 p-4 sm:p-5">
+            <div className="md:col-span-7 space-y-2.5">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded bg-primary text-on-primary">
                 Laptop tiêu biểu
               </span>
-              <h3 className="text-base sm:text-xl font-bold text-ink-deep line-clamp-2">
+              <h3 className="text-lg sm:text-xl font-bold text-ink-deep line-clamp-2">
                 {spotlightLaptop.name}
               </h3>
-              <p className="text-xs sm:text-sm text-steel line-clamp-2">
+              <p className="text-xs sm:text-sm text-steel line-clamp-2 max-w-2xl">
                 {spotlightLaptop.description ||
                   'Thiết kế mỏng nhẹ, hiệu năng ổn định cho học tập, văn phòng và đồ họa.'}
               </p>
               <div className="flex items-center gap-4 pt-1 flex-wrap">
                 {spotlightPrice > 0 && (
-                  <span className="text-base sm:text-lg font-bold text-ink-deep tabular-nums">
+                  <span className="text-lg sm:text-xl font-bold text-ink-deep tabular-nums">
                     {formatVND(spotlightPrice)}
                   </span>
                 )}
@@ -138,14 +138,14 @@ export const LaptopSection: React.FC<LaptopSectionProps> = ({ laptops, targetUrl
 
             <Link
               to={`/product/${spotlightLaptop.productId}`}
-              className="md:col-span-5 h-40 sm:h-44 rounded-lg bg-canvas border border-hairline-soft flex items-center justify-center p-3"
+              className="md:col-span-5 h-48 sm:h-52 md:h-56 rounded-xl product-image-stage flex items-center justify-center p-3 sm:p-4 overflow-hidden group"
             >
               <img
                 src={spotlightLaptop.thumbnail || spotlightLaptop.variants[0]?.imageUrl || ''}
                 alt={spotlightLaptop.name}
                 loading="lazy"
                 decoding="async"
-                className="max-h-full max-w-full object-contain"
+                className="max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </Link>
           </div>

@@ -3891,16 +3891,6 @@
   }
 }
 
-.techora-cat-strip-eyebrow {
-  color: var(--strip-eyebrow-color);
-}
-
-.techora-cat-strip-badge {
-  background-color: var(--strip-badge-bg);
-  color: var(--strip-badge-text);
-  border: 1px solid var(--strip-badge-border);
-}
-
 /* Ghi đè rule .dark h3 toàn cục để chữ tiêu đề luôn giữ đúng tương phản với nền banner */
 .techora-cat-strip .techora-cat-strip-title,
 .dark .techora-cat-strip .techora-cat-strip-title {

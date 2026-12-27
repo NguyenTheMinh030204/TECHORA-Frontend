@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import ts from 'typescript';
@@ -34,7 +34,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const bannerFilePath = path.resolve(__dirname, '../src/components/home/CategoryStripBanner.tsx');
 const cssFilePath = path.resolve(__dirname, '../src/index.css');
 
-const { resolveStripBannerVariant } = await import('../src/components/home/CategoryStripBanner.tsx');
+const { resolveStripBannerVariant, VERIFIED_SHOWCASE_ASSETS } = await import('../src/components/home/CategoryStripBanner.tsx');
 
 test('resolveStripBannerVariant: maps keys, Vietnamese titles, and unaccented API slugs accurately', () => {
   assert.equal(resolveStripBannerVariant('phone'), 'phone');
@@ -91,6 +91,18 @@ test('CategoryStripBanner design system: uses solid Tet colors with zero gradien
     assert.ok(
       stripCss.includes(`[data-banner-variant="${variant}"]`),
       `Missing solid Tet token block for variant "${variant}"`
+    );
+  }
+});
+
+test('CategoryStripBanner showcase fallback assets all exist on disk in public/', () => {
+  const entries = Object.entries(VERIFIED_SHOWCASE_ASSETS);
+  assert.ok(entries.length >= 12, 'Expected verified showcase fallback assets across categories');
+  for (const [productId, relUrl] of entries) {
+    const absPath = path.resolve(__dirname, '../public', relUrl.replace(/^\//, ''));
+    assert.ok(
+      existsSync(absPath),
+      `Missing showcase fallback asset for product ${productId}: ${absPath}`
     );
   }
 });
