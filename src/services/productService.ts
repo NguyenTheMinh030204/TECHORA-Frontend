@@ -3,6 +3,7 @@ import { Product, ProductVariant, Brand, AdminProductDetailResponse, ProductSpec
 import { ProductReview } from '../types/review';
 import { reviewService } from './feedbackService';
 import { resolveColorHex } from '../utils/colorUtils';
+import { normalizeCpuFamilyLabel } from '../utils/categoryUtils';
 import { storageService, normalizeImageMimeType } from './storageService';
 
 export { normalizeImageMimeType };
@@ -179,6 +180,8 @@ export interface ProductFilterParams {
   cpu?: string;
   requirement?: string;
   connectionType?: string;
+  sizeMm?: string;
+  refreshRate?: string;
   minDiscount?: number;
   isInstallment0?: boolean;
   search?: string;
@@ -891,28 +894,53 @@ export const productService = {
       results = results.filter(p => p.variants.some(v => v.ramGb === effectiveRam));
     }
 
-    // 7. Lọc theo CPU (Apple Silicon, Intel, AMD)
+    // 7. Lọc theo CPU dựa trên attributes.cpu của biến thể (tránh "Apple M4" ăn nhầm vào "Apple M4 Pro")
     if (effectiveCpu) {
-      const lowerCpu = effectiveCpu.toLowerCase();
-      results = results.filter(p => {
+      const lowerCpu = effectiveCpu.toLowerCase().trim();
+      const isVendorKeyword = lowerCpu === 'apple' || lowerCpu === 'intel' || lowerCpu === 'amd';
+      results = results.filter((p) => {
+        const cpuAttrs = p.variants
+          .map((v) => v.attributes?.cpu)
+          .filter((val): val is string => typeof val === 'string' && val.trim().length > 0);
+        if (cpuAttrs.length > 0) {
+          return cpuAttrs.some((rawCpu) => {
+            const family = normalizeCpuFamilyLabel(rawCpu).toLowerCase();
+            return isVendorKeyword ? rawCpu.toLowerCase().includes(lowerCpu) : family === lowerCpu;
+          });
+        }
         const text = `${p.name} ${p.description || ''} ${JSON.stringify(p.specGroups || [])}`.toLowerCase();
         return text.includes(lowerCpu);
       });
     }
 
-    // 8. Lọc theo Chuẩn kết nối (USB-C, Lightning, MagSafe, Bluetooth, Wifi, 5G...)
+    // 8. Lọc theo Chuẩn kết nối thực tế trên biến thể
     if (effectiveConn) {
-      const lowerConn = effectiveConn.toLowerCase();
-      results = results.filter(p => 
-        p.variants.some(v => 
-          v.connectionType?.toLowerCase().includes(lowerConn) ||
-          lowerConn.includes(v.connectionType?.toLowerCase() || '') ||
-          v.variantName?.toLowerCase().includes(lowerConn) ||
-          JSON.stringify(v.attributes || {}).toLowerCase().includes(lowerConn)
-        ) ||
+      const lowerConn = effectiveConn.toLowerCase().trim();
+      results = results.filter((p) =>
+        p.variants.some((v) => {
+          const vt = (v.connectionType || '').toLowerCase().trim();
+          if (vt === lowerConn) return true;
+          if (vt && (vt.includes(lowerConn) && !lowerConn.includes('usb-c') || vt === lowerConn)) return true;
+          return JSON.stringify(v.attributes || {}).toLowerCase().includes(lowerConn);
+        }) ||
         JSON.stringify(p.specGroups || []).toLowerCase().includes(lowerConn) ||
-        p.name.toLowerCase().includes(lowerConn) ||
-        p.description?.toLowerCase().includes(lowerConn)
+        p.name.toLowerCase().includes(lowerConn)
+      );
+    }
+
+    // 8B. Lọc theo kích thước mặt đồng hồ (attributes.sizeMm)
+    if (params?.sizeMm) {
+      const lowerSize = params.sizeMm.toLowerCase().trim();
+      results = results.filter((p) =>
+        p.variants.some((v) => String(v.attributes?.sizeMm || '').toLowerCase().trim() === lowerSize)
+      );
+    }
+
+    // 8C. Lọc theo tần số quét màn hình (attributes.refreshRate)
+    if (params?.refreshRate) {
+      const lowerHz = params.refreshRate.toLowerCase().trim();
+      results = results.filter((p) =>
+        p.variants.some((v) => String(v.attributes?.refreshRate || '').toLowerCase().trim() === lowerHz)
       );
     }
 

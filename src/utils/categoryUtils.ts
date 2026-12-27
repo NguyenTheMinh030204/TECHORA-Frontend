@@ -245,3 +245,170 @@ export function getCategoryPriceRanges(
   const legacyKey = resolveLegacyCategoryKey(cat);
   return (legacyKey && PRICE_RANGES_BY_LEGACY_KEY[legacyKey]) || DEFAULT_PRICE_RANGES;
 }
+
+const formatPriceBoundary = (amount: number): string => {
+  if (amount >= 1_000_000) {
+    const millions = amount / 1_000_000;
+    return Number.isInteger(millions) ? `${millions} triệu` : `${millions.toFixed(1)} triệu`;
+  }
+  return `${(amount / 1_000).toLocaleString('vi-VN')}k`;
+};
+
+/**
+ * Tạo các khoảng giá hợp lệ trực tiếp từ giá biến thể thực tế trong CSDL,
+ * tự gộp các mốc rỗng để không hiển thị khoảng giá có 0 sản phẩm.
+ */
+export function buildPriceRangesFromProducts(products: Product[]): CategoryPriceRange[] {
+  const prices: number[] = [];
+  for (const p of products) {
+    for (const v of p.variants || []) {
+      const val = v.salePrice > 0 ? v.salePrice : v.listPrice;
+      if (val > 0) prices.push(val);
+    }
+  }
+  if (prices.length === 0) return [];
+
+  const maxP = Math.max(...prices);
+  const thresholds =
+    maxP <= 10_000_000
+      ? [1_000_000, 3_000_000, 5_000_000, 8_000_000]
+      : [5_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 40_000_000];
+
+  const edges = [0, ...thresholds.filter((t) => t < maxP), Number.MAX_SAFE_INTEGER];
+  const rawBuckets: Array<{ min: number; max: number }> = [];
+  for (let i = 0; i < edges.length - 1; i++) {
+    const min = edges[i];
+    const max = edges[i + 1];
+    const hasMatch = prices.some((pr) => pr >= min && (max === Number.MAX_SAFE_INTEGER || pr < max));
+    if (hasMatch) {
+      rawBuckets.push({ min, max });
+    }
+  }
+
+  if (rawBuckets.length === 0) return [];
+
+  // Kéo dài biên đầu về 0 và khép liền mạch giữa các khoảng liền kề có dữ liệu
+  rawBuckets[0].min = 0;
+  for (let i = 1; i < rawBuckets.length; i++) {
+    rawBuckets[i].min = rawBuckets[i - 1].max;
+  }
+  const upperCap = Math.max(100_000_000, Math.ceil(maxP / 10_000_000) * 10_000_000 + 50_000_000);
+
+  return rawBuckets.map((b, idx) => {
+    const isLast = idx === rawBuckets.length - 1 || b.max === Number.MAX_SAFE_INTEGER;
+    const realMax = isLast ? upperCap : b.max;
+    let label: string;
+    if (b.min === 0 && !isLast) {
+      label = `Dưới ${formatPriceBoundary(b.max)}`;
+    } else if (isLast && b.min > 0) {
+      label = `Trên ${formatPriceBoundary(b.min)}`;
+    } else if (isLast && b.min === 0) {
+      label = `Dưới ${formatPriceBoundary(upperCap)}`;
+    } else {
+      label = `Từ ${formatPriceBoundary(b.min)} - ${formatPriceBoundary(b.max)}`;
+    }
+    return { label, min: b.min, max: realMax };
+  });
+}
+
+/** Chuẩn hóa tên dòng CPU từ chuỗi chi tiết trong variant.attributes.cpu (ví dụ: "Intel Core i5-1335U" -> "Intel Core i5") */
+export function normalizeCpuFamilyLabel(rawCpu: string): string {
+  const s = rawCpu.trim();
+  const appleMatch = s.match(/Apple\s+M\d+(?:\s+(?:Pro|Max|Ultra))?/i);
+  if (appleMatch) return appleMatch[0].replace(/\s+/g, ' ');
+  const ultraMatch = s.match(/Intel\s+Core\s+Ultra\s+\d+/i);
+  if (ultraMatch) return ultraMatch[0].replace(/\s+/g, ' ');
+  const coreMatch = s.match(/Intel\s+Core\s+i[3579]/i);
+  if (coreMatch) return coreMatch[0].replace(/\s+/g, ' ');
+  const ryzenMatch = s.match(/AMD\s+Ryzen\s+\d+/i);
+  if (ryzenMatch) return ryzenMatch[0].replace(/\s+/g, ' ');
+  return s;
+}
+
+export interface CatalogFilterFacets {
+  brandNames: Set<string>;
+  priceRanges: CategoryPriceRange[];
+  roms: number[];
+  romLabel: string;
+  rams: number[];
+  ramLabel: string;
+  cpus: string[];
+  cpuLabel: string;
+  connectionTypes: string[];
+  connectionLabel: string;
+  sizes: string[];
+  sizeLabel: string;
+  refreshRates: string[];
+  refreshRateLabel: string;
+  discountTiers: number[];
+  maxDiscountPercent: number;
+}
+
+/** Trích xuất toàn bộ tùy chọn lọc từ dữ liệu biến thể thực tế và variantSchema của danh mục */
+export function extractCatalogFilterFacets(
+  products: Product[],
+  activeCategory?: Pick<CategoryItem, 'variantSchema' | 'effectiveVariantSchema'> | null
+): CatalogFilterFacets {
+  const schema = activeCategory?.effectiveVariantSchema || activeCategory?.variantSchema || [];
+  const labelFor = (key: string, fallback: string) =>
+    schema.find((f) => f.key === key)?.label || fallback;
+
+  const brandNames = new Set<string>();
+  const romSet = new Set<number>();
+  const ramSet = new Set<number>();
+  const cpuSet = new Set<string>();
+  const connSet = new Set<string>();
+  const sizeSet = new Set<string>();
+  const hzSet = new Set<string>();
+  let maxDiscountPercent = 0;
+
+  for (const p of products) {
+    if (p.brandName) {
+      brandNames.add(p.brandName.toLowerCase().trim());
+    }
+    for (const v of p.variants || []) {
+      if (v.romGb && v.romGb > 0) romSet.add(Number(v.romGb));
+      if (v.ramGb && v.ramGb > 0) ramSet.add(Number(v.ramGb));
+      if (v.connectionType && v.connectionType.trim()) {
+        connSet.add(v.connectionType.trim());
+      }
+      const attrs = v.attributes || {};
+      if (typeof attrs.cpu === 'string' && attrs.cpu.trim()) {
+        cpuSet.add(normalizeCpuFamilyLabel(attrs.cpu));
+      }
+      if (typeof attrs.sizeMm === 'string' && attrs.sizeMm.trim()) {
+        sizeSet.add(attrs.sizeMm.trim());
+      }
+      if (typeof attrs.refreshRate === 'string' && attrs.refreshRate.trim()) {
+        hzSet.add(attrs.refreshRate.trim());
+      }
+      if (v.listPrice > 0 && v.salePrice > 0 && v.listPrice > v.salePrice) {
+        const disc = Math.round(((v.listPrice - v.salePrice) / v.listPrice) * 100);
+        if (disc > maxDiscountPercent) maxDiscountPercent = disc;
+      }
+    }
+  }
+
+  const parseNumericPrefix = (val: string) => parseInt(val.replace(/[^\d]/g, ''), 10) || 0;
+  const discountCandidates = [10, 20, 30, 40, 50];
+  const discountTiers = discountCandidates.filter((t) => maxDiscountPercent >= t);
+
+  return {
+    brandNames,
+    priceRanges: buildPriceRangesFromProducts(products),
+    roms: Array.from(romSet).sort((a, b) => a - b),
+    romLabel: labelFor('romGb', 'Bộ nhớ lưu trữ'),
+    rams: Array.from(ramSet).sort((a, b) => a - b),
+    ramLabel: labelFor('ramGb', 'Dung lượng RAM'),
+    cpus: Array.from(cpuSet).sort((a, b) => a.localeCompare(b, 'vi')),
+    cpuLabel: labelFor('cpu', 'Vi xử lý (CPU)'),
+    connectionTypes: Array.from(connSet).sort((a, b) => a.localeCompare(b, 'vi')),
+    connectionLabel: labelFor('connectionType', 'Chuẩn kết nối'),
+    sizes: Array.from(sizeSet).sort((a, b) => parseNumericPrefix(a) - parseNumericPrefix(b)),
+    sizeLabel: labelFor('sizeMm', 'Kích thước mặt'),
+    refreshRates: Array.from(hzSet).sort((a, b) => parseNumericPrefix(a) - parseNumericPrefix(b)),
+    refreshRateLabel: labelFor('refreshRate', 'Tần số quét'),
+    discountTiers,
+    maxDiscountPercent,
+  };
+}

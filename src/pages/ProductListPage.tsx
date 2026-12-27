@@ -15,14 +15,7 @@ import {
   ArrowUpDown, 
   ChevronRight, 
   ChevronLeft,
-  ChevronsLeft,
-  ChevronsRight,
   Check,
-  Zap,
-  BatteryCharging,
-  Cpu,
-  Wifi,
-  Tag,
   Layers,
   LayoutGrid,
   Flame
@@ -32,63 +25,16 @@ import {
   resolveLegacyCategoryKey,
   getRootCategoryPath,
   getCategoryIcon,
+  extractCatalogFilterFacets,
 } from '../utils/categoryUtils';
 
-const getPriceRangesForCategory = (cat: string) => {
-  if (cat === 'laptop') {
-    return [
-      { label: 'Tất cả mức giá', min: undefined, max: undefined },
-      { label: 'Dưới 15 triệu', min: 0, max: 15000000 },
-      { label: 'Từ 15 - 25 triệu', min: 15000000, max: 25000000 },
-      { label: 'Từ 25 - 35 triệu', min: 25000000, max: 35000000 },
-      { label: 'Trên 35 triệu', min: 35000000, max: 100000000 },
-    ];
-  }
-  if (cat === 'accessory') {
-    return [
-      { label: 'Tất cả mức giá', min: undefined, max: undefined },
-      { label: 'Dưới 300.000₫', min: 0, max: 300000 },
-      { label: 'Từ 300k - 1 triệu', min: 300000, max: 1000000 },
-      { label: 'Từ 1 - 3 triệu', min: 1000000, max: 3000000 },
-      { label: 'Trên 3 triệu', min: 3000000, max: 50000000 },
-    ];
-  }
-  if (cat === 'tablet') {
-    return [
-      { label: 'Tất cả mức giá', min: undefined, max: undefined },
-      { label: 'Dưới 8 triệu', min: 0, max: 8000000 },
-      { label: 'Từ 8 - 15 triệu', min: 8000000, max: 15000000 },
-      { label: 'Từ 15 - 25 triệu', min: 15000000, max: 25000000 },
-      { label: 'Trên 25 triệu', min: 25000000, max: 100000000 },
-    ];
-  }
-  return [
-    { label: 'Tất cả mức giá', min: undefined, max: undefined },
-    { label: 'Dưới 5 triệu', min: 0, max: 5000000 },
-    { label: 'Từ 5 - 10 triệu', min: 5000000, max: 10000000 },
-    { label: 'Từ 10 - 15 triệu', min: 10000000, max: 15000000 },
-    { label: 'Từ 15 - 20 triệu', min: 15000000, max: 20000000 },
-    { label: 'Trên 20 triệu', min: 20000000, max: 100000000 },
-  ];
-};
-
 const ITEMS_PER_PAGE = 9;
-
-// Chuẩn kết nối cố định cho Phụ kiện di động
-const ACCESSORY_CONNECTION_TYPES = [
-  'USB-C',
-  'Lightning',
-  'USB-A',
-  'Bluetooth 5.3',
-  '3.5mm',
-  'MagSafe',
-  'Wireless 2.4G'
-];
 
 export const ProductListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categoryBaseProducts, setCategoryBaseProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [categoriesTree, setCategoriesTree] = useState<CategoryItem[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -179,26 +125,46 @@ export const ProductListPage: React.FC = () => {
     return undefined;
   }, [categoriesTree, currentCategoryId]);
 
-  // Lọc thương hiệu theo danh mục đang chọn (qua categoryIds của bảng category_brands)
+  const schemaSourceCategory = useMemo(() => {
+    if (currentCategoryId) {
+      for (const root of categoriesTree) {
+        if (root.categoryId === currentCategoryId) return root;
+        const child = root.children?.find((ch) => ch.categoryId === currentCategoryId);
+        if (child) return child;
+      }
+    }
+    if (currentCategory && currentCategory !== 'all') {
+      return categoriesTree.find((c) => resolveLegacyCategoryKey(c) === currentCategory) || null;
+    }
+    return null;
+  }, [categoriesTree, currentCategoryId, currentCategory]);
+
+  // Trích xuất toàn bộ tùy chọn lọc thực tế từ sản phẩm trong CSDL và schema danh mục
+  const facets = useMemo(
+    () => extractCatalogFilterFacets(categoryBaseProducts, schemaSourceCategory),
+    [categoryBaseProducts, schemaSourceCategory]
+  );
+
+  // Chỉ hiển thị các hãng thực sự có sản phẩm trong danh mục hiện tại
   const categorySpecificBrands = useMemo(() => {
+    if (categoryBaseProducts.length > 0 && facets.brandNames.size > 0) {
+      const matched = brands.filter((b) => facets.brandNames.has(b.name.toLowerCase().trim()));
+      if (matched.length > 0) return matched;
+    }
+
     let targetCatId: number | undefined;
     if (currentCategory === 'phone') targetCatId = 1;
     else if (currentCategory === 'tablet') targetCatId = 2;
     else if (currentCategory === 'laptop') targetCatId = 3;
     else if (currentCategory === 'accessory') targetCatId = 4;
     else if (currentCategoryId) {
-      for (const root of categoriesTree) {
-        if (root.categoryId === currentCategoryId || root.children?.some(ch => ch.categoryId === currentCategoryId)) {
-          targetCatId = root.categoryId;
-          break;
-        }
-      }
+      targetCatId = activeRootCategory?.categoryId || currentCategoryId;
     }
 
     if (!targetCatId) return brands;
-    const filtered = brands.filter(b => b.categoryIds && b.categoryIds.includes(targetCatId!));
+    const filtered = brands.filter((b) => b.categoryIds && b.categoryIds.includes(targetCatId!));
     return filtered.length > 0 ? filtered : brands;
-  }, [brands, currentCategory, currentCategoryId, categoriesTree]);
+  }, [brands, categoryBaseProducts.length, facets.brandNames, currentCategory, currentCategoryId, activeRootCategory]);
 
   // Hỗ trợ chọn đồng thời nhiều hãng sản xuất
   const rawBrand = searchParams.get('brand');
@@ -213,16 +179,22 @@ export const ProductListPage: React.FC = () => {
   const currentRom = searchParams.get('rom') ? Number(searchParams.get('rom')) : undefined;
   const currentRam = searchParams.get('ram') ? Number(searchParams.get('ram')) : undefined;
   const currentCpu = searchParams.get('cpu') || undefined;
-  const currentRequirement = searchParams.get('req') || undefined;
   const currentConnectionType = searchParams.get('conn') || undefined;
+  const currentSizeMm = searchParams.get('size') || undefined;
+  const currentRefreshRate = searchParams.get('hz') || undefined;
   const currentMinDiscount = searchParams.get('minDiscount') ? Number(searchParams.get('minDiscount')) : undefined;
-  const currentInstallment = searchParams.get('installment') === 'true';
 
   const rawPage = searchParams.get('page');
   const currentPage = rawPage ? Math.max(1, parseInt(rawPage, 10) || 1) : 1;
 
-  // Danh sách khoảng giá động theo từng ngành hàng
-  const priceRanges = getPriceRangesForCategory(isSale ? 'sale' : currentCategory);
+  // Khoảng giá sinh từ giá sản phẩm thực tế trong CSDL
+  const priceRanges = useMemo(
+    () => [
+      { label: 'Tất cả mức giá', min: undefined as number | undefined, max: undefined as number | undefined },
+      ...facets.priceRanges,
+    ],
+    [facets.priceRanges]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -241,6 +213,7 @@ export const ProductListPage: React.FC = () => {
           limit: 100
         });
         if (!cancelled) {
+          setCategoryBaseProducts(prodList);
           setProducts(prodList);
           setIsInitialLoading(false);
           setIsFiltering(false);
@@ -287,25 +260,33 @@ export const ProductListPage: React.FC = () => {
         }
       }
 
-      const prodList = await productService.getProducts({
+      const baseQueryParams: ProductFilterParams = {
         category: isSale ? undefined : (currentCategory === 'all' ? undefined : currentCategory),
         categoryId: resolvedCategoryId,
         isFlashSale: isSale ? true : undefined,
-        brands: validSelectedBrands.length > 0 ? validSelectedBrands : undefined,
-        sort: currentSort,
-        minPrice: currentMinPrice,
-        maxPrice: currentMaxPrice,
-        rom: currentRom,
-        ram: currentRam,
-        cpu: currentCpu,
-        requirement: currentRequirement,
-        connectionType: currentConnectionType,
-        minDiscount: currentMinDiscount,
-        isInstallment0: currentInstallment ? true : undefined,
-        limit: 100
-      });
+        limit: 100,
+      };
+
+      const [baseList, prodList] = await Promise.all([
+        productService.getProducts(baseQueryParams),
+        productService.getProducts({
+          ...baseQueryParams,
+          brands: validSelectedBrands.length > 0 ? validSelectedBrands : undefined,
+          sort: currentSort,
+          minPrice: currentMinPrice,
+          maxPrice: currentMaxPrice,
+          rom: currentRom,
+          ram: currentRam,
+          cpu: currentCpu,
+          connectionType: currentConnectionType,
+          sizeMm: currentSizeMm,
+          refreshRate: currentRefreshRate,
+          minDiscount: currentMinDiscount,
+        }),
+      ]);
 
       if (!cancelled) {
+        setCategoryBaseProducts(baseList);
         setProducts(prodList);
         setIsInitialLoading(false);
         setIsFiltering(false);
@@ -326,10 +307,10 @@ export const ProductListPage: React.FC = () => {
     currentRom,
     currentRam,
     currentCpu,
-    currentRequirement,
     currentConnectionType,
+    currentSizeMm,
+    currentRefreshRate,
     currentMinDiscount,
-    currentInstallment,
     currentSort,
     currentSearch,
     rawBrand
@@ -402,10 +383,10 @@ export const ProductListPage: React.FC = () => {
       currentRom !== undefined || 
       currentRam !== undefined || 
       currentCpu !== undefined ||
-      currentRequirement !== undefined ||
       currentConnectionType !== undefined ||
-      currentMinDiscount !== undefined ||
-      currentInstallment
+      currentSizeMm !== undefined ||
+      currentRefreshRate !== undefined ||
+      currentMinDiscount !== undefined
     );
 
   // Phân trang: 12 SP/trang khi tìm kiếm (4 cột), 9 SP/trang khi có sidebar lọc (3 cột)
@@ -526,6 +507,370 @@ export const ProductListPage: React.FC = () => {
     currentCategory === 'accessory' ? 'Phụ kiện di động chính hãng' :
     (selectedCategoryName || 'Tất cả sản phẩm công nghệ');
 
+  // Dùng chung khối bộ lọc dữ liệu thật từ CSDL cho cả sidebar desktop và drawer mobile
+  const renderFilterSections = (priceRadioName: string) => (
+    <>
+      {subcategories.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider flex items-center gap-1.5">
+              <Layers size={13} className="text-primary" />
+              <span>Danh mục sản phẩm</span>
+            </h2>
+            {currentCategoryId && !isAllSubcategorySelected && (
+              <button
+                type="button"
+                onClick={handleSelectAllSubcategory}
+                className="text-[11px] text-critical hover:underline font-bold"
+              >
+                Tất cả
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={handleSelectAllSubcategory}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                isAllSubcategorySelected
+                  ? 'border-ink-deep bg-ink-deep text-canvas shadow-xs'
+                  : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal'
+              }`}
+            >
+              Tất cả
+            </button>
+            {subcategories.map((sub) => {
+              const isSelected = currentCategoryId === sub.categoryId;
+              return (
+                <button
+                  key={sub.categoryId}
+                  type="button"
+                  onClick={() => updateParam('categoryId', isSelected ? resetSubcategoryTarget : String(sub.categoryId))}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'border-ink-deep bg-ink-deep text-canvas shadow-xs'
+                      : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal'
+                  }`}
+                >
+                  {isSelected && <Check size={12} className="stroke-[3]" />}
+                  <span>{sub.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {categorySpecificBrands.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Hãng sản xuất</h2>
+            {selectedBrands.length > 0 && (
+              <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                {selectedBrands.length} đã chọn
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => handleToggleBrand('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+                isAllBrands
+                  ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
+                  : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
+              }`}
+            >
+              {isAllBrands && <Check size={12} className="stroke-[3] text-primary" />}
+              <span>Tất cả</span>
+            </button>
+            {categorySpecificBrands.map((b) => {
+              const isSelected = selectedBrands.some(sb => sb.toLowerCase() === b.name.toLowerCase());
+              const logoSrc = resolveBrandLogo(b.logoUrl, b.name);
+              return (
+                <button
+                  key={b.brandId}
+                  type="button"
+                  onClick={() => handleToggleBrand(b.name)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-2 ${
+                    isSelected
+                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
+                      : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
+                  }`}
+                >
+                  {isSelected && <Check size={12} className="stroke-[3] text-primary shrink-0" />}
+                  {logoSrc && (
+                    <span className="w-6 h-6 rounded-md brand-logo-plate border border-hairline-soft/80 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
+                      <img
+                        src={logoSrc}
+                        alt={b.name}
+                        className="max-w-full max-h-full object-contain"
+                        onError={(e) => {
+                          (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
+                        }}
+                      />
+                    </span>
+                  )}
+                  <span>{b.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {priceRanges.length > 1 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Mức giá bán</h2>
+            {(currentMinPrice !== undefined || currentMaxPrice !== undefined) && (
+              <button
+                type="button"
+                onClick={handleClearPrice}
+                className="text-[11px] text-critical hover:underline font-bold"
+              >
+                Bỏ lọc giá
+              </button>
+            )}
+          </div>
+          <div className="space-y-1 text-xs">
+            {priceRanges.map((r, i) => {
+              const isChecked = currentMinPrice === r.min && currentMaxPrice === r.max;
+              return (
+                <label
+                  key={i}
+                  className="flex items-center gap-2 cursor-pointer text-charcoal hover:text-ink select-none py-1 px-1.5 rounded-lg hover:bg-surface-soft"
+                >
+                  <input
+                    type="radio"
+                    name={priceRadioName}
+                    checked={isChecked}
+                    onChange={() => setPriceRange(r.min, r.max)}
+                    className="w-4 h-4 text-primary accent-primary cursor-pointer"
+                  />
+                  <span className={`text-xs ${isChecked ? 'font-bold text-primary' : 'text-charcoal'}`}>{r.label}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.cpus.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.cpuLabel}</h2>
+            {currentCpu && (
+              <button type="button" onClick={() => updateParam('cpu', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {facets.cpus.map((cpu) => {
+              const isSelected = currentCpu?.toLowerCase() === cpu.toLowerCase();
+              return (
+                <button
+                  key={cpu}
+                  type="button"
+                  onClick={() => updateParam('cpu', isSelected ? undefined : cpu)}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                    isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
+                  }`}
+                >
+                  {cpu}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.roms.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.romLabel}</h2>
+            {currentRom !== undefined && (
+              <button type="button" onClick={() => updateParam('rom', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {facets.roms.map((rom) => {
+              const isSelected = currentRom === rom;
+              return (
+                <button
+                  key={rom}
+                  type="button"
+                  onClick={() => updateParam('rom', isSelected ? undefined : String(rom))}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
+                    isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
+                  }`}
+                >
+                  {rom >= 1024 ? '1 TB' : `${rom} GB`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.rams.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.ramLabel}</h2>
+            {currentRam !== undefined && (
+              <button type="button" onClick={() => updateParam('ram', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {facets.rams.map((ram) => {
+              const isSelected = currentRam === ram;
+              return (
+                <button
+                  key={ram}
+                  type="button"
+                  onClick={() => updateParam('ram', isSelected ? undefined : String(ram))}
+                  className={`px-2 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
+                    isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
+                  }`}
+                >
+                  {ram} GB
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.sizes.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.sizeLabel}</h2>
+            {currentSizeMm && (
+              <button type="button" onClick={() => updateParam('size', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {facets.sizes.map((size) => {
+              const isSelected = currentSizeMm?.toLowerCase() === size.toLowerCase();
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => updateParam('size', isSelected ? undefined : size)}
+                  className={`px-2 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
+                    isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.refreshRates.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.refreshRateLabel}</h2>
+            {currentRefreshRate && (
+              <button type="button" onClick={() => updateParam('hz', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {facets.refreshRates.map((hz) => {
+              const isSelected = currentRefreshRate?.toLowerCase() === hz.toLowerCase();
+              return (
+                <button
+                  key={hz}
+                  type="button"
+                  onClick={() => updateParam('hz', isSelected ? undefined : hz)}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
+                    isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
+                  }`}
+                >
+                  {hz}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {facets.connectionTypes.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">{facets.connectionLabel}</h2>
+            {currentConnectionType && (
+              <button type="button" onClick={() => updateParam('conn', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {facets.connectionTypes.map((conn) => {
+              const isSelected = currentConnectionType?.toLowerCase() === conn.toLowerCase();
+              return (
+                <button
+                  key={conn}
+                  type="button"
+                  onClick={() => updateParam('conn', isSelected ? undefined : conn)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
+                      : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
+                  }`}
+                >
+                  {isSelected && <Check size={12} className="stroke-[3] text-primary" />}
+                  <span>{conn}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {isSale && facets.discountTiers.length > 0 && (
+        <div className="pt-4 border-t border-hairline-soft space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-critical uppercase tracking-wider">Mức giảm giá Flash Sale</h2>
+            {currentMinDiscount !== undefined && (
+              <button type="button" onClick={() => updateParam('minDiscount', undefined)} className="text-[11px] text-critical hover:underline font-bold">
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            {facets.discountTiers.map((minPct) => {
+              const isSelected = currentMinDiscount === minPct;
+              return (
+                <button
+                  key={minPct}
+                  type="button"
+                  onClick={() => updateParam('minDiscount', isSelected ? undefined : String(minPct))}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
+                    isSelected ? 'border-critical bg-critical text-canvas font-bold' : 'border-hairline-soft bg-canvas hover:bg-surface-soft text-charcoal'
+                  }`}
+                >
+                  Giảm từ {minPct}% trở lên
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
       
@@ -541,9 +886,9 @@ export const ProductListPage: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-medium text-ink-deep tracking-tight">
               {categoryTitle}
             </h1>
-            {isSale && !isSearchMode && (
+            {isSale && !isSearchMode && facets.maxDiscountPercent > 0 && (
               <span className="text-xs bg-critical text-canvas font-semibold px-2.5 py-0.5 rounded-md">
-                Giảm đến 50%
+                Giảm đến {facets.maxDiscountPercent}%
               </span>
             )}
           </div>
@@ -746,17 +1091,8 @@ export const ProductListPage: React.FC = () => {
 
           {currentCpu && (
             <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
-              <span>CPU: {currentCpu.toUpperCase()}</span>
-              <button type="button" onClick={() => updateParam('cpu', undefined)} aria-label={`Bỏ bộ lọc CPU ${currentCpu.toUpperCase()}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
-                <X size={13} />
-              </button>
-            </span>
-          )}
-
-          {currentRequirement && (
-            <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
-              <span>Nhu cầu: {currentRequirement}</span>
-              <button type="button" onClick={() => updateParam('req', undefined)} aria-label={`Bỏ bộ lọc nhu cầu ${currentRequirement}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
+              <span>CPU: {currentCpu}</span>
+              <button type="button" onClick={() => updateParam('cpu', undefined)} aria-label={`Bỏ bộ lọc CPU ${currentCpu}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
                 <X size={13} />
               </button>
             </span>
@@ -764,8 +1100,26 @@ export const ProductListPage: React.FC = () => {
 
           {currentConnectionType && (
             <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
-              <span>Kết nối: {currentConnectionType}</span>
-              <button type="button" onClick={() => updateParam('conn', undefined)} aria-label={`Bỏ bộ lọc kết nối ${currentConnectionType}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
+              <span>{facets.connectionLabel}: {currentConnectionType}</span>
+              <button type="button" onClick={() => updateParam('conn', undefined)} aria-label={`Bỏ bộ lọc ${facets.connectionLabel} ${currentConnectionType}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
+                <X size={13} />
+              </button>
+            </span>
+          )}
+
+          {currentSizeMm && (
+            <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
+              <span>{facets.sizeLabel}: {currentSizeMm}</span>
+              <button type="button" onClick={() => updateParam('size', undefined)} aria-label={`Bỏ bộ lọc ${facets.sizeLabel} ${currentSizeMm}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
+                <X size={13} />
+              </button>
+            </span>
+          )}
+
+          {currentRefreshRate && (
+            <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
+              <span>{facets.refreshRateLabel}: {currentRefreshRate}</span>
+              <button type="button" onClick={() => updateParam('hz', undefined)} aria-label={`Bỏ bộ lọc ${facets.refreshRateLabel} ${currentRefreshRate}`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
                 <X size={13} />
               </button>
             </span>
@@ -775,15 +1129,6 @@ export const ProductListPage: React.FC = () => {
             <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
               <span>Giảm &ge; {currentMinDiscount}%</span>
               <button type="button" onClick={() => updateParam('minDiscount', undefined)} aria-label={`Bỏ bộ lọc giảm giá từ ${currentMinDiscount}%`} className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
-                <X size={13} />
-              </button>
-            </span>
-          )}
-
-          {currentInstallment && (
-            <span className="inline-flex items-center gap-1.5 bg-canvas border border-hairline-soft px-2.5 py-1 rounded-lg text-ink font-bold shadow-xs">
-              <span>Trả góp 0%</span>
-              <button type="button" onClick={() => updateParam('installment', undefined)} aria-label="Bỏ bộ lọc trả góp 0%" className="text-steel hover:text-critical p-1.5 -m-1 rounded-md">
                 <X size={13} />
               </button>
             </span>
@@ -821,449 +1166,7 @@ export const ProductListPage: React.FC = () => {
               )}
             </div>
 
-            {subcategories.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers size={13} className="text-primary" />
-                    <span>Danh mục sản phẩm</span>
-                  </h2>
-                  {currentCategoryId && !isAllSubcategorySelected && (
-                    <button
-                      type="button"
-                      onClick={handleSelectAllSubcategory}
-                      className="text-[11px] text-critical hover:underline font-bold"
-                    >
-                      Tất cả
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleSelectAllSubcategory}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                      isAllSubcategorySelected
-                        ? 'border-ink-deep bg-ink-deep text-canvas shadow-xs'
-                        : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal'
-                    }`}
-                  >
-                    Tất cả
-                  </button>
-                  {subcategories.map((sub) => {
-                    const isSelected = currentCategoryId === sub.categoryId;
-                    return (
-                      <button
-                        key={sub.categoryId}
-                        type="button"
-                        onClick={() => updateParam('categoryId', isSelected ? resetSubcategoryTarget : String(sub.categoryId))}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                          isSelected
-                            ? 'border-ink-deep bg-ink-deep text-canvas shadow-xs'
-                            : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal'
-                        }`}
-                      >
-                        {isSelected && <Check size={12} className="stroke-[3]" />}
-                        <span>{sub.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Hãng sản xuất</h2>
-                {selectedBrands.length > 0 && (
-                  <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                    {selectedBrands.length} đã chọn
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleBrand('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                    isAllBrands
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
-                      : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
-                  }`}
-                >
-                  {isAllBrands && <Check size={12} className="stroke-[3] text-primary" />}
-                  <span>Tất cả</span>
-                </button>
-                {categorySpecificBrands.map((b) => {
-                  const isSelected = selectedBrands.some(sb => sb.toLowerCase() === b.name.toLowerCase());
-                  const logoSrc = resolveBrandLogo(b.logoUrl, b.name);
-                  return (
-                    <button
-                      key={b.brandId}
-                      type="button"
-                      onClick={() => handleToggleBrand(b.name)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-2 ${
-                        isSelected
-                          ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
-                          : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
-                      }`}
-                    >
-                      {isSelected && <Check size={12} className="stroke-[3] text-primary shrink-0" />}
-                      {logoSrc && (
-                        <span className="w-6 h-6 rounded-md brand-logo-plate border border-hairline-soft/80 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
-                          <img
-                            src={logoSrc}
-                            alt={b.name}
-                            className="max-w-full max-h-full object-contain"
-                            onError={(e) => {
-                              (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        </span>
-                      )}
-                      <span>{b.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-hairline-soft space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Mức giá bán</h2>
-                {(currentMinPrice !== undefined || currentMaxPrice !== undefined) && (
-                  <button
-                    type="button"
-                    onClick={handleClearPrice}
-                    className="text-[11px] text-critical hover:underline font-bold"
-                  >
-                    Bỏ lọc giá
-                  </button>
-                )}
-              </div>
-              <div className="space-y-1 text-xs">
-                {priceRanges.map((r, i) => {
-                  const isChecked = currentMinPrice === r.min && currentMaxPrice === r.max;
-                  return (
-                    <label
-                      key={i}
-                      className="flex items-center gap-2 cursor-pointer text-charcoal hover:text-ink select-none py-1 px-1.5 rounded-lg hover:bg-surface-soft"
-                    >
-                      <input
-                        type="radio"
-                        name="desktopPrice"
-                        checked={isChecked}
-                        onChange={() => setPriceRange(r.min, r.max)}
-                        className="w-4 h-4 text-primary accent-primary cursor-pointer"
-                      />
-                      <span className={`text-xs ${isChecked ? 'font-bold text-primary' : 'text-charcoal'}`}>{r.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Bộ lọc Điện thoại */}
-            {(currentCategory === 'phone' || (currentCategory === 'all' && !currentCategoryId && !isSale)) && (
-              <div className="pt-4 border-t border-hairline-soft space-y-4">
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng bộ nhớ (ROM)</h2>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[128, 256, 512, 1024].map((rom) => {
-                      const isSelected = currentRom === rom;
-                      return (
-                        <button
-                          key={rom}
-                          type="button"
-                          onClick={() => updateParam('rom', isSelected ? undefined : String(rom))}
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {rom >= 1024 ? '1 TB' : `${rom} GB`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng RAM</h2>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[4, 6, 8, 12, 16].map((ram) => {
-                      const isSelected = currentRam === ram;
-                      return (
-                        <button
-                          key={ram}
-                          type="button"
-                          onClick={() => updateParam('ram', isSelected ? undefined : String(ram))}
-                          className={`px-2 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {ram} GB
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Chọn theo nhu cầu</h2>
-                  <div className="space-y-1.5">
-                    {[
-                      { key: 'gaming', label: '🎮 Chơi game / Cấu hình mạnh' },
-                      { key: 'camera', label: '📸 Chụp ảnh đẹp / Zoom quang' },
-                      { key: 'battery', label: '🔋 Pin trâu trên 5000 mAh' },
-                      { key: 'foldable', label: '📱 Màn hình gập thế hệ mới' },
-                    ].map((item) => {
-                      const isSelected = currentRequirement === item.key;
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => updateParam('req', isSelected ? undefined : item.key)}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
-                            isSelected ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-hairline-soft bg-canvas hover:bg-surface-soft text-charcoal'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-charcoal select-none">
-                    <input
-                      type="checkbox"
-                      checked={currentInstallment}
-                      onChange={(e) => updateParam('installment', e.target.checked ? 'true' : undefined)}
-                      className="w-4 h-4 rounded text-primary accent-primary cursor-pointer"
-                    />
-                    <span>Hỗ trợ trả góp 0% lãi suất</span>
-                  </label>
-                </div>
-              </div>
-            )}
-
-            {/* Bộ lọc Laptop */}
-            {currentCategory === 'laptop' && (
-              <div className="pt-4 border-t border-hairline-soft space-y-4">
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Vi xử lý (CPU)</h2>
-                  <div className="space-y-1.5">
-                    {[
-                      { key: 'apple', label: 'Apple Silicon (M1, M2, M3)' },
-                      { key: 'intel', label: 'Intel Core i5 / i7 / i9' },
-                      { key: 'amd', label: 'AMD Ryzen 5 / 7' },
-                    ].map((item) => {
-                      const isSelected = currentCpu === item.key;
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => updateParam('cpu', isSelected ? undefined : item.key)}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
-                            isSelected ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-hairline-soft bg-canvas hover:bg-surface-soft text-charcoal'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Dung lượng RAM</h2>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[8, 16, 32].map((ram) => {
-                      const isSelected = currentRam === ram;
-                      return (
-                        <button
-                          key={ram}
-                          type="button"
-                          onClick={() => updateParam('ram', isSelected ? undefined : String(ram))}
-                          className={`px-2 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {ram} GB
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Ổ cứng lưu trữ SSD</h2>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[256, 512, 1024].map((rom) => {
-                      const isSelected = currentRom === rom;
-                      return (
-                        <button
-                          key={rom}
-                          type="button"
-                          onClick={() => updateParam('rom', isSelected ? undefined : String(rom))}
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {rom >= 1024 ? '1 TB SSD' : `${rom} GB SSD`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Nhu cầu sử dụng</h2>
-                  <div className="space-y-1.5">
-                    {[
-                      { key: 'office', label: '💼 Văn phòng mỏng nhẹ' },
-                      { key: 'gaming', label: '⚡ Laptop Gaming hiệu năng cao' },
-                      { key: 'graphic', label: '🎨 Thiết kế đồ họa & Kỹ thuật' },
-                    ].map((item) => {
-                      const isSelected = currentRequirement === item.key;
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => updateParam('req', isSelected ? undefined : item.key)}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
-                            isSelected ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-hairline-soft bg-canvas hover:bg-surface-soft text-charcoal'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Bộ lọc Máy tính bảng */}
-            {currentCategory === 'tablet' && (
-              <div className="pt-4 border-t border-hairline-soft space-y-4">
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Bộ nhớ lưu trữ</h2>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[64, 128, 256, 512].map((rom) => {
-                      const isSelected = currentRom === rom;
-                      return (
-                        <button
-                          key={rom}
-                          type="button"
-                          onClick={() => updateParam('rom', isSelected ? undefined : String(rom))}
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {rom} GB
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider mb-2">Kết nối mạng</h2>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[
-                      { key: 'wifi', label: 'Wifi Only' },
-                      { key: '5g', label: 'Có 5G / Gắn SIM' },
-                    ].map((item) => {
-                      const isSelected = currentConnectionType === item.key;
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => updateParam('conn', isSelected ? undefined : item.key)}
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border text-center ${
-                            isSelected ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-charcoal hover:border-primary'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Bộ lọc Phụ kiện */}
-            {currentCategory === 'accessory' && (
-              <div className="pt-4 border-t border-hairline-soft space-y-4">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Chuẩn sạc & Kết nối</h2>
-                    {currentConnectionType && (
-                      <button
-                        type="button"
-                        onClick={() => updateParam('conn', undefined)}
-                        className="text-[11px] text-critical hover:underline font-bold"
-                      >
-                        Bỏ chọn
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {ACCESSORY_CONNECTION_TYPES.map((conn) => {
-                      const isSelected = currentConnectionType?.toLowerCase() === conn.toLowerCase();
-                      return (
-                        <button
-                          key={conn}
-                          type="button"
-                          onClick={() => updateParam('conn', isSelected ? undefined : conn)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                            isSelected
-                              ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
-                              : 'border-hairline-soft bg-canvas text-ink hover:border-charcoal hover:bg-surface-soft/50'
-                          }`}
-                        >
-                          {isSelected && <Check size={12} className="stroke-[3] text-primary" />}
-                          <span>{conn}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Bộ lọc Flash Sale */}
-            {isSale && (
-              <div className="pt-4 border-t border-hairline-soft space-y-4">
-                <div>
-                  <h2 className="text-xs font-bold text-critical uppercase tracking-wider mb-2">Mức giảm giá Flash Sale</h2>
-                  <div className="space-y-1.5">
-                    {[
-                      { min: 20, label: '🔥 Giảm từ 20% trở lên' },
-                      { min: 30, label: '⚡ Giảm từ 30% trở lên' },
-                      { min: 50, label: '💥 Giảm sốc trên 50%' },
-                    ].map((item) => {
-                      const isSelected = currentMinDiscount === item.min;
-                      return (
-                        <button
-                          key={item.min}
-                          type="button"
-                          onClick={() => updateParam('minDiscount', isSelected ? undefined : String(item.min))}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
-                            isSelected ? 'border-critical bg-critical text-canvas font-bold' : 'border-hairline-soft bg-canvas hover:bg-rose-50 text-charcoal'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
+            {renderFilterSections('desktopPrice')}
 
           </div>
         </aside>
@@ -1390,192 +1293,7 @@ export const ProductListPage: React.FC = () => {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-5">
-
-            {subcategories.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers size={13} className="text-primary" />
-                    <span>Danh mục</span>
-                  </h2>
-                  {currentCategoryId && !isAllSubcategorySelected && (
-                    <button
-                      type="button"
-                      onClick={handleSelectAllSubcategory}
-                      className="text-[11px] text-critical hover:underline font-bold"
-                    >
-                      Tất cả
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleSelectAllSubcategory}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                      isAllSubcategorySelected ? 'border-ink-deep bg-ink-deep text-canvas' : 'border-hairline-soft bg-canvas text-ink'
-                    }`}
-                  >
-                    Tất cả
-                  </button>
-                  {subcategories.map((sub) => {
-                    const isSelected = currentCategoryId === sub.categoryId;
-                    return (
-                      <button
-                        key={sub.categoryId}
-                        type="button"
-                        onClick={() => updateParam('categoryId', isSelected ? resetSubcategoryTarget : String(sub.categoryId))}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${
-                          isSelected ? 'border-ink-deep bg-ink-deep text-canvas' : 'border-hairline-soft bg-canvas text-ink'
-                        }`}
-                      >
-                        {isSelected && <Check size={12} className="stroke-[3]" />}
-                        <span>{sub.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Thương hiệu</h2>
-                {selectedBrands.length > 0 && (
-                  <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                    {selectedBrands.length} đã chọn
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleBrand('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${
-                    isAllBrands 
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs' 
-                      : 'border-hairline-soft bg-canvas text-ink'
-                  }`}
-                >
-                  {isAllBrands && <Check size={12} className="stroke-[3] text-primary" />}
-                  <span>Tất cả</span>
-                </button>
-                {categorySpecificBrands.map((b) => {
-                  const isSelected = selectedBrands.some(sb => sb.toLowerCase() === b.name.toLowerCase());
-                  const logoSrc = resolveBrandLogo(b.logoUrl, b.name);
-                  return (
-                    <button
-                      key={b.brandId}
-                      type="button"
-                      onClick={() => handleToggleBrand(b.name)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-2 ${
-                        isSelected 
-                          ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs' 
-                          : 'border-hairline-soft bg-canvas text-ink'
-                      }`}
-                    >
-                      {isSelected && <Check size={12} className="stroke-[3] text-primary shrink-0" />}
-                      {logoSrc && (
-                        <span className="w-6 h-6 rounded-md brand-logo-plate border border-hairline-soft/80 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
-                          <img
-                            src={logoSrc}
-                            alt={b.name}
-                            className="max-w-full max-h-full object-contain"
-                            onError={(e) => {
-                              (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        </span>
-                      )}
-                      <span>{b.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-hairline-soft space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Khoảng giá</h2>
-                {(currentMinPrice !== undefined || currentMaxPrice !== undefined) && (
-                  <button type="button" onClick={handleClearPrice} className="text-[11px] text-critical hover:underline font-bold">
-                    Bỏ lọc
-                  </button>
-                )}
-              </div>
-              <div className="space-y-1 text-xs">
-                {priceRanges.map((r, i) => (
-                  <label key={i} className="flex items-center gap-2 cursor-pointer text-charcoal py-1">
-                    <input
-                      type="radio"
-                      name="mPriceRange"
-                      checked={currentMinPrice === r.min && currentMaxPrice === r.max}
-                      onChange={() => setPriceRange(r.min, r.max)}
-                      className="w-4 h-4 text-primary accent-primary"
-                    />
-                    <span>{r.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {(currentCategory === 'phone' || currentCategory === 'tablet') && (
-              <div className="pt-3 border-t border-hairline-soft space-y-3">
-                <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Bộ nhớ ROM</h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {[64, 128, 256, 512, 1024].map((rom) => (
-                    <button
-                      key={rom}
-                      type="button"
-                      onClick={() => updateParam('rom', currentRom === rom ? undefined : String(rom))}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                        currentRom === rom ? 'border-primary bg-primary text-canvas' : 'border-hairline-soft bg-canvas text-ink'
-                      }`}
-                    >
-                      {rom >= 1024 ? '1 TB' : `${rom} GB`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {currentCategory === 'accessory' && (
-              <div className="pt-3 border-t border-hairline-soft space-y-2">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-bold text-ink-deep uppercase tracking-wider">Chuẩn sạc & Kết nối</h2>
-                  {currentConnectionType && (
-                    <button
-                      type="button"
-                      onClick={() => updateParam('conn', undefined)}
-                      className="text-[11px] text-critical hover:underline font-bold"
-                    >
-                      Bỏ chọn
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {ACCESSORY_CONNECTION_TYPES.map((conn) => {
-                    const isSelected = currentConnectionType?.toLowerCase() === conn.toLowerCase();
-                    return (
-                      <button
-                        key={conn}
-                        type="button"
-                        onClick={() => updateParam('conn', isSelected ? undefined : conn)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${
-                          isSelected
-                            ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs'
-                            : 'border-hairline-soft bg-canvas text-ink'
-                        }`}
-                      >
-                        {isSelected && <Check size={12} className="stroke-[3] text-primary" />}
-                        <span>{conn}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
+          {renderFilterSections('mPriceRange')}
         </div>
 
         {/* Footer cố định đáy drawer, luôn chừa khoảng đệm thoáng khỏi mép dưới màn hình */}
