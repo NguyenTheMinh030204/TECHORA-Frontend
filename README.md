@@ -2,7 +2,7 @@
 
 Giao diện người dùng (Storefront) và Cổng quản trị vận hành (Admin & Staff Portal) cho hệ thống bán lẻ thiết bị công nghệ chính hãng **TECHORA**, xây dựng với **React 18**, **TypeScript**, **Vite**, **Tailwind CSS** và **Zustand**.
 
-> Backend đồng hành: [TECHORA-Backend](https://github.com/NguyenTheMinh030204/TECHORA-Backend)
+> Backend đồng hành: [Techora](https://github.com/NguyenTheMinh030204/Techora)
 
 ---
 
@@ -112,7 +112,7 @@ TECHORA-Fontend/
 
 ### Yêu cầu
 - [Node.js](https://nodejs.org/) (khuyến nghị Node 20+ / 22+)
-- Backend [TECHORA-Backend](https://github.com/NguyenTheMinh030204/TECHORA-Backend) đang chạy tại `http://localhost:5080`
+- Backend [Techora](https://github.com/NguyenTheMinh030204/Techora) đang chạy tại `http://localhost:5080`
 
 ### Cài đặt & Chạy Development
 
