@@ -102,6 +102,8 @@ TECHORA-Fontend/
 │   └── App.tsx                      # Định tuyến, ErrorBoundary & AuthSessionMonitor
 ├── tests/                           # Unit tests với Node test runner
 ├── DESIGN.md                        # Tài liệu hệ thống thiết kế (Design Tokens & Components)
+├── .nvmrc                           # Phiên bản Node.js khuyến nghị (Node 24 LTS)
+├── .env.example                     # Biến môi trường mẫu (API URL, Google OAuth, Storage)
 ├── package.json
 └── vite.config.ts                   # Cấu hình Vite port 3000 & proxy sang Backend :5080
 ```
@@ -111,13 +113,18 @@ TECHORA-Fontend/
 ## Hướng dẫn Cài đặt & Khởi chạy
 
 ### Yêu cầu
-- [Node.js](https://nodejs.org/) (khuyến nghị Node 20+ / 22+)
+- [Node.js](https://nodejs.org/) `>= 22.15.0` (khuyến nghị Node 24 LTS theo `.nvmrc`; bắt buộc `>= 22.15.0` để chạy `npm test`)
 - Backend [Techora](https://github.com/NguyenTheMinh030204/Techora) đang chạy tại `http://localhost:5080`
 
 ### Cài đặt & Chạy Development
 
 ```powershell
-npm install
+# Cài đúng phiên bản gói theo package-lock.json
+npm ci
+
+# Tùy chọn: copy .env.example sang .env nếu cần cấu hình Google OAuth / API URL riêng
+Copy-Item .env.example .env
+
 npm run dev
 ```
 
