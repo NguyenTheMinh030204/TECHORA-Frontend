@@ -53,6 +53,8 @@ interface BackendOrderDto {
   status?: string;
   recipientName?: string;
   recipientPhone?: string;
+  customerName?: string;
+  customerPhone?: string;
   shippingAddress?: string;
   note?: string;
   paymentMethod?: string;
@@ -93,6 +95,8 @@ interface BackendShipmentTrackDto {
   status?: string;
   recipientName?: string;
   recipientPhone?: string;
+  customerName?: string;
+  customerPhone?: string;
   shippingAddress?: string;
   items?: Array<{ productName?: string; color?: string; quantity?: number }>;
   timeline?: Array<{ time?: string; status?: string; description?: string }>;
@@ -117,8 +121,8 @@ const mapBackendOrderToFrontend = (o: BackendOrderDto, existing?: OrderDetail): 
     orderId: o.orderId,
     orderCode: o.orderCode,
     status,
-    recipientName: o.recipientName || existing?.recipientName || 'Khách hàng',
-    recipientPhone: o.recipientPhone || existing?.recipientPhone || '',
+    recipientName: o.recipientName || o.customerName || existing?.recipientName || 'Khách hàng',
+    recipientPhone: o.recipientPhone || o.customerPhone || existing?.recipientPhone || '',
     shippingAddress: o.shippingAddress || existing?.shippingAddress || '',
     note: o.note ?? existing?.note,
     paymentMethod: o.paymentMethod || existing?.paymentMethod || 'COD',
