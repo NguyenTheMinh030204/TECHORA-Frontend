@@ -67,17 +67,17 @@ Giao diện người dùng (Storefront) và Cổng quản trị vận hành (Adm
 - **Chi tiết sản phẩm (`/product/:id`)**: Gallery ảnh thu nhỏ, chọn biến thể màu sắc/cấu hình, bảng thông số kỹ thuật chi tiết, đánh giá kèm upload ảnh và gợi ý sản phẩm tương tự.
 - **So sánh & Yêu thích (`/compare`, `/wishlist`)**: So sánh thông số giữa các thiết bị và lưu sản phẩm quan tâm.
 - **Giỏ hàng & Thanh toán (`/cart`, `/checkout`, `/qr-pay/:token`)**: Áp dụng Voucher, tự động tính khuyến mãi, thanh toán COD hoặc quét mã QR trên điện thoại cập nhật trạng thái đơn realtime.
-- **Hậu mãi & Hỗ trợ (`/orders`, `/account`, `/faq`, `/notifications`)**: Theo dõi tiến trình đơn hàng, tra cứu bảo hành theo IMEI, gửi yêu cầu đổi/trả hàng, quản lý sổ địa chỉ, tạo ticket hỗ trợ và Live Chat trực tiếp với nhân viên.
+- **Hậu mãi & Hỗ trợ (`/orders`, `/account`, `/faq`, `/notifications`)**: Theo dõi tiến trình đơn hàng, tra cứu bảo hành theo IMEI, gửi yêu cầu đổi/trả hàng trong 7 ngày, quản lý sổ địa chỉ, tạo & trao đổi 2 chiều trên phiếu hỗ trợ (Support Ticket thread) và Live Chat trực tiếp với nhân viên.
 
 ### 2. Admin & Staff Portal (`/admin`, `/portal`)
 - Tự động phân quyền tab theo vai trò `ADMIN` và `STAFF`, đồng bộ dữ liệu thời gian thực qua SSE (`portalRealtime`) và SignalR (`chatRealtime`).
 - Bao gồm 14 phân hệ quản trị:
   - `DASHBOARD` *(Admin)*: Thống kê doanh thu, đơn hàng, top sản phẩm bán chạy, cảnh báo SKU dưới ngưỡng tồn an toàn.
-  - `ORDERS`, `SHIPMENTS`, `RETURNS`: Điều phối đơn hàng, quản lý vận đơn và xử lý yêu cầu đổi trả/hoàn tiền.
+  - `ORDERS`, `SHIPMENTS`, `RETURNS`: Điều phối đơn hàng, quản lý vận đơn và xử lý yêu cầu đổi trả 7 ngày / hoàn tiền.
   - `INVENTORY`: Theo dõi tồn vật lý (`OnHand`), giữ chỗ (`Reserved`), khả dụng (`Available`), điều chỉnh kho và quản lý danh sách IMEI/Serial.
   - `PRODUCTS`, `CATEGORIES`, `BRANDS`: Quản lý danh mục, thương hiệu, biến thể SKU, thông số kỹ thuật và upload ảnh lên MinIO.
   - `PROMOTIONS` *(Admin)*: Thiết lập chiến dịch Flash Sale và Voucher giảm giá.
-  - `USERS` *(Admin)*, `REVIEWS`, `LIVE_CHAT` *(Staff)*, `FAQS`, `AUDIT` *(Admin)*: Quản trị tài khoản/phân quyền, kiểm duyệt đánh giá & ticket, chat trực tuyến với khách hàng và xem nhật ký hệ thống.
+  - `USERS` *(Admin)*, `REVIEWS`, `LIVE_CHAT` *(Staff)*, `FAQS`, `AUDIT` *(Admin)*: Quản trị tài khoản/phân quyền (kèm thống kê đơn & chi tiêu), kiểm duyệt đánh giá & trao đổi 2 chiều trên ticket hỗ trợ, chat trực tuyến với khách hàng và xem nhật ký hệ thống.
 
 ---
 

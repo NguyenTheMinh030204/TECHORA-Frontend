@@ -81,6 +81,16 @@ export interface PortalAuditLog {
   createdAt: string;
 }
 
+export interface PortalSupportTicketMessage {
+  messageId: number;
+  ticketId: number;
+  senderId?: number | null;
+  senderName: string;
+  senderRole: 'CUSTOMER' | 'STAFF' | 'ADMIN' | string;
+  content: string;
+  createdAt: string;
+}
+
 export interface PortalSupportTicket {
   ticketId: number;
   userId?: number;
@@ -103,6 +113,7 @@ export interface PortalSupportTicket {
   handledAt?: string;
   resolvedAt?: string | null;
   updatedAt?: string;
+  messages?: PortalSupportTicketMessage[];
 }
 
 // Bảng Categories (Bảng 3 Database)

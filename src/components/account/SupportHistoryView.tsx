@@ -62,6 +62,8 @@ export const SupportHistoryView: React.FC = () => {
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'>('MEDIUM');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
+  const [sendingReplyId, setSendingReplyId] = useState<number | null>(null);
 
   // Ref chống re-fetch dồn dập gây giật lag UI
   const isFetchingRef = useRef(false);
@@ -144,6 +146,24 @@ export const SupportHistoryView: React.FC = () => {
       showToast('Có lỗi xảy ra khi gửi yêu cầu hỗ trợ.', 'error');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSendFollowUp = async (ticketId: number) => {
+    const content = (replyDrafts[ticketId] || '').trim();
+    if (!content || sendingReplyId !== null) return;
+    setSendingReplyId(ticketId);
+    try {
+      const res = await ticketService.replyUserTicket(ticketId, content);
+      if (res.success) {
+        setReplyDrafts(prev => ({ ...prev, [ticketId]: '' }));
+        showToast('Đã gửi phản hồi bổ sung thành công.', 'success');
+        await loadTickets();
+      } else {
+        showToast(res.message || 'Không thể gửi phản hồi.', 'error');
+      }
+    } finally {
+      setSendingReplyId(null);
     }
   };
 
@@ -433,6 +453,72 @@ export const SupportHistoryView: React.FC = () => {
                   <div className="bg-surface-soft/60 border border-dashed border-hairline-soft rounded-xl p-3 flex items-center gap-2.5 text-xs text-steel">
                     <Clock size={14} className="text-[#925400] flex-shrink-0" />
                     <span>Yêu cầu đang chờ phản hồi từ Ban Quản trị TECHORA. Chúng tôi sẽ xử lý và trả lời sớm nhất.</span>
+                  </div>
+                )}
+
+                {/* Luồng trao đổi 2 chiều trên phiếu hỗ trợ */}
+                {ticket.messages && ticket.messages.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-hairline-soft">
+                    <div className="text-[11px] font-bold text-steel uppercase tracking-wider">
+                      Lịch sử trao đổi ({ticket.messages.length})
+                    </div>
+                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                      {ticket.messages.map(msg => {
+                        const isCustomer = msg.senderRole === 'CUSTOMER';
+                        return (
+                          <div
+                            key={msg.messageId}
+                            className={`p-3 rounded-xl border text-xs space-y-1 ${
+                              isCustomer
+                                ? 'bg-surface-soft/70 border-hairline-soft ml-4'
+                                : 'bg-primary/5 border-primary/20 mr-4'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className={`font-bold ${isCustomer ? 'text-ink-deep' : 'text-primary'}`}>
+                                {isCustomer ? 'Bạn' : `${msg.senderName} (${msg.senderRole})`}
+                              </span>
+                              <span className="text-steel">{formatDateTime(msg.createdAt)}</span>
+                            </div>
+                            <div className="text-charcoal whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {displayStatus !== 'REJECTED' && (
+                  <div className="pt-2 border-t border-hairline-soft space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={replyDrafts[ticket.ticketId] || ''}
+                        onChange={(e) => setReplyDrafts(prev => ({ ...prev, [ticket.ticketId]: e.target.value }))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSendFollowUp(ticket.ticketId);
+                          }
+                        }}
+                        disabled={sendingReplyId === ticket.ticketId}
+                        placeholder={
+                          displayStatus === 'RESOLVED'
+                            ? 'Gửi thêm phản hồi (sẽ mở lại phiếu hỗ trợ)...'
+                            : 'Nhập phản hồi bổ sung gửi tới CSKH TECHORA...'
+                        }
+                        className="flex-1 px-3.5 py-2 bg-surface-soft border border-hairline-soft rounded-full text-xs text-ink placeholder:text-steel/70 focus:outline-none focus:border-ink-deep focus:bg-canvas transition"
+                      />
+                      <button
+                        type="button"
+                        disabled={sendingReplyId === ticket.ticketId || !(replyDrafts[ticket.ticketId] || '').trim()}
+                        onClick={() => handleSendFollowUp(ticket.ticketId)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-ink-deep text-canvas hover:opacity-90 disabled:opacity-40 transition cursor-pointer"
+                      >
+                        <Send size={12} />
+                        <span>{sendingReplyId === ticket.ticketId ? 'Đang gửi...' : 'Gửi'}</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

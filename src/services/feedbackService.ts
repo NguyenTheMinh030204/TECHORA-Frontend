@@ -389,6 +389,7 @@ export const ticketService = {
           resolvedAt: d.resolvedAt,
           createdAt: d.createdAt || new Date().toISOString(),
           updatedAt: d.updatedAt,
+          messages: Array.isArray(d.messages) ? d.messages : [],
         };
         return {
           success: true,
@@ -454,13 +455,14 @@ export const ticketService = {
           priority: d.priority || 'MEDIUM',
           status: d.status || 'OPEN',
           handledById: d.handledById,
-          handledByName: d.handledByName,
-          handledBy: d.handledByName,
+          handledByName: d.handledByName || d.handledBy,
+          handledBy: d.handledBy || d.handledByName,
           resolutionNote: d.resolutionNote,
           reply: d.resolutionNote,
           resolvedAt: d.resolvedAt,
           createdAt: d.createdAt || new Date().toISOString(),
           updatedAt: d.updatedAt,
+          messages: Array.isArray(d.messages) ? d.messages : [],
         }));
 
         // Lọc chính xác theo ID khách hàng
@@ -511,12 +513,14 @@ export const ticketService = {
           priority: it.priority,
           status: it.status,
           handledById: it.handledById,
-          handledByName: it.handledByName,
-          handledBy: it.handledByName,
+          handledByName: it.handledByName || it.handledBy,
+          handledBy: it.handledBy || it.handledByName,
           resolutionNote: it.resolutionNote,
           reply: it.resolutionNote,
+          resolvedAt: it.resolvedAt,
           createdAt: it.createdAt,
           updatedAt: it.updatedAt,
+          messages: Array.isArray(it.messages) ? it.messages : [],
         }));
 
         return {
@@ -572,13 +576,14 @@ export const ticketService = {
           priority: d.priority,
           status: d.status,
           handledById: d.handledById,
-          handledByName: d.handledByName,
-          handledBy: d.handledByName,
+          handledByName: d.handledByName || d.handledBy,
+          handledBy: d.handledBy || d.handledByName,
           resolutionNote: d.resolutionNote,
           reply: d.resolutionNote,
           resolvedAt: d.resolvedAt,
           createdAt: d.createdAt,
           updatedAt: d.updatedAt,
+          messages: Array.isArray(d.messages) ? d.messages : [],
         };
         return {
           success: true,
@@ -595,6 +600,36 @@ export const ticketService = {
       return {
         success: false,
         message: err?.response?.data?.message || err?.message || 'Không thể cập nhật phiếu hỗ trợ.',
+      };
+    }
+  },
+
+  async replyUserTicket(ticketId: number, content: string): Promise<{ success: boolean; message: string; data?: any }> {
+    try {
+      const res = await apiClient.post<{ success: boolean; message: string; data: any }>(
+        `/support-tickets/${ticketId}/messages`,
+        { content }
+      );
+      return { success: true, message: res.data?.message || 'Gửi phản hồi thành công', data: res.data?.data };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.response?.data?.message || err?.message || 'Không thể gửi phản hồi.',
+      };
+    }
+  },
+
+  async replyAdminTicket(ticketId: number, content: string): Promise<{ success: boolean; message: string; data?: any }> {
+    try {
+      const res = await apiClient.post<{ success: boolean; message: string; data: any }>(
+        `/admin/support-tickets/${ticketId}/messages`,
+        { content }
+      );
+      return { success: true, message: res.data?.message || 'Gửi phản hồi thành công', data: res.data?.data };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.response?.data?.message || err?.message || 'Không thể gửi phản hồi.',
       };
     }
   },

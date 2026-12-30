@@ -355,7 +355,7 @@ export const AdminPortalPage: React.FC = () => {
       items: [
         { id: 'ORDERS', label: 'Điều phối đơn hàng', icon: ShoppingCart, description: 'Quy trình xử lý đơn hàng' },
         { id: 'SHIPMENTS', label: 'Quản lý vận đơn', icon: Truck, description: 'Theo dõi giao hàng & sự cố' },
-        { id: 'RETURNS', label: 'Đổi trả & Hoàn hàng', icon: RotateCcw, description: 'Biên bản giám định đổi trả 30 ngày' },
+        { id: 'RETURNS', label: 'Đổi trả & Hoàn hàng', icon: RotateCcw, description: 'Biên bản giám định đổi trả 7 ngày' },
       ]
     },
     {

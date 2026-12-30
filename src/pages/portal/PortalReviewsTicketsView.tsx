@@ -246,6 +246,30 @@ export const PortalReviewsTicketsView: React.FC = () => {
     }
   };
 
+  const handleSendAdminTicketMessage = async (ticketId: number) => {
+    if (isUpdatingTicket || !ticketReplyText.trim()) return;
+    setIsUpdatingTicket(true);
+    try {
+      const res = await ticketService.replyAdminTicket(ticketId, ticketReplyText.trim());
+      if (!res.success) {
+        showToast(res.message || 'Không thể gửi phản hồi.');
+        return;
+      }
+      setTicketReplyText('');
+      showToast(`Đã gửi phản hồi trao đổi cho phiếu #${ticketId}`);
+      await loadAdminReviewsAndTickets();
+      if (res.data) {
+        setSelectedTicket(prev => prev ? {
+          ...prev,
+          status: prev.status === 'OPEN' ? 'IN_PROGRESS' : prev.status,
+          messages: [...(prev.messages || []), res.data],
+        } : null);
+      }
+    } finally {
+      setIsUpdatingTicket(false);
+    }
+  };
+
   const handleResolveTicket = async (ticketId: number, status: 'RESOLVED' | 'REJECTED') => {
     if (isUpdatingTicket) return;
     if (!ticketReplyText.trim() && status === 'RESOLVED') {
@@ -711,16 +735,47 @@ export const PortalReviewsTicketsView: React.FC = () => {
                 </div>
               </div>
 
+              {selectedTicket.messages && selectedTicket.messages.length > 0 && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Lịch sử trao đổi ({selectedTicket.messages.length}):
+                  </label>
+                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                    {selectedTicket.messages.map(msg => {
+                      const isCustomer = msg.senderRole === 'CUSTOMER';
+                      return (
+                        <div
+                          key={msg.messageId}
+                          className={`p-2.5 rounded-lg border text-xs space-y-1 ${
+                            isCustomer
+                              ? 'bg-slate-50 border-slate-200 mr-4'
+                              : 'bg-red-50/60 border-red-200 ml-4'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className={`font-semibold ${isCustomer ? 'text-slate-800' : 'text-primary'}`}>
+                              {msg.senderName} ({msg.senderRole})
+                            </span>
+                            <span className="text-slate-400 font-mono">{formatTicketDateTime(msg.createdAt)}</span>
+                          </div>
+                          <p className="text-slate-700 whitespace-pre-wrap">{msg.content}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
                   Phản hồi từ bộ phận Chăm sóc khách hàng / Kỹ thuật:
                 </label>
                 <textarea
-                  rows={4}
+                  rows={3}
                   value={ticketReplyText}
                   onChange={e => setTicketReplyText(e.target.value)}
                   disabled={isUpdatingTicket}
-                  placeholder="Nhập nội dung giải pháp hướng dẫn đổi máy theo quy định đổi trả hoặc hướng dẫn khách hàng gửi máy..."
+                  placeholder="Nhập nội dung trao đổi hoặc giải pháp xử lý gửi tới khách hàng..."
                   className="w-full p-2.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-slate-100"
                 />
               </div>
@@ -745,11 +800,12 @@ export const PortalReviewsTicketsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={isUpdatingTicket}
-                  onClick={() => setSelectedTicket(null)}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-md transition disabled:opacity-50"
+                  disabled={isUpdatingTicket || !ticketReplyText.trim()}
+                  onClick={() => handleSendAdminTicketMessage(selectedTicket.ticketId)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-md transition disabled:opacity-50"
                 >
-                  Đóng
+                  <Send size={12} />
+                  Gửi trao đổi
                 </button>
                 <button
                   type="button"
@@ -757,7 +813,7 @@ export const PortalReviewsTicketsView: React.FC = () => {
                   onClick={() => handleResolveTicket(selectedTicket.ticketId, 'RESOLVED')}
                   className="px-4 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-deep rounded-md shadow-sm transition disabled:opacity-50"
                 >
-                  {isUpdatingTicket ? 'Đang lưu...' : 'Lưu & Gửi thông báo đến khách hàng'}
+                  {isUpdatingTicket ? 'Đang lưu...' : 'Giải quyết & Thông báo'}
                 </button>
               </div>
             </div>
